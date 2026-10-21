@@ -8,6 +8,10 @@ export type MetaValida = { participacionObjetivo: number; clientesObjetivo: numb
 
 /** Número con signo opcional y decimales con coma o punto (sin notación científica). */
 const NUMERO = /^-?\d+([.,]\d+)?$/;
+/** Entero con signo opcional. */
+const ENTERO = /^-?\d+$/;
+/** Entero con puntos de miles es-CO (1.000, 12.500). */
+const MILES = /^\d{1,3}(\.\d{3})+$/;
 
 export function validarMeta(
   participacionTexto: unknown,
@@ -29,13 +33,15 @@ export function validarMeta(
 
   let clientes = Number.NaN;
   if (!c) errores.clientes = "Escribe los clientes objetivo.";
-  else if (!NUMERO.test(c)) errores.clientes = "Escribe un número entero, por ejemplo 50.";
-  else {
-    clientes = Number(c.replace(",", "."));
-    // Primero el rango (un negativo es «fuera de rango», no «con decimales»); luego que sea entero.
+  else if (ENTERO.test(c) || MILES.test(c)) {
+    // En es-CO el punto separa miles: «1.000» es mil (fuera de rango), no uno (N1 del QA).
+    clientes = Number(c.replace(/\./g, ""));
     if (clientes < 1 || clientes > 500) errores.clientes = "Debe estar entre 1 y 500.";
-    else if (!Number.isInteger(clientes)) errores.clientes = "Escribe un número entero, sin decimales.";
-  }
+  } else if (NUMERO.test(c)) {
+    // Con decimales («2,5», «1.0»): fuera de rango → mensaje de rango; dentro → pedir entero.
+    const valor = Number(c.replace(",", "."));
+    errores.clientes = valor < 1 || valor > 500 ? "Debe estar entre 1 y 500." : "Escribe un número entero, sin decimales.";
+  } else errores.clientes = "Escribe un número entero, por ejemplo 50.";
 
   if (errores.participacion || errores.clientes) return { ok: false, errores };
   // Se guarda como fracción con 4 decimales (23,57 % → 0,2357), igual que la columna numeric(7,4).

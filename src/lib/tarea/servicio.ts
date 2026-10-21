@@ -28,8 +28,12 @@ export async function generarTarea(datos: DatosAsesor): Promise<TareaGenerada & 
  * gana la primera y la otra lee esa misma.
  */
 export async function obtenerTareaDelDia(datos: DatosAsesor): Promise<ResultadoTarea> {
-  if (datos.tareaHoy) return datos.tareaHoy.items.length ? { estado: "ok", tarea: datos.tareaHoy } : { estado: "sin-sugerencias", tarea: datos.tareaHoy };
   const db = crearClienteAdmin();
+  if (datos.tareaHoy) {
+    // Otra petición pudo crear la tarea hace un instante y seguir insertando sus ítems (N4).
+    const tarea = recienCreadaSinItems(datos.tareaHoy) && db ? await esperarItems(db, datos.asesor.id, datos.hoy, datos.tareaHoy) : datos.tareaHoy;
+    return tarea.items.length ? { estado: "ok", tarea } : { estado: "sin-sugerencias", tarea };
+  }
   if (!db) return { estado: "error", mensaje: "El servidor no tiene configurada la llave para guardar la tarea." };
   try {
     const generada = await generarTarea(datos);
@@ -59,11 +63,31 @@ export async function obtenerTareaDelDia(datos: DatosAsesor): Promise<ResultadoT
         throw new Error(`tarea_items: ${errItems.message}`);
       }
     }
-    const tarea = await leerTareaHoy(db, asesorId, datos.hoy);
+    let tarea = await leerTareaHoy(db, asesorId, datos.hoy);
     if (!tarea) throw new Error("La tarea no quedó guardada");
+    // Si la creó otra petición al mismo tiempo, se esperan sus ítems en vez de mostrar «sin sugerencias».
+    if (!tareaId && recienCreadaSinItems(tarea)) tarea = await esperarItems(db, asesorId, datos.hoy, tarea);
     return tarea.items.length ? { estado: "ok", tarea } : { estado: "sin-sugerencias", tarea };
   } catch (e) {
     console.error("obtenerTareaDelDia", e);
     return { estado: "error", mensaje: "No pudimos preparar tu tarea del día." };
   }
+}
+
+type Db = NonNullable<ReturnType<typeof crearClienteAdmin>>;
+
+/** Una tarea sin ítems creada hace menos de 20 s puede estar a medio guardar por otra petición. */
+function recienCreadaSinItems(t: TareaHoy): boolean {
+  return t.items.length === 0 && Date.now() - new Date(t.creada_en).getTime() < 20_000;
+}
+
+/** Relee la tarea hasta que aparezcan sus ítems (máx. ~3 s); si no aparecen, la deja como está. */
+async function esperarItems(db: Db, asesorId: string, fecha: string, actual: TareaHoy): Promise<TareaHoy> {
+  for (let i = 0; i < 10; i++) {
+    await new Promise((r) => setTimeout(r, 300));
+    const t = await leerTareaHoy(db, asesorId, fecha);
+    if (!t) return actual; // la otra petición falló y la borró: se mostrará vacía en este render
+    if (t.items.length) return t;
+  }
+  return actual;
 }

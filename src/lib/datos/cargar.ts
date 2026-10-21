@@ -140,6 +140,7 @@ export type TareaHoy = {
   modelo: string | null;
   mensaje_animo: string | null;
   mensaje_recordatorio: string | null;
+  creada_en: string;
   items: ItemTarea[];
 };
 export type EventoPuntos = { fecha: string; accion: string; puntos: number; tarea_item_id: string | null };
@@ -171,7 +172,7 @@ async function leerPaginas<T>(consulta: (desde: number, hasta: number) => Promis
 export async function leerTareaHoy(sb: SupabaseClient, asesorId: string, hoy: string): Promise<TareaHoy | null> {
   const { data, error } = await sb
     .from("tareas_dia")
-    .select("id, fecha, origen, modelo, mensaje_animo, mensaje_recordatorio, tarea_items(id, orden, tipo_accion, razon, estado, resultado, hecha_en, cliente_id)")
+    .select("id, fecha, origen, modelo, mensaje_animo, mensaje_recordatorio, creada_en, tarea_items(id, orden, tipo_accion, razon, estado, resultado, hecha_en, cliente_id)")
     .eq("asesor_id", asesorId)
     .eq("fecha", hoy)
     .maybeSingle();

@@ -13,9 +13,9 @@
 | B1 | Datos + login: esquema Supabase, semilla, inicio de sesión con roles (D-15) | Hoy | aprobado (QA 20-oct, docs/qa/QA_B1-B3.md) | B0 | 60 min |
 | B2 | Motor de cálculo + semáforos (RF-S1) | Hoy | aprobado (QA 20-oct, docs/qa/QA_B1-B3.md) | B1 | 60 min |
 | B3 | Vista administrador: **F1** (A4, A1, A2) + **F3** (A5) + A3 mínima | Hoy | aprobado con condición: repetir CA-3.7 en Vercel tras fusionar (docs/qa/QA_B1-B3.md) | B2 | 120 min |
-| B4 | Vista vendedor: V1 y V2 mínimas | Hoy | listo para QA | B2 | 45 min |
-| B5 | **F2a** Tarea del día con IA + respaldo por reglas (V3) | Hoy | listo para QA | B4 | 90 min |
-| B6 | **F2b** Puntos, racha, niveles (V4) + recordatorio (V5) + Cemi (V6) | Hoy | listo para QA | B5 | 60 min |
+| B4 | Vista vendedor: V1 y V2 mínimas | Hoy | aprobado (QA 20-oct, docs/qa/QA_B4-B6.md) | B2 | 45 min |
+| B5 | **F2a** Tarea del día con IA + respaldo por reglas (V3) | Hoy | aprobado con condición: configurar GEMINI_API_KEY y CRON_SECRET en Vercel y repetir CA-5.1/5.3/5.6 (docs/qa/QA_B4-B6.md) | B4 | 90 min |
+| B6 | **F2b** Puntos, racha, niveles (V4) + recordatorio (V5) + Cemi (V6) | Hoy | aprobado (QA 20-oct, docs/qa/QA_B4-B6.md) | B5 | 60 min |
 | B7 | Marca, móvil y estados carga/vacío/error | Hoy | pendiente | B3, B6 | 45 min |
 | B8 | Cierre: demo de 6 pasos, PR, `v0.1.0` | Hoy | pendiente | B7 | 30 min |
 | B9 | Etapa siguiente (importador, verificación de resultados, etc.) | Siguiente | pendiente | B8 | — |
@@ -190,7 +190,7 @@ Riesgos y notas: es el bloque más grande; si falta tiempo, A3 queda solo con li
 - D7: clientes o participación negativos → «Debe estar entre …».
 
 ## B4 · Vista vendedor: avance y clientes por color
-Estado: listo para QA
+Estado: aprobado (QA 20-oct, docs/qa/QA_B4-B6.md)
 Requisitos que cubre: RF-V1 (mínima), RF-V2 (mínima, color obligatorio), RF-S1, RNF-5
 Depende de: B2
 Objetivo: el vendedor ve cuánto le falta, su aporte a la meta de Ultracem y sus clientes por color.
@@ -219,7 +219,7 @@ Riesgos y notas: versión mínima; no pulir más allá de lo que pide la demo.
 
 
 ## B5 · Tarea del día con IA (F2, parte 1)
-Estado: listo para QA
+Estado: aprobado con condición: configurar GEMINI_API_KEY y CRON_SECRET en Vercel y repetir CA-5.1/5.3/5.6 en producción (docs/qa/QA_B4-B6.md)
 Requisitos que cubre: RF-V3 [F2], RNF-3, RNF-6, RNF-7, D-04, D-05
 Depende de: B4
 Objetivo: cada vendedor recibe hasta 5 clientes sugeridos con una razón por cliente, generados por Gemini y con respaldo por reglas.
@@ -254,7 +254,7 @@ Riesgos y notas: límites de la capa gratuita de Gemini; por eso se pregenera. P
 
 
 ## B6 · Gamificación: puntos, racha, niveles, recordatorio y Cemi (F2, parte 2)
-Estado: listo para QA
+Estado: aprobado (QA 20-oct, docs/qa/QA_B4-B6.md)
 Requisitos que cubre: RF-V4 [F2], RF-V5 (mínima), RF-V6, §4.6, §4.7, D-08, D-09
 Depende de: B5
 Objetivo: marcar sugerencias como hechas suma puntos una sola vez y se refleja en racha, nivel, recordatorio y estado de Cemi.
@@ -286,6 +286,14 @@ Riesgos y notas: los resultados extra los declara el vendedor (ver P-4). La semi
 7. Logros (`/asesor/<código>/logros`): puntos, racha («La racha cuenta de lunes a viernes; el sábado suma pero no la rompe»), camino de 5 niveles con premio simbólico y «Te faltan N puntos para …», puntos recientes. Con 0 puntos: «Marca tu primera sugerencia para sumar 10 puntos».
 - Verificado en local contra Supabase real con Andrea Molina (A01): en el navegador «Cliente nuevo» → +60 (120 → 180) y un doble clic sumó una sola vez; con el script: resultado inválido, ítem ajeno (A05) y supervisor rechazados, doble envío simultáneo +40 una sola vez. Andrea quedó con 3 sugerencias hechas hoy y 260 puntos (datos de prueba de hoy).
 
+
+### Correcciones del QA de B4–B6 (rama `bloque/b7-pulido`)
+- N1: clientes objetivo «1.000» ya no se guarda como 1: el punto es separador de miles (es-CO) → «Debe estar entre 1 y 500.»; «1.0», «1,0» → «Escribe un número entero, sin decimales.» (pruebas en `metas.test.ts`).
+- N2: si falla «Marcar como hecha», el mensaje trae un botón «Reintentar» que reenvía el mismo ítem y resultado.
+- N3: la respuesta de Gemini se rechaza si la acción no corresponde al cliente (p. ej. «recuperar» a un potencial), si cita cualquier cifra (también ≤ 12) que no esté en sus datos y si los mensajes de ánimo/recordatorio citan cifras distintas del número de sugerencias o de los datos de los clientes elegidos.
+- N4: si otra petición acaba de crear la tarea y aún guarda sus ítems, se relee (hasta ~3 s) en vez de mostrar «Hoy no hay sugerencias».
+- S1: se quitaron las contraseñas literales de `docs/` («[contraseña de demo]»). **Pendiente del usuario:** rotar la contraseña de los 19 usuarios de demo y actualizar `SEED_DEMO_PASSWORD` en el `.env.local` del equipo.
+- Cómo probarlo: `npm test` (todas pasan), `/supervisor/metas` con clientes «1.000» → mensaje de rango y la BD no cambia.
 
 ## B7 · Marca y pulido
 Estado: pendiente
