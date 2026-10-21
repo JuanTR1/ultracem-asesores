@@ -10,9 +10,9 @@
 | Bloque | Contenido | Prioridad | Estado | Depende de | Estimación |
 |---|---|---|---|---|---|
 | B0 | Cimientos y despliegue «hola mundo» | Hoy | hecho (desplegado en https://ultracem-asesores.vercel.app) | — | 45 min |
-| B1 | Datos + login: esquema Supabase, semilla, inicio de sesión con roles (D-15) | Hoy | listo para QA | B0 | 60 min |
-| B2 | Motor de cálculo + semáforos (RF-S1) | Hoy | listo para QA | B1 | 60 min |
-| B3 | Vista administrador: **F1** (A4, A1, A2) + **F3** (A5) + A3 mínima | Hoy | listo para QA | B2 | 120 min |
+| B1 | Datos + login: esquema Supabase, semilla, inicio de sesión con roles (D-15) | Hoy | aprobado (QA 20-oct, docs/qa/QA_B1-B3.md) | B0 | 60 min |
+| B2 | Motor de cálculo + semáforos (RF-S1) | Hoy | aprobado (QA 20-oct, docs/qa/QA_B1-B3.md) | B1 | 60 min |
+| B3 | Vista administrador: **F1** (A4, A1, A2) + **F3** (A5) + A3 mínima | Hoy | aprobado con condición: repetir CA-3.7 en Vercel tras fusionar (docs/qa/QA_B1-B3.md) | B2 | 120 min |
 | B4 | Vista vendedor: V1 y V2 mínimas | Hoy | pendiente | B2 | 45 min |
 | B5 | **F2a** Tarea del día con IA + respaldo por reglas (V3) | Hoy | pendiente | B4 | 90 min |
 | B6 | **F2b** Puntos, racha, niveles (V4) + recordatorio (V5) + Cemi (V6) | Hoy | pendiente | B5 | 60 min |
@@ -70,7 +70,7 @@ Riesgos y notas: los 4 primeros pasos los hace el equipo a mano y bloquean todo 
 6. `git log --stat` y `git grep -nE "eyJ|AIza|sb_secret"` → sin secretos.
 
 ## B1 · Datos e inicio de sesión con roles
-Estado: listo para QA
+Estado: aprobado (QA 20-oct-2026, docs/qa/QA_B1-B3.md; defectos menores D2)
 Requisitos que cubre: §3 del modelo de datos, RF-0.2, RNF-4, D-01, D-02, **D-15 (login real con roles; reemplaza el selector de usuario RF-0.1)**, D-18
 Depende de: B0
 Objetivo: tener en Supabase el esquema real y datos de muestra cuyos totales cuadran con el PRD, y entrar con correo y contraseña según el rol.
@@ -113,7 +113,7 @@ Riesgos y notas: calibrar la semilla para que salgan a la vez 7,83 % nacional y 
 - Verificación hecha en local contra el Supabase real con un script de prueba (23 comprobaciones de redirecciones, roles y RLS: todas OK) y en la vista previa a 375 px y 1280 px (sin desplazamiento horizontal).
 
 ## B2 · Motor de cálculo y semáforos
-Estado: listo para QA
+Estado: aprobado (QA 20-oct-2026, docs/qa/QA_B1-B3.md)
 Requisitos que cubre: §4.1–§4.5, §4.8, RF-S1, RNF-6 (base), RNF-9
 Depende de: B1
 Objetivo: tener todas las fórmulas en un módulo de servidor probado contra las cifras del PRD, sin cifras fijas.
@@ -146,7 +146,7 @@ Riesgos y notas: es el bloque del que dependen las cifras de la demo; si CA-2.2 
 4. Para ver un semáforo fallar: cambiar en `participacion.ts` el corte 0,8 por 0,85 → fallan las pruebas de 8,00 %.
 
 ## B3 · Vista administrador (F1 + F3 + A3 mínima)
-Estado: listo para QA
+Estado: aprobado con condición (QA 20-oct-2026, docs/qa/QA_B1-B3.md): repetir CA-3.7 en la URL de Vercel tras fusionar; defectos menores D1, D3–D7
 Requisitos que cubre: RF-A4, RF-A1, RF-A2 [F1]; RF-A5 [F3]; RF-A3 (mínima); RF-S1; RNF-1; RNF-5
 Depende de: B2
 Objetivo: el administrador ve el KPI nacional, asesores, departamentos y municipios, y edita metas con recálculo inmediato.
