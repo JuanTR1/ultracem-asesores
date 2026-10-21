@@ -42,6 +42,25 @@ describe("validación de metas (CA-3.6)", () => {
     }
   });
 
+  it.each([
+    ["1.000", "Debe estar entre 1 y 500."],
+    ["2.000", "Debe estar entre 1 y 500."],
+    ["1.0", "Escribe un número entero, sin decimales."],
+    ["1,0", "Escribe un número entero, sin decimales."],
+    ["600,5", "Debe estar entre 1 y 500."],
+    ["1.00", "Escribe un número entero, sin decimales."],
+    ["abc", "Escribe un número entero, por ejemplo 50."],
+  ])("clientes «%s» no se guarda como otro número (N1 de QA) → %s", (c, msg) => {
+    const r = validarMeta("20", c);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errores.clientes).toBe(msg);
+  });
+
+  it("clientes «050» se lee como 50", () => {
+    const r = validarMeta("20", "050");
+    expect(r.ok && r.valor.clientesObjetivo).toBe(50);
+  });
+
   it("rechaza valores que no son texto (envío manipulado)", () => {
     expect(validarMeta(null, undefined).ok).toBe(false);
     expect(validarMeta(25 as unknown, 50 as unknown).ok).toBe(false);

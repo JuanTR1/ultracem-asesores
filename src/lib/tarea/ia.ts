@@ -70,11 +70,22 @@ export const ESQUEMA_RESPUESTA = {
 
 const PROHIBIDAS = /ranking|puesto|compañer|no cumpliste|atrasad|bajo rendimiento|fallaste|urgente|último aviso/i;
 
-/** Números «grandes» que aparecen en un texto (1.250, 80, 12,5…) normalizados a entero. */
+/** Todas las cifras que aparecen en un texto (1.250, 80, 12,5…), normalizadas. Ninguna se ignora (N3). */
 function numerosEn(texto: string): number[] {
   return [...texto.matchAll(/\d[\d.]*(?:,\d+)?/g)]
-    .map((m) => Number(m[0].replace(/\./g, "").replace(",", ".")))
-    .filter((n) => Number.isFinite(n) && n > 12); // ≤ 12: meses, conteos pequeños
+    .map((m) => Number(m[0].replace(/\.(?=\d{3})/g, "").replace(/\.$/, "").replace(",", ".")))
+    .filter((n) => Number.isFinite(n));
+}
+
+/**
+ * Tipos de acción que tienen sentido para un cliente según sus datos (N3):
+ * por recuperar → recuperar; potencial → nuevo (municipio con compra) o municipio_sin_compra;
+ * atendido que compra → subir_pedido.
+ */
+export function tiposPermitidos(c: ClienteContexto): TipoAccion[] {
+  if (c.tipo === "potencial") return c.municipioConCompra ? ["nuevo"] : ["municipio_sin_compra", "nuevo"];
+  if (c.estado === "por_recuperar") return ["recuperar"];
+  return ["subir_pedido"];
 }
 
 /** Cifras que la razón puede citar de un cliente (redondeadas como se muestran). */
@@ -96,7 +107,8 @@ function cifrasPermitidas(c: ClienteContexto): Set<number> {
 /**
  * Valida la respuesta de la IA contra el esquema y contra los datos (RNF-6):
  * ids existentes y del asesor, sin repetir, ≤ max, tipo válido, una frase ≤ 300 caracteres,
- * sin cifras que no estén en los datos del cliente y sin frases prohibidas.
+ * acción coherente con el cliente, sin cifras que no estén en sus datos (tampoco en los mensajes)
+ * y sin frases prohibidas.
  * Devuelve null si no es válida (entonces se usa el motor de reglas).
  */
 export function validarRespuestaIA(json: unknown, candidatos: readonly Candidato[], max = 5): TareaGenerada | null {
@@ -115,6 +127,8 @@ export function validarRespuestaIA(json: unknown, candidatos: readonly Candidato
     const texto = razon.trim();
     if (texto.length < 10 || texto.length > 300 || PROHIBIDAS.test(texto)) return null;
     const c = porId.get(cliente_id)!;
+    // La acción debe corresponder a los datos del cliente (p. ej. no «recuperar» a quien nunca compró).
+    if (!tiposPermitidos(c).includes(tipo_accion as TipoAccion)) return null;
     // Sin tamaño: la razón no puede poner una cifra en toneladas para él.
     if (c.tamanoEstimadoT === null && c.tipo === "potencial" && /\d\s*t\b/.test(texto)) return null;
     const permitidas = cifrasPermitidas(c);
@@ -126,6 +140,10 @@ export function validarRespuestaIA(json: unknown, candidatos: readonly Candidato
   const recordatorio = typeof r.mensaje_recordatorio === "string" ? r.mensaje_recordatorio.trim() : "";
   if (!animo || !recordatorio || animo.length > 220 || recordatorio.length > 220) return null;
   if (PROHIBIDAS.test(animo) || PROHIBIDAS.test(recordatorio)) return null;
+  // Los mensajes solo pueden citar el número de sugerencias o cifras de los clientes elegidos (N3).
+  const enMensajes = new Set<number>([items.length]);
+  for (const it of items) cifrasPermitidas(porId.get(it.cliente_id)!).forEach((n) => enMensajes.add(n));
+  if ([...numerosEn(animo), ...numerosEn(recordatorio)].some((n) => !enMensajes.has(n))) return null;
   return { items, mensajeAnimo: animo, mensajeRecordatorio: recordatorio };
 }
 

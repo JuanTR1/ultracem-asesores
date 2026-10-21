@@ -80,11 +80,20 @@ function Item({ it, puedeMarcar }: { it: ItemVista; puedeMarcar: boolean }) {
             {guardando && <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-tinta/30 border-t-tinta" />}
             {guardando ? "Guardando…" : `Marcar como hecha · +${PUNTOS.sugerencia_hecha + extra} pts`}
           </button>
+          {estado.ok === false && estado.mensaje && !guardando && (
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-control bg-critico-fondo px-3 py-2">
+              <span className="text-[15px] font-semibold text-critico-texto">{estado.mensaje}</span>
+              {/* Reintenta el mismo envío (mismo ítem y resultado); la sugerencia sigue pendiente. */}
+              <button type="submit" className="inline-flex min-h-11 items-center rounded-control bg-azul px-4 font-semibold text-white hover:bg-azul-hover">
+                Reintentar
+              </button>
+            </div>
+          )}
         </form>
       ) : (
         <p className="mt-2 text-sm text-texto-2">Pendiente. Solo el asesor puede marcarla como hecha.</p>
       )}
-      {estado.mensaje && !guardando && (
+      {estado.mensaje && !guardando && (estado.ok || hecha || !puedeMarcar) && (
         <p role={estado.ok ? "status" : "alert"} className={`mt-2 rounded-control px-3 py-2 text-[15px] font-semibold ${estado.ok ? "bg-amarillo-100 text-tinta" : "bg-critico-fondo text-critico-texto"}`}>
           {estado.mensaje}
         </p>

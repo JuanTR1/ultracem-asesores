@@ -92,6 +92,22 @@ describe("validación de la respuesta de la IA (RNF-6)", () => {
     const r2 = { ...valida, items: [{ cliente_id: sinTam.id, tipo_accion: "nuevo", razon: "Podría comprar unas 50 t al mes; visítalo hoy." }] };
     expect(validarRespuestaIA(r2, cand)).toBeNull();
   });
+  it("rechaza una acción que no corresponde al cliente (N3): «recuperar» a un potencial", () => {
+    const pot = cand.find((c) => c.tipo === "potencial")!;
+    const r2 = { ...valida, items: [{ cliente_id: pot.id, tipo_accion: "recuperar", razon: `${pot.nombre} podría ser un buen cliente; visítalo hoy.` }] };
+    expect(validarRespuestaIA(r2, cand)).toBeNull();
+  });
+  it("no ignora cifras pequeñas inventadas (N3): «unas 10 t»", () => {
+    const r2 = { ...valida, items: [{ ...valida.items[0], razon: `${recuperar.nombre} compraba unas 10 t al mes; visítalo hoy.` }] };
+    const permitida = Math.round(recuperar.ultimoMesT) === 10 || Math.round(recuperar.base3MesesT) === 10;
+    if (!permitida) expect(validarRespuestaIA(r2, cand)).toBeNull();
+  });
+  it("revisa cifras en los mensajes de ánimo y recordatorio (N3)", () => {
+    expect(validarRespuestaIA({ ...valida, mensaje_animo: "Hoy puedes vender 7.777 t. ¡Vamos!" }, cand)).toBeNull();
+    expect(validarRespuestaIA({ ...valida, mensaje_recordatorio: "Tienes 9 clientes esperándote hoy." }, cand)).toBeNull();
+    // El número de sugerencias sí se puede citar.
+    expect(validarRespuestaIA({ ...valida, mensaje_animo: "Hoy tienes 1 cliente sugerido. ¡Vamos!" }, cand)).not.toBeNull();
+  });
   it("rechaza comparaciones o regaños", () => {
     expect(validarRespuestaIA({ ...valida, mensaje_animo: "Vas en el puesto 8 del ranking." }, cand)).toBeNull();
   });
