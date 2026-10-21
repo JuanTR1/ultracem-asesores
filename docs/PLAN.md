@@ -1,0 +1,329 @@
+# Plan de trabajo · Reto Ultracem «Ultracem | Asesores» (MVP v0)
+
+- Fuentes: `docs/REQUISITOS.md` (principal), `DECISIONES.md` (D-01 a D-19; D-15 login con roles, D-16 nombre, D-17 guía visual), `docs/PRD.txt`, `docs/ENTREGABLES_DIA2.md`.
+- Equipo: Luis Arellana y Juan Trujillo. Fecha: 2026-10-20.
+- Funcionalidades buenas de hoy (D-07): **F1** panel del administrador (A4 + A1 + A2), **F2** tarea del día con IA, marcarla como hecha y sumar puntos (V3 + V4), **F3** editar metas con recálculo (A5). **RF-S1 (semáforos) es obligatorio hoy.**
+- Regla de despliegue: cada bloque se fusiona por PR a `main` y queda visible en la URL de Vercel. Se despliega desde B0, no al final.
+
+## Tabla resumen
+
+| Bloque | Contenido | Prioridad | Estado | Depende de | Estimación |
+|---|---|---|---|---|---|
+| B0 | Cimientos y despliegue «hola mundo» | Hoy | listo para QA | — | 45 min |
+| B1 | Datos + login: esquema Supabase, semilla, inicio de sesión con roles (D-15) | Hoy | pendiente (SQL y semilla ya escritos) | B0 | 60 min |
+| B2 | Motor de cálculo + semáforos (RF-S1) | Hoy | pendiente | B1 | 60 min |
+| B3 | Vista administrador: **F1** (A4, A1, A2) + **F3** (A5) + A3 mínima | Hoy | pendiente | B2 | 120 min |
+| B4 | Vista vendedor: V1 y V2 mínimas | Hoy | pendiente | B2 | 45 min |
+| B5 | **F2a** Tarea del día con IA + respaldo por reglas (V3) | Hoy | pendiente | B4 | 90 min |
+| B6 | **F2b** Puntos, racha, niveles (V4) + recordatorio (V5) + Cemi (V6) | Hoy | pendiente | B5 | 60 min |
+| B7 | Marca, móvil y estados carga/vacío/error | Hoy | pendiente | B3, B6 | 45 min |
+| B8 | Cierre: demo de 6 pasos, PR, `v0.1.0` | Hoy | pendiente | B7 | 30 min |
+| B9 | Etapa siguiente (importador, verificación de resultados, etc.) | Siguiente | pendiente | B8 | — |
+| B10 | Etapa siguiente: pantallas del diseño fuera del PRD (stock, producto, cotización, pedidos, venta cerrada) | Siguiente | pendiente | B8 | — |
+
+Total estimado para hoy: ≈ 9 h 30 min de trabajo (B3 y B4–B6 pueden ir en paralelo entre los dos integrantes tras B2, lo que baja el tiempo real a ≈ 6 h).
+
+Reparto sugerido tras B2: Luis → B3 (admin). Juan → B4, B5, B6 (vendedor). Ambos → B7 y B8.
+
+---
+
+## B0 · Cimientos
+Estado: listo para QA
+Requisitos que cubre: RNF-2, RNF-3, RNF-9, Entregables 1, 4 y 5 (preparación), D-15, D-16, D-17
+Depende de: —
+Objetivo: tener un proyecto Next.js vacío desplegado en una URL pública de Vercel, sin llaves en git.
+Tareas:
+- [ ] **[MANUAL EQUIPO]** Crear el repositorio **privado** en GitHub y dar acceso a Luis Arellana y Juan Trujillo.
+- [ ] **[MANUAL EQUIPO]** Crear el proyecto en Supabase (capa gratuita) y copiar URL, `anon key` y `service_role key`.
+- [ ] **[MANUAL EQUIPO]** Crear la llave de Gemini en Google AI Studio (`GEMINI_API_KEY`).
+- [ ] **[MANUAL EQUIPO]** Crear el proyecto en Vercel conectado al repo y cargar las variables de entorno (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`). Las dos últimas **sin** prefijo `NEXT_PUBLIC_`.
+- [x] Crear el proyecto base Next.js (App Router, TypeScript, ESLint, Tailwind, `src/`). Next.js 16.4 (D-19).
+- [x] `.gitignore` con `.env*` (excepto `.env.example`) y `.env.example` con los nombres de las variables sin valores.
+- [x] Página de inicio con la marca (guía visual D-17: Barlow/Barlow Condensed, azul `#0B4A94`, amarillo `#FFC20E`, logo, Cemi en SVG) y el nombre del producto («Ultracem | Asesores», D-16) en un solo archivo de configuración (`src/lib/config.ts`).
+- [x] Clientes de Supabase (navegador, servidor, `service_role` solo servidor) y `src/proxy.ts` que refresca la sesión. Sin variables, la app compila y muestra «Falta configurar Supabase».
+- [x] Página `/login` (correo + contraseña, Supabase Auth) con validación en cliente y servidor, estados de carga («Entrando…») y error, y aviso si falta Supabase.
+- [x] `/api/health` → `{ ok, version, supabaseConfigurado, servicioConfigurado, iaConfigurada }` sin valores secretos.
+- [x] Versión `0.1.0` en `package.json`, visible en el pie de página (leída de `package.json`) y en `/api/health`; `CHANGELOG.md` con la entrada 0.1.0. La etiqueta git `v0.1.0` la crea el agente principal cuando el deploy funcione.
+- [x] Adelanto de B1: `supabase/migrations/0001_esquema.sql` y `scripts/seed.mjs` escritos y verificados en local (sin ejecutar contra Supabase).
+- [x] `README.md` (local, SQL Editor, semilla, variables, Vercel) y `.claude/launch.json` (`npm run dev`, puerto 3000).
+- [x] Repositorio git local con rama `main` y commit inicial (sin secretos).
+- [ ] Primer push a `main` y comprobar despliegue automático (lo hace el agente principal con aprobación del usuario).
+- [x] Definir el flujo: una rama por bloque (`bloque/bN-nombre`) → PR → merge (D-13).
+Archivos/áreas previstas: raíz del repo, `.gitignore`, `.env.example`, `src/app/`, `src/lib/config.ts`, `src/lib/supabase/`, `src/proxy.ts`, `src/components/`, `supabase/`, `scripts/`.
+Criterios de aceptación (verificables):
+- [ ] CA-0.1 Abrir la URL de Vercel en el navegador: se ve la página de inicio con «Ultracem | Asesores» y la versión «v0.1.0» en el pie.
+- [ ] CA-0.2 Abrir el repo en GitHub sin sesión (ventana privada): responde 404 (es privado).
+- [ ] CA-0.3 En el repo existe `.env.example` sin valores y `.gitignore` contiene `.env*`. Buscar en GitHub «AIza», «eyJ» y «sb_secret»: 0 resultados en archivos y en el historial (`service_role` aparece solo en documentación y nombres de variables, nunca con un valor).
+- [ ] CA-0.4 En Vercel → Settings → Environment Variables están las 4 variables; `GEMINI_API_KEY` y `SUPABASE_SERVICE_ROLE_KEY` no empiezan por `NEXT_PUBLIC_`.
+- [ ] CA-0.5 Sin variables de entorno, `npm run build` pasa y la página muestra «Falta configurar Supabase»; `/api/health` responde `{"ok":true,"version":"0.1.0","supabaseConfigurado":false,…}`.
+- [ ] CA-0.6 En `/login`, enviar el formulario vacío muestra «Escribe tu correo.» y «Escribe tu contraseña.» junto a cada campo; con Supabase configurado y datos incorrectos aparece «Correo o contraseña incorrectos…».
+- [ ] CA-0.7 A 375 px no hay desplazamiento horizontal en `/` ni en `/login`.
+Estados obligatorios: «Falta configurar Supabase», error de conexión con «Reintentar» en el inicio, carga y error en el login.
+Riesgos y notas: los 4 primeros pasos los hace el equipo a mano y bloquean todo lo demás; hacerlos primero. Si se filtra una llave, rotarla de inmediato (no basta con borrar el commit).
+
+**Cómo probarlo (B0)**
+1. `npm install` y `npm run build` (debe terminar sin errores, sin `.env.local`).
+2. `npm run dev` → abrir `http://localhost:3000` a 375 px y en escritorio: encabezado blanco con logo + «ASESORES», tarjeta azul con Cemi, aviso «Falta configurar Supabase» y pie «Ultracem | Asesores · v0.1.0».
+3. `http://localhost:3000/login`: sin variables, el formulario aparece deshabilitado con el aviso. Con un `.env.local` que tenga `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`: enviar vacío → errores por campo; correo mal escrito → «Revisa el correo…»; datos incorrectos → «Correo o contraseña incorrectos…». Tras aplicar el SQL y la semilla (B1), `supervisor@example.com` con la contraseña `SEED_DEMO_PASSWORD` entra y ve su saludo.
+4. `http://localhost:3000/api/health` → JSON con `ok`, `version` y `supabaseConfigurado`, sin valores de llaves.
+5. `npm run seed:check` → imprime las cifras (4.653.177 t, 364.322 t, 7,83 %, 100.996 t, 5.611 t, 7 asesores bajo el 100 %) y «OK: las cifras cuadran con el PRD».
+6. `git log --stat` y `git grep -nE "eyJ|AIza|sb_secret"` → sin secretos.
+
+## B1 · Datos e inicio de sesión con roles
+Estado: pendiente (el SQL y la semilla quedaron escritos y verificados en local durante B0)
+Requisitos que cubre: §3 del modelo de datos, RF-0.2, RNF-4, D-01, D-02, **D-15 (login real con roles; reemplaza el selector de usuario RF-0.1)**, D-18
+Depende de: B0
+Objetivo: tener en Supabase el esquema real y datos de muestra cuyos totales cuadran con el PRD, y entrar con correo y contraseña según el rol.
+Tareas:
+- [x] Migración SQL `supabase/migrations/0001_esquema.sql` con las tablas: `parametros`, `departamentos`, `municipios`, `asesores`, `asesor_municipios` (D-18), `metas_historial`, `clientes`, `ventas`, `perfiles` (enlazada a `auth.users`, rol `admin`/`asesor`), `tareas_dia`, `tarea_items`, `puntos_eventos`, `niveles`.
+- [x] Restricciones: única (`asesor_id`, `fecha`) en `tareas_dia`; única (`tarea_item_id`, `accion`) en `puntos_eventos`; única (`cliente_id`, `periodo`) en `ventas`; `es_muestra default true` en tablas de negocio; checks de rangos (participación 0,1 %–100 %, clientes 1–500).
+- [x] RLS en todas las tablas: sin sesión no se lee nada; el asesor solo lee lo suyo; el admin lee todo; sin políticas de escritura (solo el servidor con `service_role`). Función `resumen_nacional()` para el KPI nacional del asesor. Verificado en local con PGlite.
+- [x] Script de semilla `scripts/seed.mjs` (determinista, idempotente por upsert) que cumple REQUISITOS §3: mercado 4.653.177 t, ventas ene–jul 364.322 t, 18 asesores, 7 por debajo del 100 %, participaciones de zona del §03, capitales > 65 % (salvo Montería, 55 %), clientes en los 4 estados + potenciales, algunos sin tamaño o sin teléfono, metas ≈ 385.000 t. `npm run seed:check` lo verifica sin conectarse.
+- [x] `niveles` (5 niveles de D-08), `parametros` y puntos iniciales (A02 Carlos Pérez en 190 puntos para el paso 6; A09 en nivel élite).
+- [x] Usuarios de demo en Supabase Auth: 1 supervisor (`supervisor@example.com`, rol `admin`) + 18 asesores (`nombre.apellido@example.com`, rol `asesor`), contraseña común desde `SEED_DEMO_PASSWORD`.
+- [ ] **[MANUAL EQUIPO]** Aplicar el SQL en Supabase (SQL Editor) y correr `npm run seed` con `.env.local`.
+- [ ] Tras el login, redirigir según el rol: `admin` → vista supervisor (B3); `asesor` → su vista (B4). Proteger las rutas en el servidor (sin sesión → `/login`; un asesor no puede abrir la vista de otro; el admin puede abrir cualquiera, con aviso «Estás viendo la vista de … como supervisor»).
+- [ ] Aviso «Datos de muestra» (RF-0.2) visible en las vistas con datos.
+Archivos/áreas previstas: `supabase/migrations/`, `scripts/seed.mjs`, `src/lib/supabase/`, `src/app/login/`, rutas protegidas.
+Criterios de aceptación (verificables):
+- [ ] CA-1.1 En el editor SQL de Supabase: `select sum(mercado_t) from municipios` = 4.653.177 y `select sum(toneladas) from ventas where periodo between '2026-01-01' and '2026-07-01'` = 364.322 (tolerancia ±1 t).
+- [ ] CA-1.2 `select count(*) from asesores` = 18; `select count(*) from perfiles where rol='admin'` = 1; `select count(*) from perfiles where rol='asesor'` = 18.
+- [ ] CA-1.3 Correr la semilla dos veces seguidas no duplica filas (los conteos de CA-1.2 y de `clientes`/`ventas` no cambian).
+- [ ] CA-1.4 Existen clientes con `tamano_estimado_t` nulo y clientes con `telefono` nulo (consulta `count(*) > 0` en ambos casos).
+- [ ] CA-1.5 Con la `anon key` y sin sesión, un `select` a `clientes` devuelve 0 filas y un `insert` en `asesores` falla por RLS.
+- [ ] CA-1.6 Iniciar sesión como `andrea.molina@example.com`: solo ve su vista; con su sesión, `select` a `clientes` devuelve solo sus clientes. Pedir la URL de la vista de otro asesor → se niega o redirige.
+- [ ] CA-1.7 Iniciar sesión como `supervisor@example.com`: entra a la vista supervisor y puede abrir la vista de cualquier asesor.
+- [ ] CA-1.8 Contraseña incorrecta → «Correo o contraseña incorrectos…»; cerrar sesión → vuelve a `/login`.
+Estados obligatorios: login con carga («Entrando…»), error y «Falta configurar Supabase»; usuario sin perfil → mensaje claro; vista sin datos → «Aún no hay datos; ejecuta la semilla».
+Riesgos y notas: calibrar la semilla para que salgan a la vez 7,83 % nacional y las participaciones del Caribe; por eso hay «otros departamentos» con venta baja atendidos por cuentas nacionales (suposición 2, D-18). Atlántico va con `participacion_por_confirmar = true`. Con D-15 se cierra el riesgo de P-5 (ya no cualquiera puede editar metas: solo el admin, validado en el servidor).
+
+## B2 · Motor de cálculo y semáforos
+Estado: pendiente
+Requisitos que cubre: §4.1–§4.5, §4.8, RF-S1, RNF-6 (base)
+Depende de: B1
+Objetivo: tener todas las fórmulas en un módulo de servidor probado contra las cifras del PRD, sin cifras fijas.
+Tareas:
+- [ ] Funciones puras: participación, objetivo_t, oportunidad_t, Atacar/Defender, avance y faltante, aporte por asesor.
+- [ ] Semáforo de participación (regla relativa de D-14; ver Preguntas abiertas P-1).
+- [ ] Meta del asesor, cumplimiento, estado Cumple / En riesgo / Crítico, brechas en t y en clientes, pedido promedio, faltantes por los dos caminos, cobertura.
+- [ ] Estado del cliente (activo, por recuperar, recuperado, nuevo, potencial) y color del cliente (§4.5).
+- [ ] Prioridad de municipios y alerta de concentración > 65 % (§4.8).
+- [ ] Componente visual de semáforo reutilizable: color + texto/ícono (accesibilidad).
+- [ ] Formato es-CO: miles con punto, decimales con coma (RNF-9).
+- [ ] Pruebas unitarias.
+Archivos/áreas previstas: `lib/calculos/`, `lib/formato`, `components/Semaforo`, `tests/`.
+Criterios de aceptación (verificables):
+- [ ] CA-2.1 Ejecutar las pruebas (`npm test`): todas pasan.
+- [ ] CA-2.2 Prueba con datos de la BD de muestra: participación nacional = **7,83 %**; oportunidad ≈ **100.996 t** (±1 t); aporte por asesor ≈ **5.611 t** (±1 t).
+- [ ] CA-2.3 Pruebas de semáforo nacional: 10,00 % → verde; 9,99 % y 8,00 % → amarillo; 7,99 % → rojo.
+- [ ] CA-2.4 Prueba de zona: Cesar 25 % con objetivo 25 % → «Defender», oportunidad 0, verde. Bolívar 15 % con objetivo 25 % → «Atacar», rojo.
+- [ ] CA-2.5 Pruebas de asesor: cumplimiento 100 % → Cumple; 80 % → En riesgo; 79,9 % → Crítico. Ejemplo PRD: meta 4.000 t y 50 clientes → pedido necesario 80 t.
+- [ ] CA-2.6 Pruebas de color de cliente: base 10 y mes M 10 → verde; M 8 → amarillo; M 7,9 → rojo; sin compra en M → rojo; base 0 con compra en M → verde; potencial → sin color.
+- [ ] CA-2.7 `formato(4653177)` → «4.653.177»; `formato(0.0783, %)` → «7,83 %».
+Estados obligatorios: no aplica (lógica). El componente de semáforo debe aceptar «sin dato» y mostrarlo como gris con el texto «Sin dato».
+Riesgos y notas: es el bloque del que dependen las cifras de la demo; si CA-2.2 falla, se corrige la semilla (B1), no la fórmula.
+
+## B3 · Vista administrador (F1 + F3 + A3 mínima)
+Estado: pendiente
+Requisitos que cubre: RF-A4, RF-A1, RF-A2 [F1]; RF-A5 [F3]; RF-A3 (mínima); RF-S1; RNF-1; RNF-5
+Depende de: B2
+Objetivo: el administrador ve el KPI nacional, asesores, departamentos y municipios, y edita metas con recálculo inmediato.
+Tareas:
+- [ ] A4: tarjeta del KPI nacional (mercado, 7,83 %, meta 10 %, oportunidad, avance, faltante) con semáforo; bloque «qué hace hoy el equipo» (tareas generadas, hechas, pendientes).
+- [ ] A1: tabla de asesores (meta t, venta, cumplimiento, brecha t, activos, nuevos, recuperados, brecha de clientes vs 50) con estado; orden por defecto del más atrasado al más adelantado; orden alternativo «ranking por brecha». Mención de asesores en nivel 5.
+- [ ] A2: tabla de departamentos (mercado, venta, participación actual y objetivo, faltante t, clientes activos/por recuperar/potenciales, municipios atendidos/sin cobertura), Atacar/Defender, ordenada por oportunidad desc. Etiqueta «por confirmar» en Atlántico.
+- [ ] A3 mínima: al abrir un departamento, lista de municipios ordenada por prioridad §4.8, cobertura y alerta de concentración.
+- [ ] A5: formulario por asesor (participación objetivo %, clientes objetivo) con validación en cliente y en servidor; guarda en `asesores`, registra en `metas_historial` y recalcula.
+- [ ] Tablas que se vuelven tarjetas en < 768 px.
+Archivos/áreas previstas: `app/admin/`, acciones de servidor de metas, componentes de tabla/tarjeta.
+Criterios de aceptación (verificables):
+- [ ] CA-3.1 (Demo paso 1) Iniciar sesión como supervisor: se ve «Participación actual 7,83 %», «Meta 10 %», «Oportunidad 100.996 t» (o la cifra calculada ±1 t) con semáforo **rojo** y texto «Rojo», y el mercado 4.653.177 t.
+- [ ] CA-3.2 La tabla de asesores tiene 18 filas; la primera es la de menor cumplimiento; ≈ 7 filas muestran «En riesgo» o «Crítico». Cambiar a «Ranking por brecha»: la primera fila es la de mayor brecha en t.
+- [ ] CA-3.3 La tabla de departamentos está ordenada por faltante t de mayor a menor; Cesar muestra «Defender» y faltante 0 t; Bolívar muestra «Atacar»; Atlántico muestra la etiqueta «por confirmar».
+- [ ] CA-3.4 (Demo paso 2) Abrir Bolívar: se ven municipios con cobertura %, los sin compra arriba y la alerta «Cartagena concentra más del 65 % del mercado».
+- [ ] CA-3.5 (Demo paso 3) Editar a un asesor: cambiar participación objetivo de su valor a uno 5 puntos menor y guardar. Sin recargar, su meta t baja y su cumplimiento sube; tras recargar la página el valor persiste; en Supabase hay una fila nueva en `metas_historial` con valor anterior y nuevo. Al abrir la vista de ese vendedor, su meta es la nueva.
+- [ ] CA-3.6 Validación: escribir 0 %, 150 %, 12,345 %, «abc» o clientes 0, 501 o 2,5 → aparece un mensaje junto al campo y no se guarda. Enviar el mismo valor inválido directo a la acción de servidor (por ejemplo, desde las herramientas del navegador) → respuesta de error y la BD no cambia.
+- [ ] CA-3.7 Funcionalidad buena: todo lo anterior se comprueba en la URL de Vercel (no en local); las cifras cambian si se edita un dato en Supabase (prueba: cambiar una venta y recargar), es decir, nada está escrito a mano; cada tabla tiene título, unidades (t, %) y una frase de ayuda.
+- [ ] CA-3.8 En un celular o en las herramientas del navegador a 360 px, las tablas se ven como tarjetas, sin desplazamiento horizontal.
+Estados obligatorios: carga (skeleton en KPI y tablas), vacío («Aún no hay asesores/ventas; carga los datos de muestra»), error (mensaje amable + «Reintentar»); en A5, estado «Guardando…» y error de guardado sin perder lo escrito.
+Riesgos y notas: es el bloque más grande; si falta tiempo, A3 queda solo con lista y alerta. Solo el rol `admin` puede editar metas: la acción de servidor valida la sesión y el rol antes de escribir con `service_role` (D-15).
+
+## B4 · Vista vendedor: avance y clientes por color
+Estado: pendiente
+Requisitos que cubre: RF-V1 (mínima), RF-V2 (mínima, color obligatorio), RF-S1, RNF-5
+Depende de: B2
+Objetivo: el vendedor ve cuánto le falta, su aporte a la meta de Ultracem y sus clientes por color.
+Tareas:
+- [ ] V1: meta, ventas, cumplimiento con estado, clientes activos/nuevos/recuperados, pedido promedio, faltante por los dos caminos (§4.3).
+- [ ] Mensaje de aporte calculado desde la BD (texto de RF-V1), tono cercano.
+- [ ] V2: lista de clientes con color + texto, filtro por color (Verde, Amarillo, Rojo, Potencial), detalle con datos básicos e historial ene–jul.
+- [ ] Sin rankings ni comparación con compañeros.
+Archivos/áreas previstas: `app/vendedor/[id]/`, componentes de avance y de lista de clientes.
+Criterios de aceptación (verificables):
+- [ ] CA-4.1 (Demo paso 4) Iniciar sesión como un asesor (o, como supervisor, abrir su vista): se ve su meta en t, su venta, su estado y «Te faltan N clientes con tu pedido promedio actual o X t más por cliente».
+- [ ] CA-4.2 Se ve el mensaje «Ultracem participa con el 7,83 % del mercado… se generan unas 101 mil toneladas adicionales. Tu aporte esperado es de 5.611 toneladas», con cifras iguales a las de la vista del administrador.
+- [ ] CA-4.3 Filtrar por «Rojo»: solo quedan clientes rojos y cada uno muestra el texto «Rojo», no solo el color. Abrir uno: se ve su historial de 7 meses; si falta el teléfono se lee «Sin dato».
+- [ ] CA-4.4 Buscar en la vista del vendedor los nombres de otros asesores o la palabra «ranking»: no aparecen.
+- [ ] CA-4.5 Funcionalidad buena: en la URL de Vercel, títulos y unidades claros, y un asesor sin clientes (crear uno de prueba o filtrar uno vacío) muestra el estado vacío.
+Estados obligatorios: carga, vacío («Aún no tienes clientes asignados» / «No hay clientes con este color»), error con «Reintentar»; id de asesor inexistente → «No encontramos este asesor» y enlace al inicio.
+Riesgos y notas: versión mínima; no pulir más allá de lo que pide la demo.
+
+## B5 · Tarea del día con IA (F2, parte 1)
+Estado: pendiente
+Requisitos que cubre: RF-V3 [F2], RNF-3, RNF-6, RNF-7, D-04, D-05
+Depende de: B4
+Objetivo: cada vendedor recibe hasta 5 clientes sugeridos con una razón por cliente, generados por Gemini y con respaldo por reglas.
+Tareas:
+- [ ] Servicio de servidor que arma el contexto del asesor solo desde la BD (clientes, estados, colores, municipios sin compra, datos faltantes).
+- [ ] Llamada a Gemini Flash con salida JSON, límite de 10 s, y validación del esquema: `cliente_id` existentes y del asesor, ≤ 5 ítems, `tipo_accion` válido, razón de una frase.
+- [ ] Motor de reglas de respaldo (recuperar → nuevos/potenciales → municipios sin compra → subir pedido) con razones por plantilla; etiqueta «Sugerencia automática».
+- [ ] Guardar en `tareas_dia` + `tarea_items`; si ya existe la del día (America/Bogota), reutilizarla.
+- [ ] Cron diario de Vercel que pregenera las tareas de los 18 asesores; generación al abrir la vista si falta.
+- [ ] Generar además los textos de ánimo y recordatorio (se usan en B6).
+- [ ] UI: lista de sugerencias con cliente, tipo de acción y razón.
+Archivos/áreas previstas: `lib/ia/`, `lib/reglas/`, ruta del cron, `vercel.json`, sección «Tu tarea de hoy» en la vista del vendedor.
+Criterios de aceptación (verificables):
+- [ ] CA-5.1 (Demo paso 5) Abrir un vendedor: se ven entre 1 y 5 sugerencias, cada una con nombre de cliente, acción y una frase de razón; la tarea indica origen «IA» o «Sugerencia automática».
+- [ ] CA-5.2 Recargar la página: las mismas sugerencias (misma tarea, en Supabase hay una sola fila en `tareas_dia` para ese asesor y fecha).
+- [ ] CA-5.3 Respaldo: en Vercel poner un valor inválido en `GEMINI_API_KEY`, redesplegar, borrar la tarea del día de un asesor y abrir su vista → aparece una tarea con la etiqueta «Sugerencia automática», sin error en pantalla. Restaurar la llave después.
+- [ ] CA-5.4 No inventa: todos los `cliente_id` de `tarea_items` existen en `clientes` y pertenecen al asesor (consulta SQL con 0 filas huérfanas); en un cliente sin tamaño la razón dice «sin dato de tamaño» o equivalente, nunca una cifra.
+- [ ] CA-5.5 Seguridad: en el navegador (pestaña Red y código fuente) no aparece la llave de Gemini ni llamadas a `generativelanguage.googleapis.com`.
+- [ ] CA-5.6 Cron: en Vercel → Cron Jobs aparece la tarea diaria; ejecutarla a mano crea 18 filas en `tareas_dia` para hoy.
+- [ ] CA-5.7 Funcionalidad buena: probado en la URL de Vercel; título «Tu tarea de hoy» y una frase de ayuda que explica qué hacer.
+Estados obligatorios: carga («Preparando tu tarea del día…», puede tardar hasta 10 s), vacío (asesor sin clientes elegibles: «Hoy no hay sugerencias; revisa tus clientes por color»), error (falla de BD: mensaje + «Reintentar»; la falla de la IA no es un error visible, se usa el respaldo).
+Riesgos y notas: límites de la capa gratuita de Gemini; por eso se pregenera. Proteger la ruta del cron con el secreto de cron de Vercel.
+
+## B6 · Gamificación: puntos, racha, niveles, recordatorio y Cemi (F2, parte 2)
+Estado: pendiente
+Requisitos que cubre: RF-V4 [F2], RF-V5 (mínima), RF-V6, §4.6, §4.7, D-08, D-09
+Depende de: B5
+Objetivo: marcar sugerencias como hechas suma puntos una sola vez y se refleja en racha, nivel, recordatorio y estado de Cemi.
+Tareas:
+- [ ] Botón «Marcar como hecha» con resultado opcional (recuperé, cliente nuevo, subió el pedido, primer pedido en el municipio).
+- [ ] Acción de servidor: actualiza `tarea_items` y registra `puntos_eventos` (10 + extra), idempotente por restricción única.
+- [ ] Total de puntos, racha (lun–vie, sábado suma y no rompe, domingo no cuenta) y camino de 5 niveles con premio simbólico y «te faltan N puntos para …».
+- [ ] V5: si hay sugerencias pendientes, cambio de color de la tarjeta (sin usar rojo/amarillo/verde de semáforo) y mensaje guardado o plantilla, sin regaño ni comparación.
+- [ ] V6: Cemi en el estado del día (§4.7), con su mensaje (arte según el manual de marca, B7).
+Archivos/áreas previstas: acciones de servidor de tareas, `lib/gamificacion/`, componentes de puntos, niveles, Cemi y recordatorio.
+Criterios de aceptación (verificables):
+- [ ] CA-6.1 (Demo paso 6) Con un asesor de 190 puntos (preparado en la semilla), marcar una sugerencia como hecha con resultado «cliente nuevo»: los puntos suben de 190 a 250 sin recargar, el camino de niveles pasa de «Asesor en formación» a «Asesor junior» y se ve el premio «Primeros pasos».
+- [ ] CA-6.2 Idempotencia: hacer doble clic rápido o reenviar la acción → el total sube solo una vez; en `puntos_eventos` no hay filas duplicadas para ese `tarea_item_id`.
+- [ ] CA-6.3 Racha: pruebas unitarias con fechas: vie con actividad + sáb sin actividad + lun con actividad = racha 2 (no se rompe); vie + sáb + lun con actividad = 3; vie con actividad + lun sin actividad (pasado el lunes) = 0.
+- [ ] CA-6.4 Cemi: 0 de 5 hechas → «Descansando»; 1 de 5 → «Atento»; 2 de 5 → «Contento»; 4 de 5 → «Feliz»; 5 de 5 → «¡Meta cumplida!» con su mensaje. Nunca aparece un estado triste.
+- [ ] CA-6.5 Con sugerencias pendientes se ve el recordatorio en un color distinto y un mensaje amable; al completar todas, desaparece. El texto no contiene nombres de otros asesores.
+- [ ] CA-6.6 Validación: enviar al servidor un `tarea_item_id` de otro asesor o un resultado no permitido → error y sin cambios en la BD.
+- [ ] CA-6.7 Funcionalidad buena: probado en la URL de Vercel; tras recargar, puntos, racha y nivel persisten (vienen de la BD).
+Estados obligatorios: carga del botón («Guardando…», deshabilitado), vacío (0 puntos: «Marca tu primera sugerencia para sumar 10 puntos»), error al marcar (mensaje + «Reintentar», la sugerencia sigue pendiente).
+Riesgos y notas: los resultados extra los declara el vendedor (ver P-4). La semilla debe dejar a un asesor de demo cerca de subir de nivel.
+
+## B7 · Marca y pulido
+Estado: pendiente
+Requisitos que cubre: RNF-1, RNF-8, RNF-9, Entregable 6, criterio «se entiende sola» y estados en todas las vistas
+Depende de: B3, B6
+Objetivo: aplicar el manual de marca y dejar todas las vistas usables en el celular con sus estados.
+Tareas:
+- [ ] Aplicar la guía visual del diseño «Ultracem Asesores» (D-17; los tokens ya están en `src/app/globals.css` desde B0) y, donde no choque, el manual **`docs/diseno/MANUAL_MARCA.md`**: tono, Cemi y sus 5 estados, estados vacío/carga/error.
+- [ ] Tokens de color: azul `#0B4A94` principal, amarillo `#FFC20E` como acento; verde/amarillo/rojo solo en semáforos.
+- [ ] Revisar a 360 px las vistas de inicio, administrador y vendedor.
+- [ ] Revisar que cada vista tenga carga, vacío y error, y que cada sección tenga título, unidades y frase de ayuda.
+- [ ] Revisar formato es-CO en todas las cifras.
+Archivos/áreas previstas: estilos globales/tokens, `public/` (logo, Cemi), todas las vistas.
+Criterios de aceptación (verificables):
+- [ ] CA-7.1 El manual existe en `docs/diseno/MANUAL_MARCA.md` y la app usa sus hex (comparar el color del encabezado con el del manual en las herramientas del navegador).
+- [ ] CA-7.2 Fuera de los semáforos no hay verde, amarillo semáforo ni rojo (revisión visual de botones, recordatorio y encabezados).
+- [ ] CA-7.3 Cemi aparece con «ULTRACEM» en la franja azul.
+- [ ] CA-7.4 A 360 px no hay desplazamiento horizontal en ninguna vista.
+- [ ] CA-7.5 Simular red lenta (DevTools «Slow 3G») → se ven skeletons; cortar la red → mensaje de error con «Reintentar» en cada vista.
+- [ ] CA-7.6 Ninguna cifra usa coma de miles ni punto decimal (buscar «,000» o «7.83» en pantalla: 0 resultados).
+Estados obligatorios: carga / vacío / error en las vistas de inicio, administrador (KPI, asesores, departamentos, municipios, metas) y vendedor (avance, clientes, tarea, puntos).
+Riesgos y notas: si el arte de Cemi no está listo, usar el de `docs/diseno/referencias/mascota-cemi-estados.png` como provisional.
+
+## B8 · Cierre
+Estado: pendiente
+Requisitos que cubre: §5.5 (demo), Entregables 1–5
+Depende de: B7
+Objetivo: dejar la demo de 6 pasos recorrible sin intervención y los entregables cerrados.
+Tareas:
+- [ ] Recorrer los 6 pasos de la demo en la URL de Vercel, en celular y en computador.
+- [ ] Ejecutar el cron o abrir las vistas antes de la demo para que las tareas del día ya existan.
+- [ ] Confirmar que hay al menos un PR fusionado en GitHub (flujo rama → PR → merge).
+- [ ] Crear la etiqueta `v0.1.0` sobre el commit desplegado y subirla.
+- [ ] Actualizar `DECISIONES.md` con lo que cambie tras las respuestas de «Preguntas abiertas».
+- [ ] README corto: URL, cómo correr la semilla, variables de entorno (sin valores).
+Archivos/áreas previstas: `README.md`, `DECISIONES.md`, etiquetas git.
+Criterios de aceptación (verificables):
+- [ ] CA-8.1 Una persona que no programó recorre los pasos 1 a 6 de §5.5 en la URL sin ayuda y sin errores.
+- [ ] CA-8.2 En GitHub → Pull requests → Closed hay ≥ 1 PR con estado «Merged».
+- [ ] CA-8.3 En GitHub → Tags aparece `v0.1.0` y apunta al commit desplegado en producción en Vercel.
+- [ ] CA-8.4 `DECISIONES.md` tiene ≥ 5 decisiones (hoy tiene 14).
+- [ ] CA-8.5 Repetir la búsqueda de llaves de CA-0.3 sobre el historial completo: 0 resultados.
+Estados obligatorios: no aplica.
+Riesgos y notas: hacer la etiqueta solo cuando la demo pasa; si hay que corregir después, usar `v0.1.1`.
+
+## B9 · Etapa siguiente
+Estado: pendiente
+Requisitos que cubre: fuera de alcance de hoy (§7) y huecos (§9)
+Depende de: B8
+Objetivo: lista de trabajo posterior a la entrega de hoy.
+Tareas:
+- [ ] Importador del archivo real del CRM en lugar de la semilla.
+- [ ] A3, V1, V2 y V5 completos (filtros, gráficos, historial ampliado).
+- [ ] Nivel 5 de Cemi por «venta grande confirmada» cuando haya umbral y fuente.
+- [ ] Verificación de resultados declarados contra datos de ventas.
+Archivos/áreas previstas: por definir.
+Criterios de aceptación (verificables): se definen al replanificar.
+Estados obligatorios: según cada funcionalidad.
+Riesgos y notas: depende de las respuestas del cliente en la demo. El login con roles pasó a B1 (D-15).
+
+## B10 · Etapa siguiente: pantallas del diseño fuera del PRD
+Estado: pendiente
+Requisitos que cubre: ninguno del PRD del MVP; vienen del diseño «Ultracem Asesores» (D-17)
+Depende de: B8
+Objetivo: dejar registradas las pantallas del diseño del usuario que no entran en el MVP.
+Tareas:
+- [ ] 2 · Disponibilidad / consulta de stock (`Catalogo.dc.html`).
+- [ ] 3 · Detalle de producto (`Producto.dc.html`).
+- [ ] 4 · Cotización (`Cotizacion.dc.html`).
+- [ ] 5 · Pedidos y seguimiento (`Seguimiento.dc.html`).
+- [ ] 7 · Venta cerrada (`Carrito.dc.html`).
+Archivos/áreas previstas: por definir (necesitan datos de inventario, precios y pedidos que hoy no existen).
+Criterios de aceptación (verificables): se definen al replanificar.
+Estados obligatorios: según cada pantalla.
+Riesgos y notas: el diseño está en `docs/diseno/referencia-ultracem-asesores/project/`. La barra de navegación del MVP solo muestra Inicio · Clientes · Tarea · Logros.
+
+---
+
+## Preguntas abiertas (suposiciones del analista sin aprobar por el usuario)
+
+| # | Pregunta | Propuesta actual | Bloques afectados |
+|---|---|---|---|
+| P-1 | Semáforo de participación en departamentos y municipios: ¿relativo al objetivo de cada zona (D-14) o con cortes absolutos del PRD (10 % / 8 %)? | Relativo: verde ≥ objetivo, amarillo ≥ 0,8 × objetivo | B2, B3 (A2, A3) |
+| P-2 | Meta del equipo: ¿la suma de metas de asesores ≈ 385.000 t (55.000 t/mes × 7) o la meta derivada del 10 % (465.318 t)? Son cifras distintas | Asesores calibrados a ≈ 385.000 t; KPI nacional con el 10 % | B1 (semilla), B2, B3 (A1, A4, A5) |
+| P-3 | Umbral de «venta grande confirmada» para el nivel 5 de Cemi | No aplica en el MVP; nivel 5 = 100 % de la tarea del día | B6, B9 |
+| P-4 | ¿Se aceptan puntos extra declarados por el vendedor sin verificación contra ventas? | Sí, declarados en el MVP | B6 |
+| P-5 | ~~Riesgo sin login~~ **Resuelto por D-15**: login con roles; solo el admin edita metas | Login en B1 | B1, B3 (A5) |
+| P-6 | Cifras del cliente: oportunidad 100.974 t vs 100.996 t, participación real de Atlántico | Calculado desde BD (≈ 100.996 t); Atlántico 20 % «por confirmar» | B1, B2, B3 |
+
+---
+
+## Mapa de cobertura
+
+### Pasos de la demo (§5.5)
+| Paso | Qué se ve | Bloque | Criterio |
+|---|---|---|---|
+| 1 | Admin: KPI, asesores por avance, departamentos por oportunidad | B3 (con B1, B2) | CA-3.1, CA-3.2, CA-3.3 |
+| 2 | Brecha por municipio y Atacar/Defender | B3 | CA-3.3, CA-3.4 |
+| 3 | Cambiar meta y recálculo | B3 (A5) | CA-3.5, CA-3.6 |
+| 4 | Vendedor: cuánto falta, aporte, clientes por color | B4 | CA-4.1, CA-4.2, CA-4.3 |
+| 5 | Tarea del día con IA y razón | B5 | CA-5.1, CA-5.4 |
+| 6 | Marcar hecha, puntos y niveles | B6 | CA-6.1, CA-6.2 |
+
+### Entregables del día 2
+| Entregable | Bloque |
+|---|---|
+| 1. MVP v0 desplegado con etiqueta `v0.1.0` | B0 (URL), B8 (etiqueta) |
+| 2. ≥ 3 funcionalidades buenas (F1, F2, F3 + semáforos) | F1 y F3 → B3; F2 → B5 + B6; RF-S1 → B2 + B3 + B4 |
+| 3. `DECISIONES.md` ≥ 5 decisiones | Ya cumplido (14); se actualiza en B8 |
+| 4. Repo privado sin llaves | B0, verificado en B8 |
+| 5. PR fusionado | Desde B1 (cada bloque por PR), verificado en B8 |
+| 6. Manual de marca completo | Diseñador en `docs/diseno/MANUAL_MARCA.md`; se aplica en B7 |

@@ -1,0 +1,602 @@
+<title>Ultracem | Asesores</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: barra de marca + selector de rol; admin = resumen y tablas; vendedor = columna móvil (Cemi, tarea, avance, clientes, logros) */
+:root{
+  --bg:#F3F6FA; --surface:#FFFFFF; --surface-2:#EEF3F9; --fg:#10213A; --muted:#55667E; --line:#D9E1EC;
+  --brand:#0E4A8F; --brand-ink:#FFFFFF; --brand-text:#0E4A8F; --accent:#FFC20E; --accent-ink:#1A1A1A; --accent-soft:#FFF4CC;
+  --ok:#1B6B34; --ok-bg:#E2F1E6; --warn:#8A4B00; --warn-bg:#FCEFD9; --bad:#B3261E; --bad-bg:#FBE3E1;
+  --font-display:"Montserrat",system-ui,sans-serif; --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B1422; --surface:#132138; --surface-2:#1A2B47; --fg:#E7EEF8; --muted:#A0B1C9; --line:#26385A;
+  --brand:#164F96; --brand-ink:#FFFFFF; --brand-text:#8DB8F2; --accent:#FFC20E; --accent-ink:#1A1A1A; --accent-soft:#3A3010;
+  --ok:#7AD596; --ok-bg:#12301D; --warn:#F2B866; --warn-bg:#3A2A10; --bad:#FF8F85; --bad-bg:#3D1714; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1422; --surface:#132138; --surface-2:#1A2B47; --fg:#E7EEF8; --muted:#A0B1C9; --line:#26385A;
+  --brand:#164F96; --brand-ink:#FFFFFF; --brand-text:#8DB8F2; --accent:#FFC20E; --accent-ink:#1A1A1A; --accent-soft:#3A3010;
+  --ok:#7AD596; --ok-bg:#12301D; --warn:#F2B866; --warn-bg:#3A2A10; --bad:#FF8F85; --bad-bg:#3D1714; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;line-height:1.2}
+h2{font-size:1.15rem}
+h3{font-size:1rem}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{background:var(--brand);color:var(--brand-ink)}
+header.top .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:12px}
+.brandline{display:flex;align-items:center;gap:10px}
+.brandline b{font-family:var(--font-display);font-size:1.25rem;letter-spacing:.02em}
+.brandline small{opacity:.85;font-size:.78rem}
+.roles{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:rgba(255,255,255,.14);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--brand-ink);font:600 .9rem var(--font-body);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+select,input{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px}
+header select{border:0}
+.notice{background:var(--accent-soft);color:var(--fg);font-size:.82rem}
+.notice .wrap{padding-block:6px;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.linkbtn{background:none;border:0;color:var(--brand-text);font:600 .82rem var(--font-body);cursor:pointer;text-decoration:underline;padding:4px 0}
+main{padding-block:20px 48px;display:grid;gap:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card > h2{margin-bottom:4px}
+.sub{color:var(--muted);font-size:.86rem;margin:0 0 12px}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.stat{background:var(--surface-2);border-radius:10px;padding:12px}
+.stat .k{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.stat{min-width:0}
+.stat .v{font-family:var(--font-display);font-weight:700;font-size:clamp(1rem,2.4vw,1.3rem);overflow-wrap:anywhere}
+.kpi{display:grid;gap:16px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+@media (max-width:760px){.kpi{grid-template-columns:1fr}}
+.kpi-big{font-family:var(--font-display);font-weight:800;font-size:clamp(2.2rem,7vw,3.4rem);line-height:1}
+.bar{height:12px;background:var(--surface-2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar > i{display:block;height:100%;background:var(--brand-text);border-radius:99px}
+.bar.acc > i{background:var(--accent)}
+.badge{display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:.78rem;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.b-ok{background:var(--ok-bg);color:var(--ok)} .b-warn{background:var(--warn-bg);color:var(--warn)} .b-bad{background:var(--bad-bg);color:var(--bad)}
+.b-neutral{background:var(--surface-2);color:var(--muted)}
+.b-attack{background:var(--brand);color:var(--brand-ink)} .b-defend{background:var(--surface-2);color:var(--brand-text);border:1px solid var(--line)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--surface-2)}
+td.r,th.r{text-align:right}
+tr:last-child td{border-bottom:0}
+.btn{border:0;border-radius:10px;font:600 .9rem var(--font-body);padding:10px 14px;cursor:pointer;min-height:44px}
+.btn-pri{background:var(--brand);color:var(--brand-ink)}
+.btn-acc{background:var(--accent);color:var(--accent-ink)}
+.btn-ghost{background:var(--surface-2);color:var(--fg);border:1px solid var(--line)}
+.btn-sm{min-height:34px;padding:6px 10px;font-size:.8rem}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:99px;padding:7px 14px;font:600 .85rem var(--font-body);cursor:pointer;min-height:40px}
+.tabs button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.qa{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.qa div{border-left:4px solid var(--accent);background:var(--surface-2);border-radius:8px;padding:10px 12px}
+.qa b{display:block;font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.alert{border-radius:10px;padding:10px 12px;font-size:.88rem}
+.alert-warn{background:var(--warn-bg);color:var(--warn)}
+.alert-bad{background:var(--bad-bg);color:var(--bad)}
+.alert-ok{background:var(--ok-bg);color:var(--ok)}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:end}
+.form label{display:grid;gap:4px;font-size:.84rem;font-weight:600}
+.err{color:var(--bad);font-size:.8rem;font-weight:500;min-height:1.1em}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.cemi{width:104px;height:auto;flex:none}
+.bubble{background:var(--surface-2);border-radius:14px;padding:12px 14px;position:relative}
+.bubble .state{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.bubble p{margin:2px 0 0;font-weight:600;font-family:var(--font-display);font-size:1.05rem}
+.remind{border:2px solid var(--accent);background:var(--accent-soft);border-radius:12px;padding:12px 14px}
+.task{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface)}
+.item.done{background:var(--ok-bg);border-color:transparent}
+.item .why{color:var(--muted);font-size:.86rem;margin-top:2px}
+.item.done .why{color:var(--fg)}
+.item .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.path div{text-align:center;font-size:.72rem;color:var(--muted)}
+.path i{display:block;height:10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);margin-bottom:5px}
+.path .on i{background:var(--accent);border-color:var(--accent)}
+.path .cur{color:var(--fg);font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chips button{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:99px;padding:6px 12px;font:600 .82rem var(--font-body);cursor:pointer;min-height:38px}
+.chips button[aria-pressed="true"]{outline:2px solid var(--brand-text);outline-offset:-2px}
+.clist{display:grid;gap:8px}
+.client{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.client > button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:10px 12px;cursor:pointer}
+.client > button:focus-visible{outline:3px solid var(--accent);border-radius:10px}
+.dot{width:12px;height:12px;border-radius:50%}
+.d-ok{background:var(--ok)} .d-warn{background:var(--warn)} .d-bad{background:var(--bad)}
+.cdetail{padding:0 12px 12px;font-size:.86rem;color:var(--muted)}
+.hist{display:flex;gap:6px;align-items:flex-end;height:70px;margin-top:8px}
+.hist div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.68rem}
+.hist span{display:block;width:100%;background:var(--brand-text);border-radius:4px 4px 0 0;min-height:2px}
+.empty{text-align:center;color:var(--muted);padding:18px;border:1px dashed var(--line);border-radius:10px}
+.skel{height:16px;border-radius:6px;background:var(--surface-2);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:.9rem;max-width:calc(100% - 32px);z-index:5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.muted{color:var(--muted)}
+footer{color:var(--muted);font-size:.78rem;padding-block:0 32px}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brandline">
+      <div>
+        <b>Ultracem <span style="opacity:.6;font-weight:600">|</span> Asesores</b><br><small>Copiloto comercial · prototipo del equipo</small>
+      </div>
+    </div>
+    <div class="roles" id="nav"></div>
+  </div>
+</header>
+<div class="notice"><div class="wrap">
+  <span>Prototipo de demo con <b>datos de muestra</b> (nombres ficticios). Los cambios se guardan solo en este navegador.</span>
+  <button class="linkbtn" id="reset">Reiniciar demo</button>
+</div></div>
+
+<main class="wrap" id="app" aria-live="polite"></main>
+<footer class="wrap">Equipo: Luis Arellana y Juan Trujillo · Bootcamp Semillero · Basado en el PRD Reto Ultracem MVP v2. Nombre y mascota son propuestas sujetas a aprobación.</footer>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ===================== Datos de muestra (coherentes con el PRD) ===================== */
+const NAC = { mercado: 4653177, ventas: 364322, objetivo: 0.10 };
+const META_EQUIPO_MES = 55000;
+const MESES = ['Feb','Mar','Abr','May','Jun','Jul'];
+const PUNTOS = { tarea:10, recuperar:30, nuevo:50, pedido:20 };
+const NIVELES = [
+  {n:'Asesor en formación', min:0},{n:'Asesor junior', min:200},{n:'Asesor consolidado', min:400},
+  {n:'Asesor senior', min:600},{n:'Asesor élite', min:800}];
+const CEMI_MSG = {
+  descansando:['Descansando','Buenos días. Vamos por la primera visita.'],
+  atento:['Atento','Ya arrancamos. Sigue así.'],
+  contento:['Contento','Buen ritmo. Tu meta está cerca.'],
+  feliz:['Feliz','¡Vas volando! Falta muy poco.'],
+  meta:['¡Meta cumplida!','¡Lo lograste! Cemi está de fiesta.']};
+
+// Departamentos (acumulado ene–jul 2026, t). Atlántico: participación de muestra, por confirmar.
+const DEPTS = [
+  {id:'BOL', nombre:'Bolívar', mercado:420000, ventas:63000, obj:.25, munis:[
+    ['Cartagena',1,72,'alto'],['Turbaco',1,9,'medio'],['Magangué',1,7,'medio','caida'],['María La Baja',1,4,'bajo','baja'],
+    ['Arjona',0,4,'alto'],['El Carmen de Bolívar',0,2,'medio'],['Mompox',0,1,'medio'],['San Juan Nepomuceno',0,1,'bajo']]},
+  {id:'COR', nombre:'Córdoba', mercado:300000, ventas:57000, obj:.25, munis:[
+    ['Montería',1,55,'alto'],['Cereté',1,12,'medio'],['Lorica',1,10,'medio','caida'],['Planeta Rica',1,8,'medio','baja'],
+    ['Sahagún',0,8,'alto'],['Montelíbano',0,5,'medio'],['Tierralta',0,2,'bajo']]},
+  {id:'ATL', nombre:'Atlántico', mercado:520000, ventas:104000, obj:.25, porConfirmar:true, munis:[
+    ['Barranquilla',1,70,'alto'],['Soledad',1,14,'alto'],['Malambo',1,6,'medio','caida'],['Puerto Colombia',1,3,'medio','baja'],
+    ['Sabanalarga',0,4,'alto'],['Galapa',0,2,'medio'],['Baranoa',0,1,'medio']]},
+  {id:'MAG', nombre:'Magdalena', mercado:160000, ventas:44800, obj:.25, munis:[
+    ['Santa Marta',1,68,'alto'],['Ciénaga',1,12,'medio'],['Fundación',1,7,'medio'],['Plato',1,5,'bajo','caida'],
+    ['Zona Bananera',0,6,'alto'],['El Banco',0,2,'medio']]},
+  {id:'CES', nombre:'Cesar', mercado:150000, ventas:37500, obj:.25, munis:[
+    ['Valledupar',1,70,'alto'],['Aguachica',1,12,'medio'],['Agustín Codazzi',1,7,'medio'],['Curumaní',1,4,'bajo','baja'],
+    ['Bosconia',0,5,'medio'],['La Jagua de Ibirico',0,2,'bajo']]},
+  {id:'SUC', nombre:'Sucre', mercado:110000, ventas:27500, obj:.25, munis:[
+    ['Sincelejo',1,67,'alto'],['Corozal',1,12,'medio'],['Sampués',1,7,'medio'],['Tolú',1,6,'medio','caida'],
+    ['San Onofre',0,5,'alto'],['San Marcos',0,3,'medio']]}
+].map(d=>({...d, munis:d.munis.map(([n,c,peso,pot,flag])=>({n,compra:!!c,peso,pot,flag}))}));
+
+// Asesores: meta mensual base (t) con participación objetivo 25 % y 50 clientes. Suma de metas = 55.000 t/mes.
+const ASESORES = [
+  ['A01','Andrea Molina','BOL',3000,3240,54,11,21],['A02','Carlos Pérez','BOL',3600,2580,38,3,9],
+  ['A03','Diana Ríos','BOL',3200,3360,51,10,18],['A04','Felipe Navarro','BOL',2800,2940,51,11,20],
+  ['A05','Jorge Castillo','COR',3400,2890,44,6,14],['A06','Laura Gómez','COR',3000,3150,50,9,20],
+  ['A07','Miguel Torres','COR',2800,1960,33,2,7],['A08','Zulma Arias','COR',2600,2680,50,10,19],
+  ['A09','Natalia Herrera','ATL',4200,4410,55,12,22],['A10','Óscar Ramírez','ATL',3800,3230,46,7,15],
+  ['A11','Paola Vargas','ATL',3600,3780,52,10,19],['A12','Ricardo Díaz','ATL',2800,2100,36,4,8],
+  ['A13','Sandra López','MAG',3200,3420,53,8,17],['A14','Tomás Rincón','MAG',2600,2730,48,9,16],
+  ['A15','Valentina Cruz','CES',3000,3090,50,10,20],['A16','Wilson Peña','CES',2400,1850,31,3,6],
+  ['A17','Ximena Ortiz','SUC',2800,2940,49,9,18],['A18','Yesid Mendoza','SUC',2200,1870,40,5,11]
+].map(([id,nombre,zona,metaBase,venta,activos,nuevos,recuperados],i)=>({id,nombre,zona,mercadoMes:metaBase/.25,venta,activos,nuevos,recuperados,i}));
+
+/* ===================== Estado (guardado en este navegador) ===================== */
+const KEY='ruta10-demo-v1';
+const HOY = new Date().toISOString().slice(0,10);
+function seedState(){
+  const s={metas:{},done:{},puntos:{},racha:{},rol:'admin',asesor:'A02',tabA:'resumen'};
+  ASESORES.forEach(a=>{ s.puntos[a.id]=120+((a.i*137)%520); s.racha[a.id]=(a.i*3)%7; });
+  return s;
+}
+let S;
+try{ S=JSON.parse(localStorage.getItem(KEY)) }catch(e){ S=null }
+if(!S||!S.metas) S=seedState();
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)) }catch(e){} }
+
+/* ===================== Cálculos ===================== */
+const fmt=(n,d=0)=>Number(n).toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(x,d=2)=>fmt(x*100,d)+' %';
+const deptById=id=>DEPTS.find(d=>d.id===id);
+function cfg(a){ const m=S.metas[a.id]||{}; return {part:m.part??.25, clientes:m.clientes??50}; }
+function asesorCalc(a){
+  const c=cfg(a); const meta=a.mercadoMes*c.part; const cumpl=a.venta/meta;
+  return {...a, ...c, meta, cumpl, brecha:Math.max(0,meta-a.venta), brechaCli:Math.max(0,c.clientes-a.activos),
+    pedido:a.venta/a.activos, pedidoNec:meta/c.clientes,
+    estado: cumpl>=1?'ok':cumpl>=.8?'warn':'bad'};
+}
+const estadoAsesor={ok:['Cumple','✓','b-ok'],warn:['En riesgo','!','b-warn'],bad:['Crítico','✕','b-bad']};
+function semNac(p){ return p>=.10?['Verde','≥ 10 %','b-ok']:p>=.08?['Amarillo','8 a 9,99 %','b-warn']:['Rojo','< 8 %','b-bad']; }
+function semZona(p,obj){ const r=p/obj; return r>=1?['Verde','en su objetivo','b-ok']:r>=.8?['Amarillo','≥ 80 % del objetivo','b-warn']:['Rojo','< 80 % del objetivo','b-bad']; }
+function deptCalc(d){
+  const part=d.ventas/d.mercado; const opp=Math.max(0,d.obj*d.mercado-d.ventas);
+  const ases=ASESORES.filter(a=>a.zona===d.id);
+  const cli=ases.map(a=>clientesDe(a));
+  return {...d, part, opp, estado: opp===0?'Defender':'Atacar',
+    activos:ases.reduce((s,a)=>s+a.activos,0),
+    porRecuperar:cli.reduce((s,c)=>s+c.filter(x=>x.tipo==='recuperar').length,0),
+    potenciales:cli.reduce((s,c)=>s+c.filter(x=>x.tipo==='potencial').length,0),
+    conCompra:d.munis.filter(m=>m.compra).length, sinCompra:d.munis.filter(m=>!m.compra).length};
+}
+function nivelDe(p){ let i=0; NIVELES.forEach((n,k)=>{ if(p>=n.min) i=k }); return i; }
+
+/* Clientes de muestra por asesor (deterministas) */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const PRE=['Ferretería','Depósito','Materiales','Distribuidora','Ferrecentro','Construcentro','Almacén'];
+const SUF=['El Progreso','La Esquina','San José','El Constructor','Don Pacho','La 30','Los Andes','El Puerto','La Bahía','Santa Fe','El Roble','La Ceiba','Mi Casa','El Maestro','Central','Del Norte','Del Caribe','La Unión','El Triunfo','Buenavista','La Nueva','El Cacique','Las Palmas','Sol Caribe'];
+const cache={};
+function clientesDe(a){
+  if(cache[a.id]) return cache[a.id];
+  const r=rng(a.i*977+13), d=deptById(a.zona), used=new Set(), out=[];
+  const conCompra=d.munis.filter(m=>m.compra), sin=d.munis.filter(m=>!m.compra);
+  const nombre=()=>{let n;do{n=PRE[r()*PRE.length|0]+' '+SUF[r()*SUF.length|0]}while(used.has(n));used.add(n);return n};
+  const pickW=list=>{const t=list.reduce((s,m)=>s+m.peso,0);let x=r()*t;for(const m of list){x-=m.peso;if(x<=0)return m}return list[0]};
+  const sesgo=(a.venta/(a.mercadoMes*.25))-1;
+  for(let k=0;k<a.activos;k++){
+    const b=15+r()*110, m=pickW(conCompra); let h;
+    if(k<a.nuevos) h=[0,0,0,0,b*.8,b];
+    else if(k<a.nuevos+Math.min(a.recuperados,8)) h=[b,b*.9,0,0,0,b*.85];
+    else { const f=Math.max(.35,.62+r()*.7+sesgo*.8); h=[0,1,2,3,4].map(()=>b*(.85+r()*.3)); h.push(b*f); }
+    out.push({id:a.id+'-c'+k,nombre:nombre(),muni:m.n,h,tipo:k<a.nuevos?'nuevo':(k<a.nuevos+Math.min(a.recuperados,8)?'recuperado':'activo')});
+  }
+  const sum=out.reduce((s,c)=>s+c.h[5],0), esc=a.venta/sum;
+  out.forEach(c=>c.h=c.h.map(v=>v*esc));
+  const nRec=5+(r()*5|0);
+  for(let k=0;k<nRec;k++){ const b=(20+r()*90)*esc; const m=pickW(conCompra);
+    out.push({id:a.id+'-r'+k,nombre:nombre(),muni:m.n,h:[b,b*.95,b*.9,b*.6,b*.3,0],tipo:'recuperar'}); }
+  for(let k=0;k<6;k++){ const m=k<4&&sin.length?sin[(k+a.i)%sin.length]:conCompra[(k+a.i)%conCompra.length];
+    out.push({id:a.id+'-p'+k,nombre:nombre(),muni:m.n,muniSin:!m.compra,pot:k===5?null:Math.round(30+r()*150),h:[0,0,0,0,0,0],tipo:'potencial'}); }
+  out.forEach(c=>{ const last=c.h[5], avg=(c.h[2]+c.h[3]+c.h[4])/3;
+    c.last=last; c.avg=avg;
+    if(c.tipo==='potencial'){c.color=null;return}
+    const ratio= avg===0 ? (last>0?2:0) : last/avg;
+    c.ratio=ratio; c.color= last===0?'bad': ratio>=1?'ok': ratio>=.8?'warn':'bad'; });
+  return cache[a.id]=out;
+}
+
+/* Tarea del día: priorización por reglas (respaldo de la IA) */
+function tareaDe(a){
+  const cl=clientesDe(a), items=[];
+  cl.filter(c=>c.tipo==='recuperar').sort((x,y)=>y.h[2]-x.h[2]).slice(0,2).forEach(c=>items.push({c,tipo:'recuperar',
+    why:`Compraba unas ${fmt(c.h[2])} t al mes y este mes no ha comprado. Recuperarlo te acerca a tus 20 clientes recuperados.`}));
+  cl.filter(c=>c.tipo==='potencial').sort((x,y)=>(y.muniSin-x.muniSin)||((y.pot??0)-(x.pot??0))).slice(0,2).forEach(c=>items.push({c,tipo:'nuevo',
+    why: c.pot==null ? `Está en ${c.muni}, donde aún no hay compra de Ultracem. No tenemos dato de su tamaño: confírmalo en la visita.`
+      : c.muniSin ? `${c.muni} todavía no tiene compras de Ultracem y este cliente podría comprar unas ${fmt(c.pot)} t al mes.`
+      : `Cliente potencial de unas ${fmt(c.pot)} t al mes en ${c.muni}. Suma a tus 10 clientes nuevos.`}));
+  const am=cl.filter(c=>c.color==='warn'||(c.color==='bad'&&c.last>0)).sort((x,y)=>y.avg-x.avg)[0];
+  if(am) items.push({c:am,tipo:'pedido',why:`Este mes compró ${fmt(am.last)} t, por debajo de su promedio de ${fmt(am.avg)} t. Una visita puede subir su pedido.`});
+  return items;
+}
+const tipoLbl={recuperar:'Recuperar',nuevo:'Cliente nuevo',pedido:'Subir pedido'};
+
+/* ===================== UI ===================== */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function badge(t,cls,ic){return `<span class="badge ${cls}">${ic?`<span aria-hidden="true">${ic}</span>`:''}${t}</span>`}
+let toastT; function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+
+function cemiSVG(st){
+  const ink='#0E2A50';
+  const eyes={descansando:`<path d="M42 76q5 4 10 0M68 76q5 4 10 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    atento:`<circle cx="47" cy="75" r="3.6" fill="${ink}"/><circle cx="73" cy="75" r="3.6" fill="${ink}"/>`,
+    contento:`<circle cx="47" cy="75" r="4.2" fill="${ink}"/><circle cx="73" cy="75" r="4.2" fill="${ink}"/><circle cx="48.5" cy="73.5" r="1.3" fill="#fff"/><circle cx="74.5" cy="73.5" r="1.3" fill="#fff"/>`,
+    feliz:`<path d="M42 77q5-7 10 0M68 77q5-7 10 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`};
+  eyes.meta=eyes.feliz;
+  const mouth={descansando:`<path d="M55 90q5 2 10 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    atento:`<path d="M54 87q6 5 12 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    contento:`<path d="M50 86q10 9 20 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    feliz:`<path d="M48 85q12 15 24 0z" fill="${ink}"/><path d="M54 92q6 4 12 0" fill="#E86A6A"/>`};
+  mouth.meta=mouth.feliz;
+  const cheeks= (st==='contento'||st==='feliz'||st==='meta')?`<ellipse cx="40" cy="84" rx="5" ry="3" fill="#F7A8A8" opacity=".7"/><ellipse cx="80" cy="84" rx="5" ry="3" fill="#F7A8A8" opacity=".7"/>`:'';
+  const arms= st==='meta'?`<path d="M25 80L10 58M95 80l15-22" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`
+    :`<path d="M25 84l-10 14M95 84l10 14" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`;
+  const extra= st==='descansando'?`<text x="98" y="34" font-family="Montserrat,sans-serif" font-weight="800" font-size="12" fill="#5A79A8">z</text><text x="106" y="24" font-family="Montserrat,sans-serif" font-weight="800" font-size="9" fill="#5A79A8">z</text>`
+    : st==='meta'?`<rect x="8" y="20" width="6" height="6" fill="#FFC20E" transform="rotate(20 11 23)"/><rect x="104" y="14" width="6" height="6" fill="#4C9BE8" transform="rotate(-25 107 17)"/><rect x="18" y="4" width="5" height="5" fill="#E86A6A"/><rect x="96" y="40" width="5" height="5" fill="#7AD596"/>`:'';
+  return `<svg class="cemi" viewBox="0 0 120 140" role="img" aria-label="Cemi, estado ${CEMI_MSG[st][0]}">
+    ${extra}${arms}
+    <rect x="24" y="52" width="72" height="80" rx="14" fill="#FFFFFF" stroke="${ink}" stroke-width="3"/>
+    <rect x="25.5" y="104" width="69" height="16" fill="#0E4A8F"/>
+    <text x="60" y="115.6" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="9.5" letter-spacing=".5" fill="#FFFFFF">ULTRACEM</text>
+    ${eyes[st]}${cheeks}${mouth[st]}
+    <path d="M24 50Q24 14 60 14Q96 14 96 50Z" fill="#FFC20E" stroke="${ink}" stroke-width="3"/>
+    <rect x="54" y="15" width="12" height="34" rx="3" fill="#F2A900"/>
+    <rect x="14" y="45" width="92" height="10" rx="5" fill="#FFC20E" stroke="${ink}" stroke-width="3"/>
+  </svg>`;
+}
+
+function loading(cb){
+  app.innerHTML=`<div class="card" aria-busy="true"><div class="skel" style="width:40%"></div><div class="grid" style="margin-top:14px"><div class="skel"></div><div class="skel" style="width:80%"></div><div class="skel" style="width:60%"></div></div><p class="sub" style="margin-top:12px">Cargando datos…</p></div>`;
+  setTimeout(()=>{ try{ cb() }catch(e){ console.error(e); app.innerHTML=`<div class="card alert alert-bad">No pudimos cargar esta vista. Recarga la página o usa «Reiniciar demo». <br><small>${esc(e.message)}</small></div>` } },320);
+}
+
+/* ---------- Administrador ---------- */
+function renderAdmin(){
+  const part=NAC.ventas/NAC.mercado, metaT=NAC.objetivo*NAC.mercado, opp=metaT-NAC.ventas, sem=semNac(part);
+  const A=ASESORES.map(asesorCalc), D=DEPTS.map(deptCalc).sort((x,y)=>y.opp-x.opp);
+  const peor=[...A].sort((x,y)=>x.cumpl-y.cumpl)[0], topD=D[0];
+  const tab=S.tabA;
+  let html=`
+  <section class="card">
+    <div class="row"><div><h2>Oportunidad nacional · canal distribución</h2><p class="sub">Ene–jul 2026. Calculado desde los datos cargados.</p></div>
+    ${badge(`Participación: ${sem[0]} (${sem[1]})`,sem[2],'●')}</div>
+    <div class="kpi">
+      <div>
+        <div class="muted" style="font-size:.85rem">Participación actual</div>
+        <div class="kpi-big num">${pct(part)}</div>
+        <div class="row" style="margin:10px 0 6px"><span class="muted" style="font-size:.85rem">Avance hacia la meta del 10 %</span><b class="num">${pct(part/NAC.objetivo,1)}</b></div>
+        <div class="bar" role="progressbar" aria-valuenow="${Math.round(part/NAC.objetivo*100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${part/NAC.objetivo*100}%"></i></div>
+      </div>
+      <div class="grid g4" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div class="stat"><div class="k">Mercado total</div><div class="v num">${fmt(NAC.mercado)} t</div></div>
+        <div class="stat"><div class="k">Ventas Ultracem</div><div class="v num">${fmt(NAC.ventas)} t</div></div>
+        <div class="stat"><div class="k">Meta (10 %)</div><div class="v num">${fmt(metaT)} t</div></div>
+        <div class="stat"><div class="k">Oportunidad / faltante</div><div class="v num">${fmt(opp)} t</div></div>
+      </div>
+    </div>
+    <div class="qa" style="margin-top:14px">
+      <div><b>¿Dónde está la oportunidad?</b>${esc(topD.nombre)}: ${fmt(topD.opp)} t por ganar, ${topD.sinCompra} municipios sin compra.</div>
+      <div><b>¿Quién la tiene?</b>${esc(peor.nombre)} (${esc(deptById(peor.zona).nombre)}) va al ${pct(peor.cumpl,0)} de su meta.</div>
+      <div><b>¿Qué hacer hoy?</b>${ASESORES.length*5} visitas sugeridas: recuperar clientes, abrir nuevos y llegar a municipios sin compra.</div>
+    </div>
+  </section>
+  <nav class="tabs" aria-label="Secciones">
+    ${[['asesores','Asesores'],['deptos','Departamentos'],['munis','Municipios']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${tab===k||(tab==='resumen'&&k==='asesores')}">${l}</button>`).join('')}
+  </nav>`;
+  const t= tab==='resumen'?'asesores':tab;
+  if(t==='asesores') html+=adminAsesores(A);
+  if(t==='deptos') html+=adminDeptos(D);
+  if(t==='munis') html+=adminMunis();
+  app.innerHTML=html;
+  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tabA=b.dataset.tab;save();renderAdmin()});
+  bindAdmin();
+}
+let ordenAsc=true, editId=null;
+function adminAsesores(A){
+  const L=[...A].sort((x,y)=>ordenAsc?x.cumpl-y.cumpl:y.cumpl-x.cumpl);
+  const n={ok:0,warn:0,bad:0}; A.forEach(a=>n[a.estado]++);
+  const metaTot=A.reduce((s,a)=>s+a.meta,0), ventaTot=A.reduce((s,a)=>s+a.venta,0);
+  const e=editId&&A.find(a=>a.id===editId);
+  return `<section class="card">
+    <div class="row"><div><h2>Avance por asesor · julio</h2><p class="sub">Meta del equipo ${fmt(META_EQUIPO_MES)} t/mes · metas actuales ${fmt(metaTot)} t · vendido ${fmt(ventaTot)} t</p></div>
+      <button class="btn btn-ghost btn-sm" id="orden">${ordenAsc?'Ver primero a quien va más adelante':'Ver primero a quien va más atrás'}</button></div>
+    <div class="row" style="justify-content:flex-start;margin-bottom:10px">${badge(n.ok+' cumplen','b-ok','✓')}${badge(n.warn+' en riesgo','b-warn','!')}${badge(n.bad+' críticos','b-bad','✕')}</div>
+    ${e?editForm(e):''}
+    <div class="tbl"><table>
+      <thead><tr><th>#</th><th>Asesor</th><th>Zona</th><th class="r">Meta t</th><th class="r">Venta t</th><th class="r">Cumpl.</th><th>Estado</th><th class="r">Brecha t</th><th class="r">Activos</th><th class="r">Faltan cli.</th><th class="r">Nuevos</th><th class="r">Recup.</th><th></th></tr></thead>
+      <tbody>${L.map((a,k)=>{const es=estadoAsesor[a.estado];return `<tr>
+        <td class="num">${k+1}</td><td><b>${esc(a.nombre)}</b></td><td>${esc(deptById(a.zona).nombre)}</td>
+        <td class="r num">${fmt(a.meta)}</td><td class="r num">${fmt(a.venta)}</td><td class="r num">${pct(a.cumpl,0)}</td>
+        <td>${badge(es[0],es[2],es[1])}</td><td class="r num">${fmt(a.brecha)}</td>
+        <td class="r num">${a.activos}/${a.clientes}</td><td class="r num">${a.brechaCli}</td><td class="r num">${a.nuevos}/10</td><td class="r num">${a.recuperados}/20</td>
+        <td style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" data-edit="${a.id}">Editar meta</button><button class="btn btn-ghost btn-sm" data-ver="${a.id}">Ver su vista</button></td></tr>`}).join('')}</tbody></table></div>
+  </section>`;
+}
+function editForm(a){
+  return `<form class="card" id="fmeta" style="background:var(--surface-2);margin-bottom:12px" novalidate>
+    <h3>Definir meta · ${esc(a.nombre)}</h3>
+    <p class="sub">Mercado estimado de su zona: ${fmt(a.mercadoMes)} t/mes. La meta en toneladas = participación objetivo × mercado.</p>
+    <div class="form">
+      <label for="f-part">Participación objetivo (%)<input id="f-part" inputmode="decimal" value="${fmt(a.part*100,1)}"><span class="err" id="e-part"></span></label>
+      <label for="f-cli">Clientes objetivo<input id="f-cli" inputmode="numeric" value="${a.clientes}"><span class="err" id="e-cli"></span></label>
+      <div class="row" style="justify-content:flex-start;padding-bottom:20px"><button class="btn btn-pri" type="submit">Guardar y recalcular</button><button class="btn btn-ghost" type="button" id="f-cancel">Cancelar</button></div>
+    </div></form>`;
+}
+function bindAdmin(){
+  const o=$('#orden'); if(o) o.onclick=()=>{ordenAsc=!ordenAsc;renderAdmin()};
+  app.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>verAsesor(b.dataset.ver));
+  app.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{editId=b.dataset.edit;renderAdmin();$('#f-part').focus()});
+  const f=$('#fmeta'); if(!f) return;
+  $('#f-cancel').onclick=()=>{editId=null;renderAdmin()};
+  f.onsubmit=ev=>{ev.preventDefault();
+    const pRaw=$('#f-part').value.trim().replace(',','.'), cRaw=$('#f-cli').value.trim();
+    const p=Number(pRaw), c=Number(cRaw); let ok=true;
+    $('#e-part').textContent=''; $('#e-cli').textContent='';
+    if(pRaw===''||!isFinite(p)||p<=0||p>100){ $('#e-part').textContent='Escribe un porcentaje entre 0,1 y 100.'; ok=false }
+    if(cRaw===''||!Number.isInteger(c)||c<1||c>500){ $('#e-cli').textContent='Escribe un número entero entre 1 y 500.'; ok=false }
+    if(!ok) return;
+    S.metas[editId]={part:p/100,clientes:c}; const nom=ASESORES.find(a=>a.id===editId).nombre; editId=null; save(); renderAdmin();
+    toast(`Meta de ${nom} guardada. Avance recalculado.`);
+  };
+}
+function adminDeptos(D){
+  return `<section class="card"><h2>Brecha por departamento</h2>
+    <p class="sub">Ordenado de mayor a menor oportunidad. Objetivo por zona: 25 %. Semáforo de zona medido frente a su propio objetivo (propuesta D-14).</p>
+    <div class="tbl"><table><thead><tr><th>Departamento</th><th>Estado</th><th class="r">Mercado t</th><th class="r">Venta t</th><th class="r">Part.</th><th>Semáforo</th><th class="r">Obj.</th><th class="r">Faltan t</th><th class="r">Activos</th><th class="r">Por recuperar</th><th class="r">Potenciales</th><th class="r">Munic. con / sin compra</th></tr></thead>
+    <tbody>${D.map(d=>{const s=semZona(d.part,d.obj);return `<tr><td><b>${esc(d.nombre)}</b>${d.porConfirmar?' <span class="badge b-neutral">por confirmar</span>':''}</td>
+      <td>${d.estado==='Atacar'?badge('Atacar','b-attack','↗'):badge('Defender','b-defend','◆')}</td>
+      <td class="r num">${fmt(d.mercado)}</td><td class="r num">${fmt(d.ventas)}</td><td class="r num">${pct(d.part,1)}</td><td>${badge(s[0],s[2],'●')}</td><td class="r num">${pct(d.obj,0)}</td>
+      <td class="r num"><b>${fmt(d.opp)}</b></td><td class="r num">${d.activos}</td><td class="r num">${d.porRecuperar}</td><td class="r num">${d.potenciales}</td><td class="r num">${d.conCompra} / ${d.sinCompra}</td></tr>`}).join('')}</tbody></table></div>
+    <p class="sub" style="margin:10px 0 0">Una zona que supera su objetivo queda con oportunidad 0 y en «Defender». El resto del país no se muestra en esta tabla.</p></section>`;
+}
+let muniDept='BOL';
+function adminMunis(){
+  const d=deptById(muniDept);
+  const rank=m=>(!m.compra?0:m.flag==='caida'?1:m.flag==='baja'?2:3)*10+({alto:0,medio:1,bajo:2}[m.pot]);
+  const L=[...d.munis].sort((x,y)=>rank(x)-rank(y));
+  const con=d.munis.filter(m=>m.compra).length, cap=[...d.munis].sort((x,y)=>y.peso-x.peso)[0];
+  const motivo=m=>!m.compra?badge('Sin compra','b-bad','✕'):m.flag==='caida'?badge('Volumen en caída','b-warn','↘'):m.flag==='baja'?badge('Baja participación','b-warn','!'):badge('Con compra','b-ok','✓');
+  return `<section class="card"><div class="row"><div><h2>Cobertura por municipio</h2><p class="sub">Prioridad: sin compra → caída de volumen → baja participación → alto potencial.</p></div>
+    <label for="sel-dep" class="muted" style="font-size:.85rem">Departamento <select id="sel-dep">${DEPTS.map(x=>`<option value="${x.id}" ${x.id===muniDept?'selected':''}>${x.nombre}</option>`).join('')}</select></label></div>
+    <div class="grid g4" style="margin-bottom:12px">
+      <div class="stat"><div class="k">Municipios</div><div class="v num">${d.munis.length}</div></div>
+      <div class="stat"><div class="k">Con compra</div><div class="v num">${con}</div></div>
+      <div class="stat"><div class="k">Sin compra</div><div class="v num">${d.munis.length-con}</div></div>
+      <div class="stat"><div class="k">Cobertura</div><div class="v num">${pct(con/d.munis.length,0)}</div></div>
+    </div>
+    ${cap.peso>65?`<div class="alert alert-warn" style="margin-bottom:12px"><b>Concentración:</b> ${esc(cap.n)} pesa el ${cap.peso} % del mercado de ${esc(d.nombre)}. Crecer fuera de la capital reduce el riesgo.</div>`:''}
+    <div class="tbl"><table><thead><tr><th>Prioridad</th><th>Municipio</th><th>Situación</th><th>Potencial constructivo</th><th class="r">Peso en el depto.</th></tr></thead>
+    <tbody>${L.map((m,k)=>`<tr><td class="num">${k+1}</td><td><b>${esc(m.n)}</b></td><td>${motivo(m)}</td><td>${m.pot[0].toUpperCase()+m.pot.slice(1)}</td><td class="r num">${m.peso} %</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+document.addEventListener('change',e=>{ if(e.target.id==='sel-dep'){muniDept=e.target.value;renderAdmin()} });
+
+/* ---------- Vendedor ---------- */
+let filtro='todos', abierto=null;
+function doneOf(id){ const d=S.done[id]; return d&&d.dia===HOY?d:(S.done[id]={dia:HOY,items:{},bonus:false,rachaSumada:false}); }
+function renderVend(){
+  const a=asesorCalc(ASESORES.find(x=>x.id===S.asesor)); const items=tareaDe(a); const D=doneOf(a.id);
+  const hechos=items.filter(i=>D.items[i.c.id]).length, avance=hechos/items.length;
+  const st= hechos===0?'descansando':avance<.4?'atento':avance<.8?'contento':avance<1?'feliz':'meta';
+  const pts=S.puntos[a.id], nv=nivelDe(pts), sig=NIVELES[nv+1];
+  const es=estadoAsesor[a.estado];
+  const part=NAC.ventas/NAC.mercado, opp=NAC.objetivo*NAC.mercado-NAC.ventas;
+  const cl=clientesDe(a).filter(c=>c.tipo!=='potencial');
+  const cnt={ok:0,warn:0,bad:0}; cl.forEach(c=>cnt[c.color]++);
+  const vis=cl.filter(c=>filtro==='todos'||c.color===filtro).sort((x,y)=>({bad:0,warn:1,ok:2}[x.color]-{bad:0,warn:1,ok:2}[y.color])||y.avg-x.avg);
+  const colorLbl={ok:['Verde','compra igual o más que su promedio','d-ok'],warn:['Amarillo','compra entre 80 y 99 % de su promedio','d-warn'],bad:['Rojo','compra menos del 80 % o no compró','d-bad']};
+  app.innerHTML=`${S.sesion&&S.sesion.rol==='admin'?`<div class="alert alert-warn row">Estás viendo la vista de <b>${esc(a.nombre)}</b> como supervisor.<button class="btn btn-ghost btn-sm" id="volver">Volver a la vista supervisor</button></div>`:''}
+  <section class="card">
+    <div class="hero">${cemiSVG(st)}
+      <div class="bubble"><div class="state">Cemi · ${CEMI_MSG[st][0]}</div><p>${CEMI_MSG[st][1]}</p>
+        <div class="muted" style="font-size:.85rem;margin-top:4px">Hola, ${esc(a.nombre.split(' ')[0])}. ${hechos} de ${items.length} visitas de hoy hechas.</div></div>
+    </div>
+    ${hechos===0?`<div class="remind" style="margin-top:12px" role="status"><b>Tu tarea de hoy te espera.</b> Con una sola visita mantienes tu racha de ${S.racha[a.id]} ${S.racha[a.id]===1?'día':'días'}.</div>`:''}
+  </section>
+
+  <section class="card">
+    <div class="row"><div><h2>Tu tarea del día</h2><p class="sub">Clientes sugeridos para hoy y por qué. Prioriza recuperar, abrir nuevos y llegar a municipios sin compra.</p></div>
+      <span class="badge b-neutral" title="En el MVP la IA (Gemini) prioriza y redacta; si falla, se usan estas reglas.">Sugerencia automática</span></div>
+    <div class="task">${items.length?items.map(i=>{const d=D.items[i.c.id];return `<div class="item ${d?'done':''}">
+      <div><b>${esc(i.c.nombre)}</b> <span class="muted" style="font-size:.85rem">· ${esc(i.c.muni)}</span>
+        <div class="why">${esc(i.why)}</div>
+        <div class="meta">${badge(tipoLbl[i.tipo],'b-neutral')}${badge('+'+PUNTOS[i.tipo]+' pts','b-warn','★')}</div></div>
+      ${d?`<button class="btn btn-ghost btn-sm" data-undo="${i.c.id}" data-t="${i.tipo}">Deshacer</button>`:`<button class="btn btn-acc" data-do="${i.c.id}" data-t="${i.tipo}">Hecho</button>`}
+    </div>`}).join(''):`<div class="empty">Hoy no hay sugerencias: no encontramos clientes por recuperar ni potenciales en tu zona.</div>`}</div>
+    <div style="margin-top:12px"><div class="row" style="font-size:.85rem"><span class="muted">Avance de la tarea</span><b class="num">${hechos}/${items.length}${D.bonus?' · +10 pts por completarla':''}</b></div>
+    <div class="bar acc" style="margin-top:4px"><i style="width:${avance*100}%"></i></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Logros</h2>
+    <div class="grid g4" style="margin-top:10px">
+      <div class="stat"><div class="k">Puntos</div><div class="v num">${fmt(pts)}</div></div>
+      <div class="stat"><div class="k">Racha</div><div class="v num">${S.racha[a.id]} ${S.racha[a.id]===1?'día':'días'}</div></div>
+      <div class="stat"><div class="k">Nivel</div><div class="v" style="font-size:1.05rem">${NIVELES[nv].n}</div></div>
+    </div>
+    <div class="path" aria-label="Camino de niveles">${NIVELES.map((n,k)=>`<div class="${k<=nv?'on':''} ${k===nv?'cur':''}"><i></i>${n.n}</div>`).join('')}</div>
+    <p class="sub" style="margin:8px 0 0">${sig?`Te faltan <b>${fmt(sig.min-pts)} puntos</b> para ${sig.n}.`:'Llegaste al nivel más alto. ¡Felicitaciones!'} La racha cuenta de lunes a viernes; el sábado suma pero no la rompe.</p>
+  </section>
+
+  <section class="card">
+    <div class="row"><div><h2>Mi avance · julio</h2><p class="sub">Meta definida por tu administrador.</p></div>${badge(es[0],es[2],es[1])}</div>
+    <div class="row" style="margin-bottom:4px"><span class="num"><b>${fmt(a.venta)} t</b> de ${fmt(a.meta)} t</span><b class="num">${pct(a.cumpl,0)}</b></div>
+    <div class="bar"><i style="width:${Math.min(100,a.cumpl*100)}%"></i></div>
+    <div class="grid g4" style="margin-top:12px">
+      <div class="stat"><div class="k">Clientes activos</div><div class="v num">${a.activos} / ${a.clientes}</div></div>
+      <div class="stat"><div class="k">Nuevos</div><div class="v num">${a.nuevos} / 10</div></div>
+      <div class="stat"><div class="k">Recuperados</div><div class="v num">${a.recuperados} / 20</div></div>
+      <div class="stat"><div class="k">Pedido promedio</div><div class="v num">${fmt(a.pedido,1)} t</div></div>
+    </div>
+    <div class="alert ${a.brecha>0?'alert-warn':'alert-ok'}" style="margin-top:12px">${a.brecha>0
+      ? `Te faltan <b>${fmt(a.brecha)} t</b>. Puedes llegar sumando <b>${fmt(Math.ceil(a.brecha/a.pedido))} clientes</b> con tu pedido promedio actual, o subiendo tu pedido promedio a <b>${fmt(a.meta/a.activos,1)} t</b> con tus ${a.activos} clientes.`
+      : `Ya cumpliste tu meta del mes. Cada tonelada extra suma a la meta de Ultracem.`}</div>
+    <p style="margin:12px 0 0">Ultracem participa con el ${pct(part)} del mercado. Si el equipo llega al 10 %, se generan unas ${fmt(Math.round(opp/1000))} mil toneladas adicionales. Tu aporte esperado es de <b>${fmt(opp/ASESORES.length)} toneladas</b>.</p>
+  </section>
+
+  <section class="card">
+    <h2>Mis clientes por color</h2><p class="sub">Color según lo que compró este mes frente a su promedio de los 3 meses anteriores.</p>
+    <div class="chips" role="group" aria-label="Filtrar por color">
+      ${[['todos','Todos',cl.length],['bad','Rojo',cnt.bad],['warn','Amarillo',cnt.warn],['ok','Verde',cnt.ok]].map(([k,l,n])=>`<button data-f="${k}" aria-pressed="${filtro===k}">${k!=='todos'?`<span class="dot ${colorLbl[k][2]}" style="display:inline-block;margin-right:6px;vertical-align:-1px"></span>`:''}${l} (${n})</button>`).join('')}
+    </div>
+    <div class="clist">${vis.length?vis.map(c=>`<div class="client">
+      <button data-open="${c.id}" aria-expanded="${abierto===c.id}"><span class="dot ${colorLbl[c.color][2]}" aria-hidden="true"></span>
+        <span><b>${esc(c.nombre)}</b><br><span class="muted" style="font-size:.82rem">${esc(c.muni)} · ${colorLbl[c.color][0]}${c.tipo==='nuevo'?' · nuevo':c.tipo==='recuperado'?' · recuperado':c.tipo==='recuperar'?' · por recuperar':''}</span></span>
+        <span class="num" style="font-size:.85rem">${fmt(c.last)} t</span></button>
+      ${abierto===c.id?`<div class="cdetail"><div>${colorLbl[c.color][0]}: ${colorLbl[c.color][1]}. Este mes: ${fmt(c.last)} t · promedio 3 meses anteriores: ${fmt(c.avg)} t.</div>
+        <div class="hist" aria-label="Historial de compra en toneladas">${c.h.map((v,k)=>{const mx=Math.max(...c.h,1);return `<div><span style="height:${v/mx*48}px"></span>${MESES[k]}<b class="num">${fmt(v)}</b></div>`}).join('')}</div></div>`:''}
+    </div>`).join(''):`<div class="empty">${filtro==='bad'?'No tienes clientes en rojo. ¡Muy bien!':'No hay clientes con este color.'}</div>`}</div>
+  </section>`;
+  const v=$('#volver'); if(v) v.onclick=()=>{S.rol='admin';save();render()};
+  app.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>marcar(a,items,b.dataset.do,b.dataset.t,true));
+  app.querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>marcar(a,items,b.dataset.undo,b.dataset.t,false));
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;renderVend()});
+  app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{abierto=abierto===b.dataset.open?null:b.dataset.open;renderVend()});
+}
+function marcar(a,items,cid,tipo,on){
+  const D=doneOf(a.id); const nivelAntes=nivelDe(S.puntos[a.id]);
+  if(on){ D.items[cid]=true; S.puntos[a.id]+=PUNTOS[tipo]; if(!D.rachaSumada){S.racha[a.id]++;D.rachaSumada=true} }
+  else { delete D.items[cid]; S.puntos[a.id]=Math.max(0,S.puntos[a.id]-PUNTOS[tipo]); if(Object.keys(D.items).length===0&&D.rachaSumada){S.racha[a.id]--;D.rachaSumada=false} }
+  const all=items.every(i=>D.items[i.c.id]);
+  if(all&&!D.bonus){D.bonus=true;S.puntos[a.id]+=PUNTOS.tarea}
+  if(!all&&D.bonus){D.bonus=false;S.puntos[a.id]=Math.max(0,S.puntos[a.id]-PUNTOS.tarea)}
+  save(); renderVend();
+  const nv=nivelDe(S.puntos[a.id]);
+  if(on) toast(nv>nivelAntes?`¡Subiste a ${NIVELES[nv].n}!`:all?`¡Tarea del día completa! +${PUNTOS[tipo]+PUNTOS.tarea} pts`:`+${PUNTOS[tipo]} puntos. Bien hecho.`);
+}
+
+/* ---------- Inicio de sesión (demo) ---------- */
+const PASS_DEMO='demo2026';
+const sinTildes=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const USUARIOS=[{u:'admin',rol:'admin',nombre:'Administrador comercial'}]
+  .concat(ASESORES.map(a=>({u:sinTildes(a.nombre).replace(' ','.'),rol:'vend',id:a.id,nombre:a.nombre})));
+function renderLogin(){
+  $('#nav').innerHTML='';
+  app.innerHTML=`<section class="card" style="max-width:440px;margin:12px auto;width:100%">
+    <div class="hero">${cemiSVG('atento')}<div><h2>Inicia sesión</h2><p class="sub" style="margin:4px 0 0">Entra con tu usuario para ver tu meta y tu tarea del día.</p></div></div>
+    <form id="flogin" novalidate style="display:grid;gap:12px;margin-top:14px">
+      <label for="l-user" style="display:grid;gap:4px;font-weight:600;font-size:.88rem">Usuario<input id="l-user" autocomplete="off" autocapitalize="none" placeholder="nombre.apellido"><span class="err" id="e-user"></span></label>
+      <label for="l-pass" style="display:grid;gap:4px;font-weight:600;font-size:.88rem">Contraseña<input id="l-pass" type="password" autocomplete="off"><span class="err" id="e-pass"></span></label>
+      <div class="err" id="e-login" role="alert"></div>
+      <button class="btn btn-pri" type="submit">Entrar</button>
+    </form>
+    <details style="margin-top:14px;font-size:.86rem">
+      <summary style="cursor:pointer;font-weight:600">Usuarios de demo</summary>
+      <p class="muted" style="margin:8px 0">Contraseña de todos: <b class="num">${PASS_DEMO}</b>. Toca un usuario para escribirlo. No uses contraseñas reales: es una demo.</p>
+      <div class="chips">${USUARIOS.map(x=>`<button type="button" data-u="${x.u}">${x.rol==='admin'?'admin (supervisor)':esc(x.u)}</button>`).join('')}</div>
+    </details>
+  </section>`;
+  app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{$('#l-user').value=b.dataset.u;$('#l-pass').focus()});
+  $('#flogin').onsubmit=ev=>{ev.preventDefault();
+    const u=sinTildes($('#l-user').value.trim()), p=$('#l-pass').value;
+    $('#e-user').textContent=u?'':'Escribe tu usuario.'; $('#e-pass').textContent=p?'':'Escribe tu contraseña.'; $('#e-login').textContent='';
+    if(!u||!p) return;
+    const x=USUARIOS.find(z=>z.u===u);
+    if(!x||p!==PASS_DEMO){ $('#e-login').textContent='Usuario o contraseña incorrectos. Revisa los usuarios de demo.'; return }
+    S.sesion={u:x.u,rol:x.rol,id:x.id||null,nombre:x.nombre};
+    S.rol=x.rol; if(x.id) S.asesor=x.id; filtro='todos'; abierto=null; save(); render();
+    toast(`Hola, ${x.nombre.split(' ')[0]}.`);
+  };
+  $('#l-user').focus();
+}
+
+/* ---------- Navegación ---------- */
+function renderNav(){
+  const s=S.sesion, nav=$('#nav');
+  const salir=`<button class="btn btn-sm" id="logout" style="background:rgba(255,255,255,.14);color:var(--brand-ink)">Cerrar sesión</button>`;
+  if(s.rol==='vend'){ nav.innerHTML=`<span style="font-weight:600">${esc(s.nombre)}</span>${salir}`; }
+  else {
+    nav.innerHTML=`<div class="seg" role="group" aria-label="Vista">
+        <button id="r-admin" aria-pressed="${S.rol==='admin'}">Vista supervisor</button>
+        <button id="r-vend" aria-pressed="${S.rol==='vend'}">Vista asesor</button></div>
+      <select id="sel-asesor" aria-label="Asesor" ${S.rol==='vend'?'':'hidden'}>${ASESORES.map(a=>`<option value="${a.id}" ${a.id===S.asesor?'selected':''}>${esc(a.nombre)}</option>`).join('')}</select>${salir}`;
+    $('#r-admin').onclick=()=>{S.rol='admin';save();render()};
+    $('#r-vend').onclick=()=>{S.rol='vend';save();render()};
+    $('#sel-asesor').onchange=e=>{S.asesor=e.target.value;filtro='todos';abierto=null;save();render()};
+  }
+  $('#logout').onclick=()=>{S.sesion=null;save();render();toast('Sesión cerrada.')};
+}
+function render(){
+  if(!S.sesion) return renderLogin();
+  if(S.sesion.rol==='vend'){ S.rol='vend'; S.asesor=S.sesion.id; }
+  renderNav();
+  loading(S.rol==='admin'?renderAdmin:renderVend);
+}
+function verAsesor(id){ S.rol='vend'; S.asesor=id; filtro='todos'; abierto=null; save(); render(); }
+$('#reset').onclick=()=>{const ses=S.sesion;S=seedState();S.sesion=ses;if(ses&&ses.id)S.asesor=ses.id;editId=null;filtro='todos';save();render();toast('Demo reiniciada.')};
+render();
+</script>

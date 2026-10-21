@@ -1,0 +1,127 @@
+# Decisiones · Reto Ultracem (MVP v0)
+
+Equipo de desarrollo: Luis Arellana y Juan Trujillo. Autores del PRD: Sebastian Ordoñez y Sebastian Gonzalez.
+Formato: *Decisión · Contexto · Opciones consideradas · Elección y porqué · Fecha*.
+Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS.md`.
+
+---
+
+## D-01 · Datos de muestra generados por script de semilla
+- **Contexto:** El PRD §06 pide trabajar con un archivo de muestra del cliente, pero hoy no lo tenemos. La URL debe usar la BD real.
+- **Opciones consideradas:** (a) usar el archivo real; (b) generar datos de muestra coherentes con el PRD; (c) mezclar datos reales y generados.
+- **Elección y porqué:** **(b)**. Un script de semilla carga en Supabase 18 asesores, 6 zonas del Caribe y el resto del mercado nacional. Los totales cuadran con el PRD: 4.653.177 t de mercado y 364.322 t de ventas. También genera **clientes potenciales no atendidos**, para que la IA pueda recomendar clientes nuevos y municipios sin compra. Todo queda marcado con `es_muestra = true`. Así no se frena el despliegue, y cuando llegue el archivo real el script se cambia por un importador sin tocar el modelo.
+- **Fecha:** 2026-10-20
+
+## D-02 · Cifras calculadas desde la BD y Atlántico «por confirmar»
+- **Contexto:** El PRD da una oportunidad de 100.974 t o de 100.996 t según la sección (§01, §06), y la participación de Atlántico está «por confirmar» (§03).
+- **Opciones consideradas:** (a) calcular todo desde la BD; (b) mostrar fijo 100.996 t; (c) mostrar fijo 100.974 t.
+- **Elección y porqué:** **(a)**. La oportunidad es objetivo en t − ventas, que da ≈ 100.996 t. Cumple «usa la BD real» y la diferencia entre las dos cifras es solo redondeo de 7,83 %. Atlántico usa una participación de muestra (20 %) etiquetada «por confirmar» en pantalla.
+- **Fecha:** 2026-10-20
+
+## D-03 · Stack: Next.js + Supabase + Vercel
+- **Contexto:** Hay que desplegar hoy, gratis, en una URL pública, con BD real y que funcione en celular.
+- **Opciones consideradas:** (a) Next.js + Supabase + Vercel; (b) Next.js + Neon + Vercel; (c) SvelteKit + Supabase; (d) Streamlit + Supabase.
+- **Elección y porqué:** **(a)**. Todo tiene capa gratuita y se despliega en minutos desde GitHub. Supabase da un Postgres real con panel de administración. Next.js permite rutas de servidor para la IA y un diseño responsive. Streamlit se descartó porque se ve mal en el celular.
+- **Fecha:** 2026-10-20
+
+## D-04 · IA: Google Gemini Flash, solo desde el servidor
+- **Contexto:** El PRD §06 asigna a la IA escoger clientes, armar la tarea del día y redactar los mensajes. El usuario delegó la elección del proveedor.
+- **Opciones consideradas:** (a) Gemini Flash con capa gratuita; (b) Claude Haiku; (c) un modelo «mini» de OpenAI.
+- **Elección y porqué:** **(a) Gemini Flash, versión vigente**. Es gratis para el volumen de una demo y basta para priorizar clientes y escribir una frase. Se llama **solo desde el servidor** y la llave `GEMINI_API_KEY` vive únicamente en las variables de entorno de Vercel. La IA solo recibe datos de la BD y debe devolver `cliente_id` existentes; si falta un dato, lo dice en vez de inventarlo.
+- **Fecha:** 2026-10-20
+
+## D-05 · Tarea del día pregenerada con respaldo por reglas
+- **Contexto:** La demo (§07) debe correr sin intervención manual. Una IA en vivo puede fallar o tardar.
+- **Opciones consideradas:** (a) solo respaldo por reglas; (b) error con botón de reintentar; (c) tarea pregenerada y guardada en la BD, con respaldo por reglas.
+- **Elección y porqué:** **(c)**. La tarea se genera con un cron diario de Vercel o, si falta, al abrir la vista, y se guarda en `tareas_dia`. Si Gemini falla, tarda o devuelve algo inválido, un motor de reglas la arma en este orden: recuperar, nuevos y potenciales, municipios sin compra, subir pedido. En ese caso la tarea se etiqueta «sugerencia automática». Así nunca hay pantalla vacía.
+- **Fecha:** 2026-10-20
+
+## D-06 · Acceso con selector de usuario sin contraseña
+- **Contexto:** Hay dos roles (administrador y vendedor) y poco tiempo.
+- **Opciones consideradas:** (a) selector sin contraseña; (b) Supabase Auth con correo y contraseña; (c) enlace mágico por correo.
+- **Elección y porqué:** **(a), por ahora**. Es lo más rápido y deja recorrer los 6 pasos de la demo. Los datos son de muestra. Riesgo aceptado: cualquiera con la URL puede editar metas. Las escrituras pasan por el servidor y RLS queda activado. El login real queda para la etapa 2.
+- **Fecha:** 2026-10-20
+
+## D-07 · Las 3 funcionalidades buenas de hoy, más los semáforos
+- **Contexto:** El entregable 2 pide al menos 3 funcionalidades buenas: de punta a punta, con BD real, validación, estados y que se entiendan solas.
+- **Opciones consideradas:** (a) panel del administrador, tarea con IA y puntos, y edición de metas; (b) panel del administrador, mi avance con clientes por color, y tarea con IA; (c) solo la vista del vendedor.
+- **Elección y porqué:** **(a)**. F1 es el panel del administrador (A4 + A1 + A2). F2 es la tarea del día con IA, marcarla como hecha y sumar puntos (V3 + V4). F3 es editar metas con recálculo (A5). **Además, los semáforos son obligatorios hoy**: participación, asesor y color de cliente. Esta combinación cubre los dos roles, incluye un formulario validado y una escritura en la BD, y recorre los pasos clave de la demo. A3, V1, V2 y V5 se entregan en versión mínima.
+- **Fecha:** 2026-10-20
+
+## D-08 · Puntos y niveles de carrera comercial
+- **Contexto:** El PRD §05 V4 pide puntos, racha y niveles. Los valores, las acciones extra y los premios quedan abiertos (§07).
+- **Opciones consideradas:** (a) puntos por acción, con la acción extra «municipio nuevo» y niveles cada 200 puntos; (b) lo mismo sin la acción extra; (c) puntos proporcionales a las toneladas.
+- **Elección y porqué:** **(a)**. Los puntos son: sugerencia hecha 10, cliente recuperado 30, cliente nuevo 50, subir el pedido promedio 20 y municipio nuevo con compra 40. Hay un nivel cada 200 puntos. A pedido del usuario, los nombres de nivel son **de carrera de asesor comercial**: Asesor en formación → Asesor junior → Asesor consolidado → Asesor senior → Asesor élite. Se usa «consolidado» en lugar de solo «Asesor», para que el nivel 3 también se lea como un logro. Los premios son simbólicos (insignias y una mención en el panel del administrador). Este reparto da más puntos a lo que más mueve la participación, y nada se convierte en dinero.
+- **Fecha:** 2026-10-20
+
+## D-09 · Racha de lunes a viernes; el sábado suma pero no rompe
+- **Contexto:** El PRD §07 deja abierta la racha: de lunes a viernes o de lunes a sábado.
+- **Opciones consideradas:** (a) de lunes a viernes; (b) de lunes a sábado; (c) de lunes a viernes, con el sábado opcional.
+- **Elección y porqué:** **(c)**. Muchos distribuidores atienden el sábado, pero no se castiga a quien descansa. Esto mantiene el tono amable del §05.
+- **Fecha:** 2026-10-20
+
+## D-10 · Color de cada cliente
+- **Contexto:** El PRD §05 V2 pide el color «según su compra frente a lo esperado». El umbral queda abierto (§07).
+- **Opciones consideradas:** (a) último periodo frente al promedio de los 3 anteriores; (b) frente al pedido promedio objetivo; (c) por días sin compra.
+- **Elección y porqué:** **(a)**. Verde ≥ 100 %, amarillo 80–99 %, rojo < 80 % o sin compra. Usa los datos disponibles, repite los cortes que el cliente ya conoce del semáforo del asesor y se explica en una frase.
+- **Fecha:** 2026-10-20
+
+## D-11 · Identidad: azul Ultracem y mascota Cemi
+- **Contexto:** El entregable 6 pide un manual de marca. El usuario envió el logo y la mascota (`docs/diseno/referencias/`).
+- **Opciones consideradas:** (a) la identidad propia del usuario; (b) «Ruta 10» con un casco; (c) «Obra Diaria» con una mezcladora.
+- **Elección y porqué:** **(a)**. El color principal es el azul Ultracem (~#1F4E9C, a confirmar por el diseñador) y el acento es el amarillo del casco. El verde, el amarillo y el rojo se reservan para los semáforos. La mascota es **Cemi**, un bulto de cemento blanco con casco amarillo y una franja azul con la palabra «ULTRACEM». Tiene 5 estados según el avance del día: Descansando, Atento, Contento, Feliz y ¡Meta cumplida!. Nunca está triste ni enojado, porque la plataforma acompaña y celebra, no supervisa. El nombre y el diseño de Cemi son una propuesta que Ultracem debe aprobar.
+- **Fecha:** 2026-10-20
+
+## D-12 · Nombre provisional del producto: «Ruta 10»
+- **Contexto:** El usuario no dio un nombre de producto.
+- **Opciones consideradas:** (a) esperar un nombre; (b) usar «Ruta 10» como provisional; (c) «Obra Diaria».
+- **Elección y porqué:** **(b), provisional y pendiente de confirmar**. Comunica el KPI (llegar al 10 %) y no bloquea el manual ni la interfaz. Se puede cambiar en un solo lugar de configuración.
+- **Fecha:** 2026-10-20
+
+## D-13 · Repositorio, PR y secretos
+- **Contexto:** Los entregables 4 y 5 piden un repo privado sin llaves y un PR fusionado.
+- **Opciones consideradas:** (a) GitHub privado con ramas por funcionalidad, PR con revisión obligatoria y llaves en variables de entorno; (b) trabajar directo en `main` con un PR al final; (c) GitLab.
+- **Elección y porqué:** **(a), pero sin exigir revisión obligatoria por otro integrante**, por decisión del usuario. Se mantiene el flujo rama → PR → merge, porque el entregable pide al menos un PR fusionado, sin regla de protección de revisión. Las llaves van solo en las variables de entorno de Vercel y Supabase. Los archivos `.env*` están en `.gitignore` y hay un `.env.example` sin valores. Equipo: Luis Arellana y Juan Trujillo.
+- **Fecha:** 2026-10-20
+
+## D-14 · Semáforo de participación relativo al objetivo de cada zona (propuesta del analista)
+- **Contexto:** El PRD §03 da cortes absolutos (≥ 10 % verde, 8–9,99 % amarillo, < 8 % rojo), pensados para el objetivo nacional del 10 %. Las zonas tienen objetivo del 25 %. Con cortes absolutos, Bolívar (15 %) saldría en verde estando en «Atacar».
+- **Opciones consideradas:** (a) cortes absolutos en todas partes; (b) cortes relativos: verde ≥ objetivo, amarillo ≥ 0,8 × objetivo, rojo por debajo.
+- **Elección y porqué:** **(b)**. Para el KPI nacional reproduce exactamente los cortes del PRD (8 % = 0,8 × 10 %), y en las zonas es coherente con «Atacar» y «Defender». Es una suposición que el cliente valida en la demo.
+- **Fecha:** 2026-10-20
+
+## D-15 · Inicio de sesión con roles (reemplaza a D-06)
+- **Contexto:** el usuario pidió quitar el selector de usuario y usar un inicio de sesión.
+- **Opciones consideradas:** selector sin contraseña (D-06); login con roles.
+- **Elección y porqué:** login con roles. El asesor solo ve su propia vista. El administrador (supervisor) ve la vista de supervisor y puede abrir la vista de cualquier asesor, para acompañarlo. En el prototipo de la presentación el login es de demo (usuarios de muestra, contraseña común, sin servidor). En el MVP se implementa con Supabase Auth, el rol guardado en `perfiles` y RLS para que cada asesor solo lea sus datos.
+- **Fecha:** 2026-10-20
+
+## D-16 · Nombre del producto: «Ultracem | Asesores» (reemplaza a D-12)
+- **Contexto:** «Ruta 10» era un nombre provisional. El usuario pidió un nombre que use la marca del cliente.
+- **Opciones consideradas:** «Ruta 10»; «Ultracem | Asesores».
+- **Elección y porqué:** «Ultracem | Asesores». Dice para quién es la herramienta y refuerza la marca del cliente. La mascota sigue siendo Cemi. El cliente lo valida en la demo.
+- **Fecha:** 2026-10-20
+
+## D-17 · Guía visual: diseño «Ultracem Asesores»; stock, cotización y pedidos para la etapa siguiente
+- **Contexto:** el usuario hizo un diseño propio («Ultracem Asesores», `docs/diseno/referencia-ultracem-asesores/`) con 9 pantallas. Algunas (disponibilidad/stock, detalle de producto, cotización, pedidos y venta cerrada) no están en el PRD del MVP.
+- **Opciones consideradas:** (a) seguir solo `MANUAL_MARCA.md`; (b) tomar el sistema visual del diseño del usuario y limitar las pantallas al alcance del PRD; (c) implementar las 9 pantallas.
+- **Elección y porqué:** **(b)**. El sistema visual del diseño tiene prioridad sobre el manual donde choquen: fuentes **Barlow** (texto) y **Barlow Condensed** (títulos y cifras) en lugar de Montserrat/Inter; azul `#0B4A94` (hover `#083A75`), amarillo `#FFC20E` (borde `#E5A800`), texto `#17202B`, secundario `#556070`, fondo `#F4F6F9`, bordes `#DDE3EA`/`#C4CED9`, tarjetas blancas de radio 16 px, botones ≥ 44 px, encabezado blanco con logo + «ASESORES», barra inferior en móvil con indicador amarillo y Cemi en SVG tal como está dibujado ahí (se le añade «ULTRACEM» en la franja, RNF-8). Las pantallas Inicio, Logros, Panel del equipo y Retos y metas guían las vistas V1–V6 y A1–A5. La navegación del asesor solo lleva lo del alcance (Inicio · Clientes · Tarea · Logros). Stock, producto, cotización, pedidos y venta cerrada quedan para la etapa siguiente (B10 en `docs/PLAN.md`).
+- **Fecha:** 2026-10-20
+
+## D-18 · Ajustes del modelo de datos al implementar el esquema
+- **Contexto:** al escribir `supabase/migrations/0001_esquema.sql` y la semilla aparecieron casos que el modelo de REQUISITOS §3 no resolvía: capitales con más del 65 % del mercado que atienden varios asesores, la definición de «cliente nuevo» (primera compra en 2026) sin datos de años anteriores, y metas que deben sumar ≈ 385.000 t mientras las zonas venden entre el 15 % y el 28 %.
+- **Opciones consideradas:** (a) mantener `municipios.asesor_id` y aceptar territorios muy desiguales; (b) tabla de asignación con fracción de mercado; (c) guardar el mercado del asesor a mano.
+- **Elección y porqué:** **(b)** y ajustes menores:
+  - `asesor_municipios(asesor_id, municipio_id, fraccion_mercado)` reemplaza a `municipios.asesor_id`: la capital se reparte por sectores. `mercado_asesor = Σ mercado_t × fraccion_mercado`; un disparador impide que las fracciones de un municipio sumen más de 1.
+  - `clientes.fecha_primera_compra` define «nuevo» (§4.4). `clientes.asesor_id` admite nulo para las **cuentas nacionales** del resto del país (Antioquia, Bogotá, Valle, Santander), que completan el mercado nacional con venta baja (suposición 2).
+  - `departamentos` no guarda `mercado_t` (sería una copia de la suma de municipios) y tiene `zona_comercial` para separar las 6 zonas del equipo del resto del país.
+  - `perfiles.rol` usa `'admin'` y `'asesor'` (D-15), con `asesor_id` obligatorio para el asesor.
+  - Metas: la `participacion_objetivo` de cada asesor se calibra en la semilla para que (1) la venta de cada zona sea la del §03, (2) la suma de metas sea ≈ 385.000 t (55.000 t/mes × 7) y (3) queden 7 asesores por debajo del 100 % (3 en riesgo, 4 críticos). Por eso la participación objetivo del asesor (18 %–31 %) es distinta del objetivo de la zona (25 %), coherente con P-2.
+  - RLS: lectura con sesión; el asesor solo ve lo suyo y el admin todo. Sin políticas de escritura: escribe solo el servidor con `service_role` tras validar sesión, rol y datos. El KPI nacional para el asesor sale de la función `resumen_nacional()` (agregado, sin exponer ventas de otros).
+- **Fecha:** 2026-10-20
+
+## D-19 · Detalles técnicos de la base (B0)
+- **Contexto:** `create-next-app` instaló Next.js 16.4, que trae cambios frente a versiones anteriores.
+- **Opciones consideradas:** fijar una versión anterior de Next; usar la vigente y adaptarse.
+- **Elección y porqué:** **Next.js 16.4 (App Router, TypeScript, Tailwind 4, `src/`)**. El antiguo «middleware» se llama ahora `src/proxy.ts`: solo refresca la sesión de Supabase (`@supabase/ssr`); la autorización real se hace en el servidor y con RLS. Se desactiva `cacheComponents` porque todas las vistas dependen de la sesión y de datos que cambian. El cliente con `service_role` vive en `src/lib/supabase/admin.ts` con `server-only`, así que no puede llegar al navegador. Sin variables de entorno la app compila y muestra «Falta configurar Supabase». La semilla es un script de Node (`scripts/seed.mjs`) porque además crea los usuarios de Auth; los correos de demo usan el dominio reservado `example.com` y la contraseña común sale de `SEED_DEMO_PASSWORD` (nunca en git). La versión de la app se lee de `package.json` y se muestra en el pie y en `/api/health`.
+- **Fecha:** 2026-10-20

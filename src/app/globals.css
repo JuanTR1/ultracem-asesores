@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+/*
+ * Tokens de marca · guía visual «Ultracem Asesores» (D-17), con prioridad sobre
+ * MANUAL_MARCA.md donde choquen. Verde/ámbar/rojo se reservan para semáforos.
+ */
+:root {
+  /* Marca */
+  --azul: #0b4a94;
+  --azul-hover: #083a75;
+  --azul-100: #e8f0fa;
+  --azul-texto-suave: #cfe0f5;
+  --amarillo: #ffc20e;
+  --amarillo-borde: #e5a800;
+  --amarillo-100: #fff6d6;
+
+  /* Neutros */
+  --tinta: #17202b;
+  --texto-2: #556070;
+  --fondo: #f4f6f9;
+  --superficie: #ffffff;
+  --borde: #dde3ea;
+  --borde-fuerte: #c4ced9;
+  --pista: #e9edf2;
+
+  /* Semáforos: texto / fondo / relleno (solo para estados) */
+  --ok-texto: #17663a;
+  --ok-fondo: #e2f3e8;
+  --ok-relleno: #2e9e4f;
+  --riesgo-texto: #8a4b00;
+  --riesgo-fondo: #fff0d6;
+  --riesgo-relleno: #f29d0b;
+  --critico-texto: #b3261e;
+  --critico-fondo: #fce8e6;
+  --critico-relleno: #d93025;
+
+  --radio-tarjeta: 16px;
+  --radio-control: 12px;
+  --tactil-min: 44px;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-azul: var(--azul);
+  --color-azul-hover: var(--azul-hover);
+  --color-azul-100: var(--azul-100);
+  --color-azul-suave: var(--azul-texto-suave);
+  --color-amarillo: var(--amarillo);
+  --color-amarillo-borde: var(--amarillo-borde);
+  --color-amarillo-100: var(--amarillo-100);
+  --color-tinta: var(--tinta);
+  --color-texto-2: var(--texto-2);
+  --color-fondo: var(--fondo);
+  --color-superficie: var(--superficie);
+  --color-borde: var(--borde);
+  --color-borde-fuerte: var(--borde-fuerte);
+  --color-pista: var(--pista);
+  --color-ok-texto: var(--ok-texto);
+  --color-ok-fondo: var(--ok-fondo);
+  --color-riesgo-texto: var(--riesgo-texto);
+  --color-riesgo-fondo: var(--riesgo-fondo);
+  --color-critico-texto: var(--critico-texto);
+  --color-critico-fondo: var(--critico-fondo);
+  --font-texto: var(--font-barlow), system-ui, sans-serif;
+  --font-titulo: var(--font-barlow-condensed), var(--font-barlow), system-ui, sans-serif;
+  --radius-tarjeta: var(--radio-tarjeta);
+  --radius-control: var(--radio-control);
+}
+
+/* Estilos base en @layer base para que las utilidades de Tailwind puedan sobrescribirlos. */
+@layer base {
+  html,
+  body {
+    background: var(--fondo);
+    color: var(--tinta);
+  }
+
+  body {
+    font-family: var(--font-texto);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  .titulo {
+    font-family: var(--font-titulo);
+    text-wrap: balance;
+  }
+
+  .cifra {
+    font-family: var(--font-titulo);
+    font-variant-numeric: tabular-nums;
+  }
+
+  a {
+    color: var(--azul);
+  }
+  a:hover {
+    color: var(--azul-hover);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--azul);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,29 @@
+# Dependencias
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+/build
+*.tsbuildinfo
+next-env.d.ts
+
+# Variables de entorno: nunca se suben (solo la plantilla sin valores)
+.env*
+!.env.example
+
+# Vercel
+.vercel
+
+# Claude Code: configuración local de cada persona
+.claude/settings.local.json
+
+# Varios
+.DS_Store
+*.pem
+/coverage
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

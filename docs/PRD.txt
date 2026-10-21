@@ -1,0 +1,242 @@
+P R D  ·  M V P
+Reto Ultracem:
+copiloto comercial gamificado
+Un sistema complementario al CRM que muestra a cada vendedor
+dónde está su oportunidad y lo acompaña hacia su meta como un
+juego.
+P R E P A R A D O  P O R
+Sebastian Ordoñez
+Sebastian Gonzalez
+C L I E N T E
+Ultracem
+F E C H A  ·  V E R S I Ó N
+19 oct 2026 · v2
+
+----PAGE----
+0 1  ·  C O N T E X T O
+El problema y el objetivo
+El problema
+El cliente debe vender unas 55 mil toneladas al mes con 18 asesores comerciales, y cerca de 7 de ellos no
+llegan a su presupuesto. Los que cumplen entienden el CRM y lo usan bien. Los que no cumplen necesitan
+más seguimiento y ayuda para conseguir clientes nuevos.
+El seguimiento actual es de tipo «cumpliste o no cumpliste»: no le dice al asesor qué hacer hoy ni lo
+motiva a hacerlo. La información ya existe en el CRM. Lo que falta es convertirla en acciones diarias.
+Objetivo del MVP. Construir en el bootcamp un copiloto comercial gamificado, complementario al
+CRM, que conecte lo que hace cada asesor cada día con el aumento de participación de mercado de
+Ultracem en el canal distribución.
+El indicador principal (KPI del MVP)
+CANAL DISTRIBUCIÓN 2026 (ENE–JUL) VALOR
+Mercado total (DANE) 4.653.177 t
+Ventas Ultracem 364.322 t
+Participación actual 7,83%
+Participación objetivo 10,00% (465.318 t)
+Brecha 2,17 puntos porcentuales
+Oportunidad total ≈ 100.996 t
+Aporte esperado por asesor ≈ 5.611 t adicionales (entre 18 asesores)
+Fórmula: oportunidad (t) = (participación objetivo − participación actual) × mercado total. Las cifras son de referencia y se
+confirman con el archivo de datos.
+Cómo se lee este documento
+Este PRD contiene lo que el cliente pidió: eso es obligatorio. Lo demás (diseño, mascota, mecánicas extra,
+tecnología) lo deciden libremente los equipos. El cliente pidió avanzar por etapas: este PRD es la etapa 1.
+PRD Reto Ultracem · MVP v2 2
+
+----PAGE----
+0 2  ·  A L C A N C E
+Qué entra en el MVP
+Dos vistas, un modelo de oportunidad, tareas diarias con IA y un sistema de puntos.
+ENTRA (OBLIGATORIO)
+KPI de participación de mercado (7,83%
+→ 10%) visible en la vista del
+administrador
+Vista del administrador: avance por
+asesor, brecha por departamento y por
+municipio, rankings
+Vista del vendedor: meta, avance, clientes
+por color y tarea del día
+Metas por asesor: 50 clientes activos, 20
+recuperados, 10 nuevos, 80% de
+municipios con compra y 100% de
+presupuesto
+Semáforos de participación y de asesor
+Tarea del día con recomendación de IA y
+la razón de cada cliente
+Puntos, racha, niveles y recordatorio
+amable
+Página web que funciona en celular
+QUEDA FUERA
+Reemplazar o modificar el CRM actual
+Conexión automática con el CRM (los
+datos se cargan desde un archivo)
+Convertir puntos en dinero o comisión
+Promociones para clientes desbloqueadas
+por nivel
+Variables adicionales, como productos
+complementarios
+Aplicación móvil nativa
+LIBERTAD DEL EQUIPO
+Diseño visual, nombre y mascota
+Mecánicas de juego extra
+Estructura de pantallas y tecnología
+Quién usa el sistema
+USUARIO QUIÉN ES QUÉ NECESITA VER
+Administrador El cliente y quien dirija el equipo
+comercial
+Dónde está la oportunidad, quién la tiene y qué
+debe hacer hoy el equipo
+Vendedor Los 18 asesores comerciales Su meta, cuánto le falta, a qué clientes ir hoy y
+los puntos que lleva
+PRD Reto Ultracem · MVP v2 3
+
+----PAGE----
+0 3  ·  M O D E L O  D E  O P O R T U N I D A D
+Cómo se calcula
+Ventas = clientes × pedido promedio. Las ventas determinan la participación.
+Meta por asesor. Un asesor de 4.000 t con 50 clientes necesita un pedido promedio de 80 t. Uno de
+2.000 t necesita 40 t.
+Regla de clientes. Para tener el 25% del mercado de una zona hay que venderle al menos al 25% de
+sus clientes.
+Si el asesor va por debajo tiene dos caminos: sumar clientes (el más fácil) o subir el pedido promedio.
+Resultado esperado. Siguiendo el sistema, el asesor debería llegar a más del 80% de su objetivo.
+Metas por asesor
+INDICADOR META
+Clientes activos 50
+Clientes recuperados 20
+Clientes nuevos 10
+Municipios con compra 80% de los municipios
+Cumplimiento de presupuesto 100%
+Meta general del equipo 55.000 t por mes
+Semáforos
+PARTICIPACIÓN ESTADO
+≥ 10% Verde
+8% a 9,99% Amarillo
+< 8% Rojo
+CUMPLIMIENTO DEL ASESOR ESTADO
+≥ 100% Cumple
+80% a 99% En riesgo
+< 80% Crítico
+Zonas: atacar y defender · una zona que supera su objetivo queda con oportunidad 0 y estado «Defender»
+ZONA PARTICIPACIÓN ACTUAL OBJETIVO ESTADO
+Bolívar 15% 25% Atacar
+Córdoba 18% a 20% 25% Atacar
+Atlántico por confirmar 25% Atacar
+Magdalena 28% 25% Defender
+Cesar (Valledupar) 25% 25% Defender
+Sincelejo ≈ 25% 25% Defender
+PRD Reto Ultracem · MVP v2 4
+
+----PAGE----
+0 4  ·  H I S T O R I A S  D E L  A D M I N I S T R A D O R
+Ver y dirigir al equipo
+Cinco historias, cada una con sus criterios de terminado.
+A1 Ver el avance de cada asesor
+Como administrador quiero ver cómo va cada asesor frente a su meta, para saber a quién acompañar.
+La vista lista a los asesores con meta en toneladas, venta actual, cumplimiento, brecha en toneladas,
+clientes activos, nuevos y recuperados.
+Cada asesor muestra su estado (cumple, en riesgo o crítico) y su brecha de clientes frente a la meta de
+50.
+Se puede ordenar del que va más atrás al que va más adelante y ver un ranking por brecha.
+A2 Ver la brecha por departamento
+Como administrador quiero ver la oportunidad en cada departamento, para decidir dónde enfocar al equipo.
+Cada departamento muestra mercado potencial, venta Ultracem, participación actual y objetivo, y
+toneladas faltantes.
+Muestra clientes activos, por recuperar y potenciales, y municipios atendidos y sin cobertura.
+Cada uno se marca como «atacar» o «defender» y la lista se ordena de mayor a menor oportunidad.
+A3 Ver la cobertura por municipio
+Como administrador quiero ver los municipios con y sin compra, para planear la expansión.
+Por departamento: municipios totales, con compra, sin compra y porcentaje de cobertura.
+La prioridad es: municipios sin compra, con caída de volumen, con baja participación y con alto
+potencial constructivo.
+Se alerta la concentración: Cartagena, Barranquilla, Santa Marta, Valledupar y Sincelejo pesan más del
+65% de sus departamentos.
+A4 Ver la oportunidad nacional
+Como administrador quiero ver el KPI de participación en una sola vista, para saber qué tan cerca está el equipo
+de la meta.
+Muestra mercado total, participación actual (7,83%), meta (10%), oportunidad (≈100.996 t), avance hacia
+la meta y faltante, con su semáforo.
+Responde tres preguntas: dónde está la oportunidad (departamentos, municipios, clientes), quién la
+tiene (asesor, zona) y qué debe hacer hoy el equipo.
+A5 Definir las metas
+Como administrador quiero fijar la participación objetivo y los clientes objetivo de cada asesor, para que el
+sistema calcule sus metas.
+Se pueden editar ambas variables por asesor y guardar.
+Al guardar, la meta y el avance del asesor se recalculan en su vista.
+PRD Reto Ultracem · MVP v2 5
+
+----PAGE----
+0 5  ·  H I S T O R I A S  D E L  V E N D E D O R
+Un copiloto para cada día
+Cinco historias, cada una con sus criterios de terminado.
+V1 Ver mi avance
+Como vendedor quiero ver cuánto llevo y cuánto me falta, para saber si voy bien.
+Veo mi meta, mis ventas, mis clientes (activos, nuevos y recuperados) y mi pedido promedio.
+Veo cuántos clientes o cuánto pedido promedio me faltan para llegar a la meta.
+Veo mi aporte a la meta de Ultracem con un mensaje como: «Ultracem participa con el 7,83% del
+mercado. Si el equipo llega al 10%, se generan unas 101 mil toneladas adicionales. Tu aporte esperado
+es de 5.611 toneladas».
+El tono es cercano, sin regaño.
+V2 Ver mis clientes por color
+Como vendedor quiero ver mis clientes en rojo, amarillo y verde, para saber dónde hay oportunidad.
+Cada cliente tiene un color según su compra frente a lo esperado.
+Puedo filtrar por color y abrir un cliente para ver sus datos básicos y su historial de compra.
+V3 Recibir mi tarea del día
+Como vendedor quiero que el sistema me diga a qué clientes ir hoy y por qué, para no tener que decidirlo solo.
+Recibo cada día una lista corta de clientes sugeridos, entre actuales y potenciales, que prioriza recuperar
+clientes, abrir nuevos y llegar a municipios sin compra.
+Cada sugerencia explica en una frase por qué ese cliente, y puedo marcarla como hecha.
+V4 Ganar puntos
+Como vendedor quiero ganar puntos cuando avanzo, para ver que el esfuerzo cuenta.
+Sumo puntos al completar la tarea del día, recuperar un cliente, ganar un cliente nuevo y subir mi
+pedido promedio.
+Veo mi total de puntos, mi racha de días seguidos y un camino de niveles que muestra dónde estoy y
+qué sigue.
+V5 Recibir un recordatorio
+Como vendedor quiero un aviso amable si no he hecho la tarea del día, para no perder la racha.
+Si la tarea sigue pendiente, la vista lo muestra con un cambio de color y un mensaje corto.
+El mensaje nunca regaña ni compara al vendedor con sus compañeros.
+PRD Reto Ultracem · MVP v2 6
+
+----PAGE----
+0 6  ·  I A  Y  D A T O S
+Qué hace la IA y qué datos necesita
+Calcular la oportunidad es aritmética. La IA decide qué hacer con ella.
+TAREA CÓMO SE RESUELVE
+Avance del vendedor frente a su meta Cálculo
+Oportunidad por departamento, municipio y asesor Cálculo
+Semáforos y color de cada cliente Cálculo con reglas
+Puntos, racha y niveles Cálculo con reglas
+Escoger a qué clientes ir primero y explicar por qué IA
+Armar la tarea del día de cada vendedor IA
+Redactar los mensajes de ánimo y de recordatorio IA
+La IA solo recomienda con base en los datos cargados. Si a un cliente le falta información, lo dice en lugar
+de inventarla.
+Datos que necesita el MVP
+DATO PARA QUÉ SE USA
+Asesores con zona y meta en toneladas Avance y clasificación
+Clientes atendidos por asesor, con ventas por periodo Clientes, pedido promedio y color
+Pedidos por municipio y departamento Cobertura y brechas
+Clientes no atendidos por zona, con algún dato de tamaño Priorizar a quién ir primero
+Participación actual y objetivo por zona Oportunidad
+El MVP trabaja con un archivo de muestra con los nombres de clientes cambiados. Sin la lista de clientes
+no atendidos, la recomendación de la IA se limita a los clientes actuales.
+Datos de referencia por confirmar. Las cifras del cliente (oportunidad de 100.974 o 100.996 t,
+número de departamentos y municipios atendidos) deben validarse con el archivo real antes de la
+demo.
+PRD Reto Ultracem · MVP v2 7
+
+----PAGE----
+0 7  ·  D E M O
+Qué debe mostrar la demo
+Se da por buena si recorre estos pasos con los datos de muestra, sin intervención manual.
+1. El administrador abre su vista y ve el KPI de participación, los asesores ordenados por avance y los
+departamentos ordenados por oportunidad.
+2. El administrador revisa la brecha por municipio y los departamentos en «atacar» y «defender».
+3. El administrador cambia la meta de un asesor y el avance se recalcula.
+4. Un vendedor abre su vista y ve cuánto le falta, su aporte a la meta y sus clientes por color.
+5. El vendedor recibe su tarea del día con clientes sugeridos por la IA y la razón de cada uno.
+6. El vendedor marca la tarea como hecha, suma puntos y avanza en el camino de niveles.
+Por confirmar con el cliente
+Quedan abiertos y los equipos los asumen con una propuesta que el cliente valida en la demo: CRM y
+formato de exportación, comisión por variable, umbrales de color de cada cliente, acciones extra que dan
+puntos, racha de lunes a viernes o a sábado, premios simbólicos por nivel, mascota y uso principal desde
+el celular.
+PRD Reto Ultracem · MVP v2 8
