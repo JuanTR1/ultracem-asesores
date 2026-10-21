@@ -12,7 +12,7 @@
 | B0 | Cimientos y despliegue «hola mundo» | Hoy | hecho (desplegado en https://ultracem-asesores.vercel.app) | — | 45 min |
 | B1 | Datos + login: esquema Supabase, semilla, inicio de sesión con roles (D-15) | Hoy | listo para QA | B0 | 60 min |
 | B2 | Motor de cálculo + semáforos (RF-S1) | Hoy | listo para QA | B1 | 60 min |
-| B3 | Vista administrador: **F1** (A4, A1, A2) + **F3** (A5) + A3 mínima | Hoy | pendiente | B2 | 120 min |
+| B3 | Vista administrador: **F1** (A4, A1, A2) + **F3** (A5) + A3 mínima | Hoy | listo para QA | B2 | 120 min |
 | B4 | Vista vendedor: V1 y V2 mínimas | Hoy | pendiente | B2 | 45 min |
 | B5 | **F2a** Tarea del día con IA + respaldo por reglas (V3) | Hoy | pendiente | B4 | 90 min |
 | B6 | **F2b** Puntos, racha, niveles (V4) + recordatorio (V5) + Cemi (V6) | Hoy | pendiente | B5 | 60 min |
@@ -146,20 +146,20 @@ Riesgos y notas: es el bloque del que dependen las cifras de la demo; si CA-2.2 
 4. Para ver un semáforo fallar: cambiar en `participacion.ts` el corte 0,8 por 0,85 → fallan las pruebas de 8,00 %.
 
 ## B3 · Vista administrador (F1 + F3 + A3 mínima)
-Estado: pendiente
+Estado: listo para QA
 Requisitos que cubre: RF-A4, RF-A1, RF-A2 [F1]; RF-A5 [F3]; RF-A3 (mínima); RF-S1; RNF-1; RNF-5
 Depende de: B2
 Objetivo: el administrador ve el KPI nacional, asesores, departamentos y municipios, y edita metas con recálculo inmediato.
 Tareas:
-- [ ] A4: tarjeta del KPI nacional (mercado, 7,83 %, meta 10 %, oportunidad, avance, faltante) con semáforo; bloque «qué hace hoy el equipo» (tareas generadas, hechas, pendientes).
-- [ ] A1: tabla de asesores (meta t, venta, cumplimiento, brecha t, activos, nuevos, recuperados, brecha de clientes vs 50) con estado; orden por defecto del más atrasado al más adelantado; orden alternativo «ranking por brecha». Mención de asesores en nivel 5.
-- [ ] A2: tabla de departamentos (mercado, venta, participación actual y objetivo, faltante t, clientes activos/por recuperar/potenciales, municipios atendidos/sin cobertura), Atacar/Defender, ordenada por oportunidad desc. Etiqueta «por confirmar» en Atlántico.
-- [ ] A3 mínima: al abrir un departamento, lista de municipios ordenada por prioridad §4.8, cobertura y alerta de concentración.
-- [ ] A5: formulario por asesor (participación objetivo %, clientes objetivo) con validación en cliente y en servidor; guarda en `asesores`, registra en `metas_historial` y recalcula.
-- [ ] Tablas que se vuelven tarjetas en < 768 px.
-Archivos/áreas previstas: `app/admin/`, acciones de servidor de metas, componentes de tabla/tarjeta.
+- [x] A4: tarjeta del KPI nacional (mercado, 7,83 %, meta 10 %, oportunidad, avance, faltante) con semáforo; bloque «qué hace hoy el equipo» (tareas generadas, hechas, pendientes).
+- [x] A1: tabla de asesores (meta t, venta, cumplimiento, brecha t, activos, nuevos, recuperados, brecha de clientes vs 50) con estado; orden por defecto del más atrasado al más adelantado; orden alternativo «ranking por brecha». Mención de asesores en nivel 5.
+- [x] A2: tabla de departamentos (mercado, venta, participación actual y objetivo, faltante t, clientes activos/por recuperar/potenciales, municipios atendidos/sin cobertura), Atacar/Defender, ordenada por oportunidad desc. Etiqueta «por confirmar» en Atlántico.
+- [x] A3 mínima: al abrir un departamento, lista de municipios ordenada por prioridad §4.8, cobertura y alerta de concentración.
+- [x] A5: formulario por asesor (participación objetivo %, clientes objetivo) con validación en cliente y en servidor; guarda en `asesores`, registra en `metas_historial` y recalcula.
+- [x] Tablas que se vuelven tarjetas en < 768 px.
+Archivos/áreas previstas: `src/app/supervisor/` (panel `/supervisor` = A4 + A1; `/supervisor/zonas` = A2; `/supervisor/zonas/[codigo]` = A3; `/supervisor/metas` = A5 con `acciones.ts` y `FormularioMeta.tsx`), `src/lib/datos/cargar.ts` (lectura paginada con la sesión, RLS), `src/lib/validacion/metas.ts`, `src/components/ui.tsx`.
 Criterios de aceptación (verificables):
-- [ ] CA-3.1 (Demo paso 1) Iniciar sesión como supervisor: se ve «Participación actual 7,83 %», «Meta 10 %», «Oportunidad 100.996 t» (o la cifra calculada ±1 t) con semáforo **rojo** y texto «Rojo», y el mercado 4.653.177 t.
+- [ ] CA-3.1 (Demo paso 1) Iniciar sesión como supervisor: se ve «Participación actual 7,83 %», «Meta 10,00 %», «Oportunidad (faltante) 100.996 t» con semáforo **rojo** y texto «Rojo», y el mercado 4.653.177 t.
 - [ ] CA-3.2 La tabla de asesores tiene 18 filas; la primera es la de menor cumplimiento; ≈ 7 filas muestran «En riesgo» o «Crítico». Cambiar a «Ranking por brecha»: la primera fila es la de mayor brecha en t.
 - [ ] CA-3.3 La tabla de departamentos está ordenada por faltante t de mayor a menor; Cesar muestra «Defender» y faltante 0 t; Bolívar muestra «Atacar»; Atlántico muestra la etiqueta «por confirmar».
 - [ ] CA-3.4 (Demo paso 2) Abrir Bolívar: se ven municipios con cobertura %, los sin compra arriba y la alerta «Cartagena concentra más del 65 % del mercado».
@@ -169,6 +169,16 @@ Criterios de aceptación (verificables):
 - [ ] CA-3.8 En un celular o en las herramientas del navegador a 360 px, las tablas se ven como tarjetas, sin desplazamiento horizontal.
 Estados obligatorios: carga (skeleton en KPI y tablas), vacío («Aún no hay asesores/ventas; carga los datos de muestra»), error (mensaje amable + «Reintentar»); en A5, estado «Guardando…» y error de guardado sin perder lo escrito.
 Riesgos y notas: es el bloque más grande; si falta tiempo, A3 queda solo con lista y alerta. Solo el rol `admin` puede editar metas: la acción de servidor valida la sesión y el rol antes de escribir con `service_role` (D-15).
+
+**Cómo probarlo (B3)**
+- `npm run dev` con `.env.local` (o la URL de Vercel tras fusionar) e iniciar sesión como `admin@ultracem.com`.
+1. **Panel del equipo** (`/supervisor`): tarjeta «Oportunidad nacional» con 7,83 %, «Rojo», meta 10,00 %, mercado 4.653.177 t, ventas 364.322 t, meta 465.318 t, oportunidad 100.996 t (≈ 5.611 t por asesor) y avance 78,3 %. Debajo, las tres preguntas (dónde: Bolívar 42.000 t; quién: Carlos Pérez; qué hoy: aún sin tareas, llegan con B5).
+2. «Avance por asesor»: 18 filas; la primera es Carlos Pérez (56 %); 11 Cumple, 3 En riesgo, 4 Crítico; mención de Natalia Herrera en nivel élite. «Ranking por brecha» (`/supervisor?orden=brecha`) pone primero la mayor brecha en t.
+3. **Zonas** (`/supervisor/zonas`): Bolívar, Atlántico («por confirmar»), Córdoba en «Atacar» (orden por faltante); Cesar, Sucre y Magdalena en «Defender» con faltante 0. Abrir **Bolívar**: 8 municipios, 4 con compra, cobertura 50 %, alerta «Cartagena concentra el 72 %…» y los sin compra arriba (Arjona primero).
+4. **Metas** (`/supervisor/metas`, o «Editar meta» en una fila): cambiar Carlos Pérez de 23,56 a 18,56 → la vista previa muestra la nueva meta (20.463 t, 71 %); «Guardar y recalcular» → «Guardando…» y luego «Meta guardada…», sin recargar la meta baja a 20.463 t y el cumplimiento sube a 71 %; en «Cambios recientes» aparece el cambio (también en la tabla `metas_historial`). Abrir su vista (`/asesor/A02`): «14.544 t de 20.463 t · 71 %». Volver a dejar 23,56 al terminar.
+5. Validación: `0`, `150`, `12,345`, `abc` en participación o `0`, `501`, `2,5` en clientes → mensaje junto al campo y no se guarda. Envío directo a la acción de servidor (sin la validación del navegador) → mismo mensaje y la BD no cambia; un asesor que la invoque no cambia nada.
+6. A 375 px: pestañas arriba, tablas convertidas en tarjetas, sin desplazamiento horizontal.
+- Verificado en local contra el Supabase real: navegador (1280 px y 375 px), y scripts de prueba para la acción de servidor (7 envíos inválidos rechazados, BD sin cambios; asesor sin permiso). El cambio de prueba de Carlos se revirtió (quedan 2 filas en `metas_historial`).
 
 ## B4 · Vista vendedor: avance y clientes por color
 Estado: pendiente

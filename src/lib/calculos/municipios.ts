@@ -33,6 +33,9 @@ export function motivoPrioridad(m: EntradaPrioridad): MotivoPrioridad {
 
 const RANGO: Record<MotivoPrioridad, number> = { sin_compra: 0, caida: 1, baja_participacion: 2, potencial_alto: 3, resto: 4 };
 
+/** Rango de prioridad (0 = más urgente). */
+export const rangoMotivo = (m: MotivoPrioridad) => RANGO[m];
+
 /** Ordena por prioridad y, en empate, por oportunidad en t de mayor a menor. No modifica la lista. */
 export function ordenarPorPrioridad<T extends EntradaPrioridad>(lista: readonly T[]): T[] {
   return [...lista].sort((a, b) => RANGO[motivoPrioridad(a)] - RANGO[motivoPrioridad(b)] || b.oportunidadT - a.oportunidadT);
