@@ -5,7 +5,7 @@
  */
 import { calcularAsesor, type ResultadoAsesor } from "./asesor";
 import { baseColor, colorCliente, cuentaComoActivo, estadoCliente, type ColorCliente, type EstadoCliente, type TipoCliente } from "./cliente";
-import { alertaConcentracion, hayCaidaVolumen, motivoPrioridad, ordenarPorPrioridad, pesoCapital, rangoMotivo, type MotivoPrioridad } from "./municipios";
+import { alertaConcentracion, hayCaidaVolumen, motivoPrioridad, ordenarPorPrioridad, pesoCapital, rangoMotivo, rangoPotencial, type MotivoPrioridad } from "./municipios";
 import { aportePorAsesor, participacion, resumenParticipacion, semaforoParticipacion, type ColorSemaforo, type ResumenParticipacion } from "./participacion";
 
 // ---------- Filas de entrada (mismas columnas que la BD) ----------
@@ -257,8 +257,13 @@ export const ordenarPorBrecha = (l: readonly AsesorCalculado[]) => [...l].sort((
 /** A2: departamentos de mayor a menor oportunidad. */
 export const ordenarPorOportunidad = <T extends { oportunidadT: number }>(l: readonly T[]) =>
   [...l].sort((a, b) => b.oportunidadT - a.oportunidadT);
-/** A3: municipios por prioridad §4.8 (motivo ya calculado) y, en empate, más oportunidad primero. */
+/** A3: municipios por prioridad §4.8 (motivo ya calculado); en empate, potencial constructivo y luego oportunidad. */
 export const ordenarMunicipios = (l: readonly MunicipioCalculado[]) =>
-  [...l].sort((a, b) => rangoMotivo(a.motivo) - rangoMotivo(b.motivo) || b.oportunidadT - a.oportunidadT);
+  [...l].sort(
+    (a, b) =>
+      rangoMotivo(a.motivo) - rangoMotivo(b.motivo) ||
+      rangoPotencial(a.potencial_constructivo) - rangoPotencial(b.potencial_constructivo) ||
+      b.oportunidadT - a.oportunidadT,
+  );
 export { ordenarPorPrioridad, semaforoParticipacion, participacion };
 export type { ColorSemaforo };

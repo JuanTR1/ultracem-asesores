@@ -6,7 +6,7 @@
 export type EstadoCemi = "descansando" | "atento" | "contento" | "feliz" | "cumplida";
 
 export const CEMI_ESTADOS: Record<EstadoCemi, { nombre: string; mensaje: string }> = {
-  descansando: { nombre: "Descansando", mensaje: "Buenos días. Vamos por la primera consulta." },
+  descansando: { nombre: "Descansando", mensaje: "Vamos por la primera visita del día." },
   atento: { nombre: "Atento", mensaje: "Ya arrancamos. Sigue así." },
   contento: { nombre: "Contento", mensaje: "Buen ritmo. Tu meta está cerca." },
   feliz: { nombre: "Feliz", mensaje: "¡Vas volando! Falta muy poco." },

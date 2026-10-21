@@ -36,9 +36,21 @@ const RANGO: Record<MotivoPrioridad, number> = { sin_compra: 0, caida: 1, baja_p
 /** Rango de prioridad (0 = más urgente). */
 export const rangoMotivo = (m: MotivoPrioridad) => RANGO[m];
 
-/** Ordena por prioridad y, en empate, por oportunidad en t de mayor a menor. No modifica la lista. */
+const RANGO_POTENCIAL = { alto: 0, medio: 1, bajo: 2 } as const;
+/** Rango del potencial constructivo (0 = alto). */
+export const rangoPotencial = (p: "alto" | "medio" | "bajo") => RANGO_POTENCIAL[p] ?? 3;
+
+/**
+ * Ordena por prioridad §4.8; dentro del mismo motivo, primero el potencial constructivo más alto
+ * y luego la mayor oportunidad en t. No modifica la lista.
+ */
 export function ordenarPorPrioridad<T extends EntradaPrioridad>(lista: readonly T[]): T[] {
-  return [...lista].sort((a, b) => RANGO[motivoPrioridad(a)] - RANGO[motivoPrioridad(b)] || b.oportunidadT - a.oportunidadT);
+  return [...lista].sort(
+    (a, b) =>
+      RANGO[motivoPrioridad(a)] - RANGO[motivoPrioridad(b)] ||
+      rangoPotencial(a.potencial) - rangoPotencial(b.potencial) ||
+      b.oportunidadT - a.oportunidadT,
+  );
 }
 
 /** Peso de la capital en el mercado del departamento. */

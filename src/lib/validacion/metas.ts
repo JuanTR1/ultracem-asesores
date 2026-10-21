@@ -6,8 +6,8 @@
 export type ErroresMeta = { participacion?: string; clientes?: string };
 export type MetaValida = { participacionObjetivo: number; clientesObjetivo: number };
 
-const NUMERO = /^\d+([.,]\d+)?$/;
-const ENTERO = /^\d+$/;
+/** Número con signo opcional y decimales con coma o punto (sin notación científica). */
+const NUMERO = /^-?\d+([.,]\d+)?$/;
 
 export function validarMeta(
   participacionTexto: unknown,
@@ -21,18 +21,20 @@ export function validarMeta(
   if (!p) errores.participacion = "Escribe la participación objetivo.";
   else if (!NUMERO.test(p)) errores.participacion = "Escribe un número, por ejemplo 23,5.";
   else {
-    const [, dec = ""] = p.split(/[.,]/);
+    const [, dec = ""] = p.replace("-", "").split(/[.,]/);
     porcentaje = Number(p.replace(",", "."));
-    if (dec.length > 2) errores.participacion = "Usa máximo 2 decimales.";
-    else if (porcentaje < 0.1 || porcentaje > 100) errores.participacion = "Debe estar entre 0,1 % y 100 %.";
+    if (porcentaje < 0.1 || porcentaje > 100) errores.participacion = "Debe estar entre 0,1 % y 100 %.";
+    else if (dec.length > 2) errores.participacion = "Usa máximo 2 decimales.";
   }
 
   let clientes = Number.NaN;
   if (!c) errores.clientes = "Escribe los clientes objetivo.";
-  else if (!ENTERO.test(c)) errores.clientes = "Escribe un número entero, sin decimales.";
+  else if (!NUMERO.test(c)) errores.clientes = "Escribe un número entero, por ejemplo 50.";
   else {
-    clientes = Number(c);
+    clientes = Number(c.replace(",", "."));
+    // Primero el rango (un negativo es «fuera de rango», no «con decimales»); luego que sea entero.
     if (clientes < 1 || clientes > 500) errores.clientes = "Debe estar entre 1 y 500.";
+    else if (!Number.isInteger(clientes)) errores.clientes = "Escribe un número entero, sin decimales.";
   }
 
   if (errores.participacion || errores.clientes) return { ok: false, errores };

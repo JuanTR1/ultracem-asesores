@@ -167,7 +167,7 @@ function AvanceAsesores({ d, porBrecha }: { d: DatosSupervisor; porBrecha: boole
       </div>
 
       {/* Escritorio: tabla */}
-      <div className="hidden overflow-x-auto md:block">
+      <div className="relative hidden overflow-x-auto md:block">
         <table className="w-full border-collapse text-[15px]">
           <thead>
             <tr className="bg-fondo text-left text-[13px] text-texto-2">

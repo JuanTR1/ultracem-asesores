@@ -37,7 +37,7 @@ export default async function Zonas() {
             ayuda="De mayor a menor oportunidad. Una zona que alcanza su objetivo queda con faltante 0 y en «Defender». El semáforo compara la participación con el objetivo de cada zona (D-14). Abre una zona para ver sus municipios."
           />
         </div>
-        <div className="hidden overflow-x-auto md:block">
+        <div className="relative hidden overflow-x-auto md:block">
           <table className="w-full border-collapse text-[15px]">
             <thead>
               <tr className="bg-fondo text-left text-[13px] text-texto-2">
