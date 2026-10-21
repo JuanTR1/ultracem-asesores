@@ -48,7 +48,7 @@ Ninguna funcionalidad cumple los 4 criterios: **0 de 3 funcionalidades buenas** 
 | Errores de consola | ✅ | `read_console_messages`: «No console logs» en todas las pestañas. |
 | Peticiones a BD/API | ❌ | Solo `GET /`, `index-BgOw5LTm.js`, `index-CyxwjO1k.css`. Ninguna petición tras registrar visita, filtrar o cambiar de vista. |
 | Llaves en el bundle | ✅ | Búsqueda en el bundle (588 KB): `sk-` solo en `marker-start` (falso positivo), `AIza` 0, `service_role` 0, `openai/anthropic/gemini` 0. El único `eyJ…` es el *placeholder* del campo de configuración. |
-| Credenciales de demo en el bundle | ⚠️ | El bundle rellena `admin@ultracem.co / admin123` y `milena.ospino@ultracem.co / asesor123` al elegir rol. Son de demo, pero no deben coincidir con usuarios reales si se conecta Supabase. |
+| Credenciales de demo en el bundle | ⚠️ | El bundle rellena `admin@ultracem.co / [contraseña de demo]` y `milena.ospino@ultracem.co / [contraseña de demo]` al elegir rol. Son de demo, pero no deben coincidir con usuarios reales si se conecta Supabase. |
 | Formulario «Configuración Supabase» en la UI | ⚠️ | Pide al usuario final la URL y la anon key; no es para producción. |
 
 ## 5. Textos, fechas y reglas de producto

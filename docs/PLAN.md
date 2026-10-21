@@ -287,6 +287,14 @@ Riesgos y notas: los resultados extra los declara el vendedor (ver P-4). La semi
 - Verificado en local contra Supabase real con Andrea Molina (A01): en el navegador «Cliente nuevo» → +60 (120 → 180) y un doble clic sumó una sola vez; con el script: resultado inválido, ítem ajeno (A05) y supervisor rechazados, doble envío simultáneo +40 una sola vez. Andrea quedó con 3 sugerencias hechas hoy y 260 puntos (datos de prueba de hoy).
 
 
+### Correcciones del QA de B4–B6 (rama `bloque/b7-pulido`)
+- N1: clientes objetivo «1.000» ya no se guarda como 1: el punto es separador de miles (es-CO) → «Debe estar entre 1 y 500.»; «1.0», «1,0» → «Escribe un número entero, sin decimales.» (pruebas en `metas.test.ts`).
+- N2: si falla «Marcar como hecha», el mensaje trae un botón «Reintentar» que reenvía el mismo ítem y resultado.
+- N3: la respuesta de Gemini se rechaza si la acción no corresponde al cliente (p. ej. «recuperar» a un potencial), si cita cualquier cifra (también ≤ 12) que no esté en sus datos y si los mensajes de ánimo/recordatorio citan cifras distintas del número de sugerencias o de los datos de los clientes elegidos.
+- N4: si otra petición acaba de crear la tarea y aún guarda sus ítems, se relee (hasta ~3 s) en vez de mostrar «Hoy no hay sugerencias».
+- S1: se quitaron las contraseñas literales de `docs/` («[contraseña de demo]»). **Pendiente del usuario:** rotar la contraseña de los 19 usuarios de demo y actualizar `SEED_DEMO_PASSWORD` en el `.env.local` del equipo.
+- Cómo probarlo: `npm test` (todas pasan), `/supervisor/metas` con clientes «1.000» → mensaje de rango y la BD no cambia.
+
 ## B7 · Marca y pulido
 Estado: pendiente
 Requisitos que cubre: RNF-1, RNF-8, RNF-9, Entregable 6, criterio «se entiende sola» y estados en todas las vistas
