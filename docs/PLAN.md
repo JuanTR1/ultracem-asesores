@@ -13,9 +13,9 @@
 | B1 | Datos + login: esquema Supabase, semilla, inicio de sesión con roles (D-15) | Hoy | aprobado (QA 20-oct, docs/qa/QA_B1-B3.md) | B0 | 60 min |
 | B2 | Motor de cálculo + semáforos (RF-S1) | Hoy | aprobado (QA 20-oct, docs/qa/QA_B1-B3.md) | B1 | 60 min |
 | B3 | Vista administrador: **F1** (A4, A1, A2) + **F3** (A5) + A3 mínima | Hoy | aprobado con condición: repetir CA-3.7 en Vercel tras fusionar (docs/qa/QA_B1-B3.md) | B2 | 120 min |
-| B4 | Vista vendedor: V1 y V2 mínimas | Hoy | pendiente | B2 | 45 min |
-| B5 | **F2a** Tarea del día con IA + respaldo por reglas (V3) | Hoy | pendiente | B4 | 90 min |
-| B6 | **F2b** Puntos, racha, niveles (V4) + recordatorio (V5) + Cemi (V6) | Hoy | pendiente | B5 | 60 min |
+| B4 | Vista vendedor: V1 y V2 mínimas | Hoy | listo para QA | B2 | 45 min |
+| B5 | **F2a** Tarea del día con IA + respaldo por reglas (V3) | Hoy | listo para QA | B4 | 90 min |
+| B6 | **F2b** Puntos, racha, niveles (V4) + recordatorio (V5) + Cemi (V6) | Hoy | listo para QA | B5 | 60 min |
 | B7 | Marca, móvil y estados carga/vacío/error | Hoy | pendiente | B3, B6 | 45 min |
 | B8 | Cierre: demo de 6 pasos, PR, `v0.1.0` | Hoy | pendiente | B7 | 30 min |
 | B9 | Etapa siguiente (importador, verificación de resultados, etc.) | Siguiente | pendiente | B8 | — |
@@ -180,17 +180,26 @@ Riesgos y notas: es el bloque más grande; si falta tiempo, A3 queda solo con li
 6. A 375 px: pestañas arriba, tablas convertidas en tarjetas, sin desplazamiento horizontal.
 - Verificado en local contra el Supabase real: navegador (1280 px y 375 px), y scripts de prueba para la acción de servidor (7 envíos inválidos rechazados, BD sin cambios; asesor sin permiso). El cambio de prueba de Carlos se revirtió (quedan 2 filas en `metas_historial`).
 
+### Correcciones del QA de B1–B3 (en la rama `bloque/b4-asesor`)
+- D1: el panel ya no se desplaza a lo ancho entre 768 y 1.200 px (contenedores de tabla con `relative`).
+- D2: «Cerrar sesión» cierra solo este dispositivo (`signOut({ scope: "local" })`).
+- D3: Cemi «Descansando» dice «Vamos por la primera visita del día.» y el saludo depende de la hora de Bogotá; ya no se contradicen.
+- D4: cambio de meta + `metas_historial` en una transacción con la función `guardar_meta_asesor` (**migración `supabase/migrations/0002_guardar_meta_atomica.sql`, hay que correrla en el SQL Editor**). Mientras no se aplique, la app usa un respaldo que deshace el cambio si falla el historial y nunca informa éxito sin registro.
+- D5: ventas del asesor paginadas de 1.000 en 1.000 (y por lotes de clientes).
+- D6: en empate de prioridad, primero el potencial constructivo más alto (Mompox antes que San Juan Nepomuceno).
+- D7: clientes o participación negativos → «Debe estar entre …».
+
 ## B4 · Vista vendedor: avance y clientes por color
-Estado: pendiente
+Estado: listo para QA
 Requisitos que cubre: RF-V1 (mínima), RF-V2 (mínima, color obligatorio), RF-S1, RNF-5
 Depende de: B2
 Objetivo: el vendedor ve cuánto le falta, su aporte a la meta de Ultracem y sus clientes por color.
 Tareas:
-- [ ] V1: meta, ventas, cumplimiento con estado, clientes activos/nuevos/recuperados, pedido promedio, faltante por los dos caminos (§4.3).
-- [ ] Mensaje de aporte calculado desde la BD (texto de RF-V1), tono cercano.
-- [ ] V2: lista de clientes con color + texto, filtro por color (Verde, Amarillo, Rojo, Potencial), detalle con datos básicos e historial ene–jul.
-- [ ] Sin rankings ni comparación con compañeros.
-Archivos/áreas previstas: `app/vendedor/[id]/`, componentes de avance y de lista de clientes.
+- [x] V1: meta, ventas, cumplimiento con estado, clientes activos/nuevos/recuperados, pedido promedio, faltante por los dos caminos (§4.3).
+- [x] Mensaje de aporte calculado desde la BD (texto de RF-V1), tono cercano.
+- [x] V2: lista de clientes con color + texto, filtro por color (Verde, Amarillo, Rojo, Potencial), detalle con datos básicos e historial ene–jul.
+- [x] Sin rankings ni comparación con compañeros.
+Archivos/áreas previstas: `src/app/asesor/[codigo]/` (layout con guarda, encabezado, aviso de supervisor y barra inferior; `page.tsx` Inicio con «Mi avance»; `clientes/page.tsx` V2), `src/components/asesor/Piezas.tsx`, `src/components/NavAsesor.tsx`, `src/lib/datos/cargar.ts` (`cargarDatosAsesorCon`, ventas paginadas de 1.000 en 1.000).
 Criterios de aceptación (verificables):
 - [ ] CA-4.1 (Demo paso 4) Iniciar sesión como un asesor (o, como supervisor, abrir su vista): se ve su meta en t, su venta, su estado y «Te faltan N clientes con tu pedido promedio actual o X t más por cliente».
 - [ ] CA-4.2 Se ve el mensaje «Ultracem participa con el 7,83 % del mercado… se generan unas 101 mil toneladas adicionales. Tu aporte esperado es de 5.611 toneladas», con cifras iguales a las de la vista del administrador.
@@ -200,20 +209,29 @@ Criterios de aceptación (verificables):
 Estados obligatorios: carga, vacío («Aún no tienes clientes asignados» / «No hay clientes con este color»), error con «Reintentar»; id de asesor inexistente → «No encontramos este asesor» y enlace al inicio.
 Riesgos y notas: versión mínima; no pulir más allá de lo que pide la demo.
 
+**Cómo probarlo (B4)**
+- `npm run dev` con `.env.local`; entrar como un asesor (p. ej. `andrea.molina@ultracem.com`) o, como supervisor, «Ver su vista». Barra inferior en el celular: Inicio · Clientes · Tarea · Logros (en escritorio, barra bajo el encabezado).
+1. **Inicio** (`/asesor/A01`): «Mi avance · ene–jul 2026» con estado (p. ej. «Crítico»), «14.346 t de 24.738 t · 58 %», clientes activos/nuevos/recuperados contra su objetivo, pedido promedio y necesario, cobertura, «Te faltan 10.392 t. Puedes llegar sumando N clientes con tu pedido promedio actual, o con X t más por cliente…» y «Ultracem participa con el 7,83 % del mercado… unas 101 mil toneladas adicionales. Tu aporte esperado es de 5.611 toneladas».
+2. **Clientes** (`/asesor/A01/clientes`): pastillas Todos / Rojo / Amarillo / Verde / Potencial con conteo. «Rojo» (`?color=rojo`) deja solo clientes con la insignia «Rojo» (icono + palabra). Tocar uno: explicación del color, este mes frente al promedio de los 3 anteriores, teléfono / dirección («Sin dato» si faltan) e historial ene–jul en barras con t por mes. Un filtro sin clientes muestra «No hay clientes con este color».
+3. Sin ranking ni nombres de otros asesores en ninguna pantalla del asesor; pedir `/asesor/A05/clientes` con la sesión de Andrea → vuelve a `/asesor/A01`.
+4. 375 px y 1280 px sin desplazamiento horizontal.
+- Verificado en local contra Supabase real (navegador a 375 y 1280 px; script de prueba: rutas 200, redirección 307 al pedir otro asesor, sin «ranking» ni nombres ajenos).
+
+
 ## B5 · Tarea del día con IA (F2, parte 1)
-Estado: pendiente
+Estado: listo para QA
 Requisitos que cubre: RF-V3 [F2], RNF-3, RNF-6, RNF-7, D-04, D-05
 Depende de: B4
 Objetivo: cada vendedor recibe hasta 5 clientes sugeridos con una razón por cliente, generados por Gemini y con respaldo por reglas.
 Tareas:
-- [ ] Servicio de servidor que arma el contexto del asesor solo desde la BD (clientes, estados, colores, municipios sin compra, datos faltantes).
-- [ ] Llamada a Gemini Flash con salida JSON, límite de 10 s, y validación del esquema: `cliente_id` existentes y del asesor, ≤ 5 ítems, `tipo_accion` válido, razón de una frase.
-- [ ] Motor de reglas de respaldo (recuperar → nuevos/potenciales → municipios sin compra → subir pedido) con razones por plantilla; etiqueta «Sugerencia automática».
-- [ ] Guardar en `tareas_dia` + `tarea_items`; si ya existe la del día (America/Bogota), reutilizarla.
-- [ ] Cron diario de Vercel que pregenera las tareas de los 18 asesores; generación al abrir la vista si falta.
-- [ ] Generar además los textos de ánimo y recordatorio (se usan en B6).
-- [ ] UI: lista de sugerencias con cliente, tipo de acción y razón.
-Archivos/áreas previstas: `lib/ia/`, `lib/reglas/`, ruta del cron, `vercel.json`, sección «Tu tarea de hoy» en la vista del vendedor.
+- [x] Servicio de servidor que arma el contexto del asesor solo desde la BD (clientes, estados, colores, municipios sin compra, datos faltantes).
+- [x] Llamada a Gemini Flash con salida JSON, límite de 10 s, y validación del esquema: `cliente_id` existentes y del asesor, ≤ 5 ítems, `tipo_accion` válido, razón de una frase.
+- [x] Motor de reglas de respaldo (recuperar → nuevos/potenciales → municipios sin compra → subir pedido) con razones por plantilla; etiqueta «Sugerencia automática».
+- [x] Guardar en `tareas_dia` + `tarea_items`; si ya existe la del día (America/Bogota), reutilizarla.
+- [x] Cron diario de Vercel que pregenera las tareas de los 18 asesores; generación al abrir la vista si falta.
+- [x] Generar además los textos de ánimo y recordatorio (se usan en B6).
+- [x] UI: lista de sugerencias con cliente, tipo de acción y razón.
+Archivos/áreas previstas: `src/lib/tarea/` (`reglas.ts`, `ia.ts`, `contexto.ts`, `servicio.ts`, pruebas en `tarea.test.ts`), `src/app/api/cron/tareas/route.ts`, `vercel.json` (cron diario 10:00 UTC = 5:00 Bogotá), `src/app/asesor/[codigo]/tarea/page.tsx`. Variables nuevas: `CRON_SECRET` (obligatoria para el cron) y `GEMINI_MODEL` (opcional).
 Criterios de aceptación (verificables):
 - [ ] CA-5.1 (Demo paso 5) Abrir un vendedor: se ven entre 1 y 5 sugerencias, cada una con nombre de cliente, acción y una frase de razón; la tarea indica origen «IA» o «Sugerencia automática».
 - [ ] CA-5.2 Recargar la página: las mismas sugerencias (misma tarea, en Supabase hay una sola fila en `tareas_dia` para ese asesor y fecha).
@@ -225,18 +243,28 @@ Criterios de aceptación (verificables):
 Estados obligatorios: carga («Preparando tu tarea del día…», puede tardar hasta 10 s), vacío (asesor sin clientes elegibles: «Hoy no hay sugerencias; revisa tus clientes por color»), error (falla de BD: mensaje + «Reintentar»; la falla de la IA no es un error visible, se usa el respaldo).
 Riesgos y notas: límites de la capa gratuita de Gemini; por eso se pregenera. Proteger la ruta del cron con el secreto de cron de Vercel.
 
+**Cómo probarlo (B5)**
+1. Entrar como asesor y abrir **Tarea** (`/asesor/<código>/tarea`): «Tu tarea de hoy», frase de ayuda, etiqueta «Sugerencia automática» (sin `GEMINI_API_KEY`) o «Sugerida con IA», y entre 1 y 5 clientes con su acción (Recuperar / Cliente nuevo / Municipio sin compra / Subir pedido) y una frase de razón con datos reales (p. ej. «Compraba unas 63 t al mes y no compra desde abril…»).
+2. Recargar: mismas sugerencias. SQL: `select asesor_id, fecha, count(*) from tareas_dia group by 1,2 having count(*) > 1` → 0 filas.
+3. No inventa: `select count(*) from tarea_items ti join tareas_dia t on t.id = ti.tarea_id join clientes c on c.id = ti.cliente_id where c.asesor_id is distinct from t.asesor_id` → 0. Un potencial sin tamaño dice «no tenemos dato de su tamaño, confírmalo en la visita».
+4. Respaldo: sin `GEMINI_API_KEY` (como hoy) o con una llave inválida, la tarea sale por reglas sin error en pantalla. La llamada a Gemini va solo en el servidor (cabecera `x-goog-api-key`, nunca en la URL ni en el navegador).
+5. Cron: con `CRON_SECRET` en Vercel, `curl -H "Authorization: Bearer $CRON_SECRET" https://<app>/api/cron/tareas` → `{"ok":true,"creadasOExistentes":18,…}`; sin el secreto → 401.
+6. `npm test`: `tarea.test.ts` (reglas con los datos de la semilla y validación de la respuesta de la IA: ids ajenos, > 5, repetidos, tipo inválido, cifras inventadas, cifra para cliente sin tamaño, ranking → rechazados; sin llave no se llama; error HTTP / JSON roto / tiempo agotado → null).
+- Verificado en local contra Supabase real: A01 con 5 sugerencias por reglas, una sola fila en `tareas_dia`, 0 sugerencias huérfanas. La IA real no se probó (la llave está vacía); su lógica se probó con respuestas simuladas.
+
+
 ## B6 · Gamificación: puntos, racha, niveles, recordatorio y Cemi (F2, parte 2)
-Estado: pendiente
+Estado: listo para QA
 Requisitos que cubre: RF-V4 [F2], RF-V5 (mínima), RF-V6, §4.6, §4.7, D-08, D-09
 Depende de: B5
 Objetivo: marcar sugerencias como hechas suma puntos una sola vez y se refleja en racha, nivel, recordatorio y estado de Cemi.
 Tareas:
-- [ ] Botón «Marcar como hecha» con resultado opcional (recuperé, cliente nuevo, subió el pedido, primer pedido en el municipio).
-- [ ] Acción de servidor: actualiza `tarea_items` y registra `puntos_eventos` (10 + extra), idempotente por restricción única.
-- [ ] Total de puntos, racha (lun–vie, sábado suma y no rompe, domingo no cuenta) y camino de 5 niveles con premio simbólico y «te faltan N puntos para …».
-- [ ] V5: si hay sugerencias pendientes, cambio de color de la tarjeta (sin usar rojo/amarillo/verde de semáforo) y mensaje guardado o plantilla, sin regaño ni comparación.
-- [ ] V6: Cemi en el estado del día (§4.7), con su mensaje (arte según el manual de marca, B7).
-Archivos/áreas previstas: acciones de servidor de tareas, `lib/gamificacion/`, componentes de puntos, niveles, Cemi y recordatorio.
+- [x] Botón «Marcar como hecha» con resultado opcional (recuperé, cliente nuevo, subió el pedido, primer pedido en el municipio).
+- [x] Acción de servidor: actualiza `tarea_items` y registra `puntos_eventos` (10 + extra), idempotente por restricción única.
+- [x] Total de puntos, racha (lun–vie, sábado suma y no rompe, domingo no cuenta) y camino de 5 niveles con premio simbólico y «te faltan N puntos para …».
+- [x] V5: si hay sugerencias pendientes, cambio de color de la tarjeta (sin usar rojo/amarillo/verde de semáforo) y mensaje guardado o plantilla, sin regaño ni comparación.
+- [x] V6: Cemi en el estado del día (§4.7), con su mensaje (arte según el manual de marca, B7).
+Archivos/áreas previstas: `src/app/asesor/[codigo]/acciones.ts` (`marcarSugerencia`), `src/lib/calculos/gamificacion.ts` (+ pruebas), `src/lib/datos/vista-asesor.ts`, `src/components/asesor/ListaTarea.tsx` y `Piezas.tsx` (Cemi, recordatorio, mosaicos, camino de niveles), `src/app/asesor/[codigo]/logros/page.tsx`.
 Criterios de aceptación (verificables):
 - [ ] CA-6.1 (Demo paso 6) Con un asesor de 190 puntos (preparado en la semilla), marcar una sugerencia como hecha con resultado «cliente nuevo»: los puntos suben de 190 a 250 sin recargar, el camino de niveles pasa de «Asesor en formación» a «Asesor junior» y se ve el premio «Primeros pasos».
 - [ ] CA-6.2 Idempotencia: hacer doble clic rápido o reenviar la acción → el total sube solo una vez; en `puntos_eventos` no hay filas duplicadas para ese `tarea_item_id`.
@@ -247,6 +275,17 @@ Criterios de aceptación (verificables):
 - [ ] CA-6.7 Funcionalidad buena: probado en la URL de Vercel; tras recargar, puntos, racha y nivel persisten (vienen de la BD).
 Estados obligatorios: carga del botón («Guardando…», deshabilitado), vacío (0 puntos: «Marca tu primera sugerencia para sumar 10 puntos»), error al marcar (mensaje + «Reintentar», la sugerencia sigue pendiente).
 Riesgos y notas: los resultados extra los declara el vendedor (ver P-4). La semilla debe dejar a un asesor de demo cerca de subir de nivel.
+
+**Cómo probarlo (B6)**
+1. **Demo paso 6** con Carlos Pérez (`carlos.perez@ultracem.com`, 190 puntos de la semilla; no se usó en las pruebas para conservarlo): Tarea → elegir «Cliente nuevo +50» → «Marcar como hecha · +60 pts» → «Guardando…» → «+60 puntos. ¡Subiste a Asesor junior! Ganaste: Insignia «Primeros pasos».». Sin recargar: Inicio y Logros muestran 250 puntos, «Nivel 2 · Asesor junior» y el camino con «Estás aquí» en Asesor junior.
+2. Idempotencia: doble clic o reenviar → suma una sola vez; `puntos_eventos` sin duplicados por `tarea_item_id` (restricción única + paso «pendiente → hecha» condicionado).
+3. Racha (`gamificacion.test.ts`): vie + lun = 2; vie + sáb + lun = 3; vie y lunes sin actividad (ya martes) = 0; hoy sin actividad no rompe.
+4. Cemi: 0/5 Descansando · 1/5 Atento · 2/5 Contento · 4/5 Feliz · 5/5 ¡Meta cumplida! (salta, respeta `prefers-reduced-motion`). Nunca triste.
+5. Recordatorio (tarjeta amarilla de marca, no de semáforo) mientras haya pendientes, con el siguiente cliente; desaparece al completar todo.
+6. Validación en servidor: resultado no permitido → «Ese resultado no está permitido.»; ítem de otro asesor → «Esta sugerencia no es tuya.»; solo las de hoy; el supervisor ve la tarea pero no puede marcar («Solo el asesor puede marcar sus sugerencias»).
+7. Logros (`/asesor/<código>/logros`): puntos, racha («La racha cuenta de lunes a viernes; el sábado suma pero no la rompe»), camino de 5 niveles con premio simbólico y «Te faltan N puntos para …», puntos recientes. Con 0 puntos: «Marca tu primera sugerencia para sumar 10 puntos».
+- Verificado en local contra Supabase real con Andrea Molina (A01): en el navegador «Cliente nuevo» → +60 (120 → 180) y un doble clic sumó una sola vez; con el script: resultado inválido, ítem ajeno (A05) y supervisor rechazados, doble envío simultáneo +40 una sola vez. Andrea quedó con 3 sugerencias hechas hoy y 260 puntos (datos de prueba de hoy).
+
 
 ## B7 · Marca y pulido
 Estado: pendiente

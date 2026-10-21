@@ -123,22 +123,72 @@ export const cargarDatosSupervisor = cache(async (): Promise<ResultadoCarga<Dato
   }
 });
 
+export type ItemTarea = {
+  id: string;
+  orden: number;
+  tipo_accion: "recuperar" | "nuevo" | "municipio_sin_compra" | "subir_pedido";
+  razon: string;
+  estado: "pendiente" | "hecha";
+  resultado: string | null;
+  hecha_en: string | null;
+  cliente_id: string;
+};
+export type TareaHoy = {
+  id: string;
+  fecha: string;
+  origen: "ia" | "reglas";
+  modelo: string | null;
+  mensaje_animo: string | null;
+  mensaje_recordatorio: string | null;
+  items: ItemTarea[];
+};
+export type EventoPuntos = { fecha: string; accion: string; puntos: number; tarea_item_id: string | null };
+
 export type DatosAsesor = {
   asesor: Resumen["asesores"][number];
   clientes: Resumen["clientes"];
+  municipios: Resumen["municipios"];
   meses: string[];
-  nacional: { mercadoT: number; ventasT: number; participacionObjetivo: number; asesores: number };
+  nacional: { mercadoT: number; ventasT: number; participacionObjetivo: number; asesores: number } | null;
+  niveles: Nivel[];
+  puntos: EventoPuntos[];
+  tareaHoy: TareaHoy | null;
+  hoy: string;
 };
 
+/** Lee todas las filas de una consulta en páginas de 1.000 (límite de la API), sin perder filas (D5). */
+async function leerPaginas<T>(consulta: (desde: number, hasta: number) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>): Promise<T[]> {
+  const filas: T[] = [];
+  for (let desde = 0; ; desde += PAGINA) {
+    const { data, error } = await consulta(desde, desde + PAGINA - 1);
+    if (error) throw new Error(error.message);
+    filas.push(...((data ?? []) as T[]));
+    if (!data || data.length < PAGINA) return filas;
+  }
+}
+
+/** Lee la tarea de hoy de un asesor con sus sugerencias (o null si aún no existe). */
+export async function leerTareaHoy(sb: SupabaseClient, asesorId: string, hoy: string): Promise<TareaHoy | null> {
+  const { data, error } = await sb
+    .from("tareas_dia")
+    .select("id, fecha, origen, modelo, mensaje_animo, mensaje_recordatorio, tarea_items(id, orden, tipo_accion, razon, estado, resultado, hecha_en, cliente_id)")
+    .eq("asesor_id", asesorId)
+    .eq("fecha", hoy)
+    .maybeSingle();
+  if (error) throw new Error(`tareas_dia: ${error.message}`);
+  if (!data) return null;
+  const t = data as unknown as TareaHoy & { tarea_items: ItemTarea[] };
+  return { ...t, items: [...(t.tarea_items ?? [])].sort((a, b) => a.orden - b.orden) };
+}
+
 /**
- * Datos de la vista de un asesor, leídos con la sesión del usuario: RLS solo deja ver los del
- * propio asesor (o todos al supervisor, que abre esta vista para acompañar).
+ * Todo lo de la vista de un asesor con el cliente dado. Con la sesión del usuario, RLS solo deja
+ * ver lo del propio asesor (o todo al supervisor); el cron usa el cliente de servicio.
  * El KPI nacional sale de resumen_nacional() (agregado, sin exponer ventas de otros).
  */
-export const cargarDatosAsesor = cache(async (codigo: string): Promise<ResultadoCarga<DatosAsesor>> => {
-  const sb = await crearClienteServidor();
-  if (!sb) return { estado: "sin-configurar" };
+export async function cargarDatosAsesorCon(sb: SupabaseClient, codigo: string, opciones: { nacional?: boolean } = {}): Promise<ResultadoCarga<DatosAsesor>> {
   try {
+    const hoy = hoyBogota();
     const par = await leerParametros(sb);
     const meses = mesesDelPeriodo(par.inicio, par.fin);
     const { data: asesor, error: errA } = await sb
@@ -149,26 +199,40 @@ export const cargarDatosAsesor = cache(async (codigo: string): Promise<Resultado
     if (errA) throw new Error(`asesores: ${errA.message}`);
     if (!asesor) return { estado: "vacio" };
 
-    const [asign, clientes, departamentos, nacional] = await Promise.all([
+    const [asign, clientes, departamentos, nacional, niveles, puntos, tareaHoy] = await Promise.all([
       sb.from("asesor_municipios").select("asesor_id, municipio_id, fraccion_mercado").eq("asesor_id", asesor.id),
-      sb.from("clientes").select("id, asesor_id, municipio_id, nombre, tipo, fecha_primera_compra, tamano_estimado_t, telefono, direccion").eq("asesor_id", asesor.id),
+      leerPaginas<DatosBase["clientes"][number]>((d, h) =>
+        sb.from("clientes").select("id, asesor_id, municipio_id, nombre, tipo, fecha_primera_compra, tamano_estimado_t, telefono, direccion").eq("asesor_id", asesor.id).order("id").range(d, h),
+      ),
       sb.from("departamentos").select("id, codigo, nombre, capital, participacion_objetivo, participacion_por_confirmar, zona_comercial"),
-      sb.rpc("resumen_nacional"),
+      opciones.nacional === false ? Promise.resolve({ data: null, error: null }) : sb.rpc("resumen_nacional"),
+      sb.from("niveles").select("orden, nombre, puntos_min, premio_simbolico").order("orden"),
+      leerPaginas<EventoPuntos>((d, h) => sb.from("puntos_eventos").select("id, fecha, accion, puntos, tarea_item_id").eq("asesor_id", asesor.id).order("id").range(d, h)),
+      leerTareaHoy(sb, asesor.id, hoy),
     ]);
-    for (const r of [asign, clientes, departamentos, nacional]) if (r.error) throw new Error(r.error.message);
+    for (const r of [asign, departamentos, nacional, niveles]) if (r.error) throw new Error(r.error.message);
     const asignaciones = (asign.data ?? []) as DatosBase["asesorMunicipios"];
-    const filasClientes = (clientes.data ?? []) as DatosBase["clientes"];
-    const muniIds = [...new Set([...asignaciones.map((x) => x.municipio_id), ...filasClientes.map((c) => c.municipio_id)])];
+    const muniIds = [...new Set([...asignaciones.map((x) => x.municipio_id), ...clientes.map((c) => c.municipio_id)])];
+    const idsClientes = clientes.map((c) => c.id);
     const [municipios, ventas] = await Promise.all([
       muniIds.length
         ? sb.from("municipios").select("id, departamento_id, nombre, es_capital, mercado_t, potencial_constructivo").in("id", muniIds)
         : Promise.resolve({ data: [], error: null }),
-      filasClientes.length
-        ? sb.from("ventas").select("cliente_id, periodo, toneladas, num_pedidos").in("cliente_id", filasClientes.map((c) => c.id)).range(0, 4999)
-        : Promise.resolve({ data: [], error: null }),
+      // Ventas paginadas de verdad (D5); los ids van en lotes para no alargar la URL.
+      (async () => {
+        const out: DatosBase["ventas"] = [];
+        for (let i = 0; i < idsClientes.length; i += 150) {
+          const lote = idsClientes.slice(i, i + 150);
+          out.push(
+            ...(await leerPaginas<DatosBase["ventas"][number]>((d, h) =>
+              sb.from("ventas").select("id, cliente_id, periodo, toneladas, num_pedidos").in("cliente_id", lote).order("id").range(d, h),
+            )),
+          );
+        }
+        return out;
+      })(),
     ]);
     if (municipios.error) throw new Error(municipios.error.message);
-    if (ventas.error) throw new Error(ventas.error.message);
 
     const resumen = calcularResumen({
       meses,
@@ -177,8 +241,8 @@ export const cargarDatosAsesor = cache(async (codigo: string): Promise<Resultado
       municipios: (municipios.data ?? []) as DatosBase["municipios"],
       asesores: [asesor],
       asesorMunicipios: asignaciones,
-      clientes: filasClientes,
-      ventas: (ventas.data ?? []) as DatosBase["ventas"],
+      clientes,
+      ventas,
     });
     const fila = (nacional.data as { mercado_t: number; ventas_t: number; participacion_objetivo: number; asesores: number }[] | null)?.[0];
     return {
@@ -186,19 +250,33 @@ export const cargarDatosAsesor = cache(async (codigo: string): Promise<Resultado
       datos: {
         asesor: resumen.asesores[0],
         clientes: resumen.clientes,
+        municipios: resumen.municipios,
         meses,
-        nacional: {
-          mercadoT: Number(fila?.mercado_t ?? 0),
-          ventasT: Number(fila?.ventas_t ?? 0),
-          participacionObjetivo: Number(fila?.participacion_objetivo ?? par.objetivoNacional),
-          asesores: Number(fila?.asesores ?? 0),
-        },
+        nacional: fila
+          ? {
+              mercadoT: Number(fila.mercado_t),
+              ventasT: Number(fila.ventas_t),
+              participacionObjetivo: Number(fila.participacion_objetivo ?? par.objetivoNacional),
+              asesores: Number(fila.asesores),
+            }
+          : null,
+        niveles: (niveles.data ?? []) as Nivel[],
+        puntos: puntos.map((p) => ({ ...p, puntos: Number(p.puntos) })),
+        tareaHoy,
+        hoy,
       },
     };
   } catch (e) {
     console.error("cargarDatosAsesor", e);
     return { estado: "error", mensaje: "No pudimos leer tus datos." };
   }
+}
+
+/** Versión con la sesión del usuario (RLS), cacheada por petición (layout y páginas comparten). */
+export const cargarDatosAsesor = cache(async (codigo: string): Promise<ResultadoCarga<DatosAsesor>> => {
+  const sb = await crearClienteServidor();
+  if (!sb) return { estado: "sin-configurar" };
+  return cargarDatosAsesorCon(sb, codigo);
 });
 
 const MESES_CORTOS =["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
