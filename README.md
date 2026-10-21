@@ -37,7 +37,7 @@ Estado del servicio: `GET /api/health` → `{ "ok": true, "version": "0.1.0", "s
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Navegador y servidor | Sí (protegida por RLS) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Solo servidor y semilla. Salta RLS | **No**: nunca con prefijo `NEXT_PUBLIC_` |
 | `GEMINI_API_KEY` | Solo servidor (tarea del día). Sin ella, la tarea sale por reglas | **No** |
-| `GEMINI_MODEL` | Opcional: modelo de Gemini (por defecto `gemini-2.5-flash`) | No |
+| `GEMINI_MODEL` | Opcional: modelo de Gemini que se prueba primero. Si falla (404, 429, 5xx, > 7 s o respuesta inválida) se prueban en orden `gemini-3.5-flash-lite`, `gemini-flash-lite-latest` y `gemini-3.8-flash` (15 s en total); si ninguno sirve, la tarea sale por reglas. Los fallos se ven en los logs con el prefijo `[tarea-ia]` | No |
 | `CRON_SECRET` | Solo servidor: protege el cron diario `/api/cron/tareas` | **No** |
 | `SEED_DEMO_PASSWORD` | Solo la semilla, en local | **No** |
 
