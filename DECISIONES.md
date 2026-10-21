@@ -151,3 +151,14 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
 - **Pendiente:** aprobación de Ultracem para usar su logo sobre la mascota (D-11) y reemplazar las constantes `LOGO_ISOTIPO` y `LOGO_PALABRA` por el SVG oficial cuando lo entreguen.
 - **Fecha:** 2026-10-21
 
+## D-24 · IA de la tarea del día: modelos de respaldo, validación por ítem y registro de fallos
+- **Contexto:** en producción la tarea siempre salía como «Sugerencia automática» aunque había `GEMINI_API_KEY`. Causas: `gemini-2.5-flash` responde 404 a cuentas nuevas; con un modelo disponible, la validación rechazaba la respuesta entera por un «3» de «los 3 meses anteriores»; y `sugerirConIA` devolvía null sin decir por qué. Además, un solo modelo lento se comía todo el tiempo.
+- **Opciones consideradas:** (a) cambiar solo el nombre del modelo; (b) lista de modelos de respaldo, validación ítem por ítem y registro de cada fallo; (c) quitar la validación de cifras.
+- **Elección y porqué:** **(b)**, sin aflojar la regla de «no inventar» (RNF-6).
+  - **Modelos:** `GEMINI_MODEL` (si está) va primero y después la lista por defecto `gemini-3.5-flash-lite` → `gemini-flash-lite-latest` → `gemini-3.8-flash` (disponibles para la llave del proyecto en octubre de 2026). Con 404, 429 o 5xx, JSON ilegible, una respuesta sin ítems válidos o un modelo que tarda más de 7 s, se prueba el siguiente; el límite total es 15 s. Con 400/401/403 (llave o petición inválida) no se prueban más. En `tareas_dia.modelo` queda el modelo que respondió.
+  - **Validación:** se descartan solo los ítems inválidos (id inexistente o repetido, tipo que no corresponde al cliente, frases prohibidas, cifras que no están en sus datos, cifra de tamaño para un cliente sin ese dato) y se usa la respuesta si queda al menos uno. Única cifra de contexto permitida: el «3» de «3 meses» (la ventana del promedio que el propio prompt entrega). Los mensajes de ánimo y recordatorio pueden citar el número de sugerencias, el máximo pedido o cifras de los clientes elegidos; si no cumplen, se usan los de plantilla. El prompt pide no citar cifras innecesarias ni nombres de campos.
+  - **Registro:** cada fallo sale con `console.warn("[tarea-ia] …")` (modelo, estado HTTP, tiempo agotado, JSON inválido, ítem descartado y la regla), nunca la llave ni nombres de clientes, y se ve en los logs de Vercel.
+  - Se corrigió de paso un carácter de control que se había colado en la expresión que lee las cifras con punto de miles («98.765»): la validación no reconocía esas cifras.
+  - **Verificado con la API real** (llave de `.env.local`): A12 y A14 obtuvieron su tarea del día con origen «ia» y modelo `gemini-3.5-flash-lite` (5 sugerencias cada una, en ~5–7 s). En otra llamada el primer modelo se colgó y, antes del límite por intento, la tarea cayó a reglas, lo que motivó el límite de 7 s por modelo.
+- **Fecha:** 2026-10-21
+
