@@ -29,7 +29,8 @@ export function HeroTarea({ cemi, hechas, total }: { cemi: EstadoCemi; hechas: n
         </span>
       </div>
       <div className="w-[120px] shrink-0 sm:w-[136px]">
-        <Cemi estado={cemi} tamano={136} className={`-mb-1 block h-auto w-full ${cemi === "cumplida" ? "motion-safe:animate-bounce" : ""}`} />
+        {/* El festejo (1,2 s, una vez, respeta prefers-reduced-motion) va dentro del SVG de Cemi. Se ve a 120–136 px: logo completo. */}
+        <Cemi estado={cemi} tamano={120} marca className="-mb-1 block h-auto w-full" />
       </div>
     </section>
   );

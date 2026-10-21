@@ -64,26 +64,35 @@
 
 ## 3. Mascota: Cemi
 
-**Concepto:** bulto de cemento blanco, casco amarillo y franja azul con la palabra «ULTRACEM» escrita como en el logo. Ojos grandes, brazos cortos.
+**Concepto:** bulto de cemento blanco, casco amarillo y franja azul con el **logo de Ultracem en blanco** (isotipo + palabra), igual al del encabezado. Ojos grandes, brazos cortos. Variante B aprobada por el equipo (D-23); pendiente la aprobación de Ultracem para usar su logo sobre la mascota.
 
 **Principio:** Cemi es un compañero que celebra, no un supervisor que vigila. **Nunca está triste ni enojada.** Su estado más bajo es «descansando».
 
-**Estados (según avance de la meta del día)**
+**Estados (según avance de la tarea del día) y pose de cada uno**
 
-| Nivel | Estado | Cuándo aparece | Mensaje |
-|---|---|---|---|
-| 1 | Descansando | Sin actividad todavía | «Buenos días. Vamos por la primera consulta.» |
-| 2 | Atento | Hay actividad, < 40 % de la meta | «Ya arrancamos. Sigue así.» |
-| 3 | Contento | 40 % – 79 % | «Buen ritmo. Tu meta está cerca.» |
-| 4 | Feliz | 80 % – 99 % | «¡Vas volando! Falta muy poco.» |
-| 5 | ¡Meta cumplida! | ≥ 100 % o venta grande confirmada | «¡Lo lograste! Cemi está de fiesta.» |
+| Nivel | Estado | Cuándo aparece | Pose | Mensaje |
+|---|---|---|---|---|
+| 1 | Descansando | Sin actividad todavía | Inclinado, ojos cerrados, sonrisa relajada, «z» | «Vamos por la primera visita del día.» |
+| 2 | Atento | Hay actividad, < 40 % | Saluda con la mano derecha | «Ya arrancamos. Sigue así.» |
+| 3 | Contento | 40 % – 79 % | Brazos a media altura, mejillas | «Buen ritmo. Tu meta está cerca.» |
+| 4 | Feliz | 80 % – 99 % | Brazos arriba, boca abierta | «¡Vas volando! Falta muy poco.» |
+| 5 | ¡Meta cumplida! | 100 % | Brazos en V, estrella blanca en el casco, confeti | «¡Lo lograste! Cemi está de fiesta.» |
 
-**Uso**
-- Tamaños: 120 px en la tarjeta principal del vendedor (inicio), 64 px en mensajes y estados vacíos, 32 px en notificaciones.
-- Va siempre acompañada del mensaje en texto (la imagen tiene `alt`, p. ej. `alt="Cemi feliz"`).
-- Animación solo en «¡Meta cumplida!» (pequeño salto + confeti, ≤ 1,5 s) y respetando `prefers-reduced-motion`.
+El saludo («Buen día / Buenas tardes / Buenas noches») va en el encabezado de la pantalla según la hora de Bogotá; Cemi no saluda para no contradecirlo.
+
+**Construcción**
+- Componente único: `src/components/Cemi.tsx` (SVG, `viewBox` 200 × 230). Props: `estado`, `tamano`, `decorativo`, `marca`.
+- **Contorno blanco tipo calcomanía** (4,5 unidades por lado) alrededor del cuerpo, brazos, manos, casco y patas: sobre blanco no se nota; sobre el azul `#0B4A94` separa a Cemi del fondo.
+- **Franja:** azul `#0B4A94` con el logo en blanco, vectorizado de `public/logo-ultracem.png` (sin redibujar). Cuando Ultracem entregue el logo oficial en SVG, se reemplazan las constantes `LOGO_ISOTIPO` y `LOGO_PALABRA`.
+- Trazos: contorno 5, brazos 8, manos y casco 3,5, rasgos de la cara 5.
+
+**Uso y tamaños**
+- **≥ 96 px: logo completo** en la franja (la palabra se lee desde 96 px en el celular y desde ~112 px en escritorio). Tarjeta azul «Tarea del día» e inicio público: 112–136 px, con `marca`.
+- **< 96 px: solo el isotipo** (la «U» circular), que se reconoce incluso a 48 px. Login 72 px, estados vacíos 64 px, avisos 32 px.
+- Va siempre acompañada del mensaje en texto; si el texto de al lado ya dice el estado, `decorativo` (oculta a lectores de pantalla). Si no, `role="img"` con `aria-label` («Cemi atento»).
+- **Animación solo en «¡Meta cumplida!»:** salto doble y confeti de **1,2 s, una sola vez**, dentro del propio SVG; se apaga con `prefers-reduced-motion`. Nada de rebotes infinitos.
 - No aparece en la vista de administrador salvo en estados vacíos.
-- Archivos sugeridos: `public/cemi/descansando.svg`, `atento.svg`, `contento.svg`, `feliz.svg`, `meta.svg`.
+- Evaluación y comparación visual: `docs/diseno/propuesta-cemi/` (EVALUACION.md, propuesta.html) y capturas en `docs/diseno/capturas/` (`cemi-b-antes-*` y `cemi-b-despues-*`).
 
 ---
 

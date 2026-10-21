@@ -1,0 +1,245 @@
+/**
+ * PROPUESTA de diseño (docs/diseno/propuesta-cemi). Si el usuario la aprueba, este archivo
+ * reemplaza src/components/Cemi.tsx tal cual (misma API: estado, tamano, className, decorativo;
+ * se añade `marca` opcional). Se guarda como .txt para que no entre en el typecheck del repo.
+ *
+ * Cemi, la mascota (D-11, D-17). Bulto blanco, franja azul con «ULTRACEM» (letras trazadas, como
+ * el logo), casco amarillo. 5 estados según el avance del día (REQUISITOS §4.7). Nunca está triste:
+ * el estado más bajo es «descansando». Contorno blanco tipo calcomanía para que se lea sobre el azul.
+ */
+export type EstadoCemi = "descansando" | "atento" | "contento" | "feliz" | "cumplida";
+
+export const CEMI_ESTADOS: Record<EstadoCemi, { nombre: string; mensaje: string }> = {
+  descansando: { nombre: "Descansando", mensaje: "Vamos por la primera visita del día." },
+  atento: { nombre: "Atento", mensaje: "Ya arrancamos. Sigue así." },
+  contento: { nombre: "Contento", mensaje: "Buen ritmo. Tu meta está cerca." },
+  feliz: { nombre: "Feliz", mensaje: "¡Vas volando! Falta muy poco." },
+  cumplida: { nombre: "¡Meta cumplida!", mensaje: "¡Lo lograste! Cemi está de fiesta." },
+};
+
+const AZUL = "#0B4A94";
+const TINTA = "#17202B";
+const AMARILLO = "#FFC20E";
+const AMARILLO_BORDE = "#E5A800";
+const BLANCO = "#FFFFFF";
+const MEJILLA = "#FF8C98";
+const CUERPO = "M42,70 Q42,60 56,58 L144,58 Q158,60 158,70 L167,186 Q168,203 150,205 L50,205 Q32,203 33,186 Z";
+const CASCO = "M50,64 Q50,16 100,16 Q150,16 150,64 Z";
+/** «ULTRACEM» trazado a mano (trazo 4,4, alto 18): no depende de la fuente cargada. */
+const LETRAS =
+  "M44.5,153V163.5A4.05,5.3 0 0 0 52.6,163.5V153M59.2,153V168.8H69.5M71.7,155.2H84.2M77.9,155.2V171M88.6,171V155.2H93.3A3.4,3.4 0 0 1 93.3,162H88.6M92.7,162L97.8,171M101.7,171L105.7,155.2H109L113,171M104.5,165.4H110.2M126.4,157.4A4.4,6.8 0 1 0 126.4,166.6M143,155.2H132.7V168.8H143M132.7,162H141.1M147.4,171V155.2L151.4,164L155.5,155.2V171";
+/** Grosor extra del contorno blanco (4,5 por lado). */
+const HALO = 9;
+
+type Pose = { izq: string; mi: [number, number]; der: string; md: [number, number] };
+const POSES: Record<EstadoCemi, Pose> = {
+  // brazos abajo
+  descansando: { izq: "M36,124 Q18,140 20,158", mi: [20, 162], der: "M164,124 Q182,140 180,158", md: [180, 162] },
+  // saluda con la mano derecha
+  atento: { izq: "M36,124 Q18,140 20,158", mi: [20, 162], der: "M164,122 Q190,114 184,92", md: [184, 86] },
+  // brazos a media altura
+  contento: { izq: "M36,122 Q16,128 16,112", mi: [16, 106], der: "M164,122 Q184,128 184,112", md: [184, 106] },
+  // brazos arriba
+  feliz: { izq: "M36,118 Q16,110 16,90", mi: [16, 84], der: "M164,118 Q184,110 184,90", md: [184, 84] },
+  // brazos en V, más altos
+  cumplida: { izq: "M38,116 Q18,98 20,66", mi: [20, 60], der: "M162,116 Q182,98 180,66", md: [180, 60] },
+};
+
+const ANIMACION = `@keyframes cemi-salto{0%,100%{transform:translateY(0)}25%{transform:translateY(-14px)}50%{transform:translateY(0)}70%{transform:translateY(-6px)}85%{transform:translateY(0)}}@keyframes cemi-confeti{0%{opacity:0;transform:translateY(-10px)}30%{opacity:1}100%{opacity:1;transform:translateY(0)}}.cemi-salta{animation:cemi-salto 1.2s ease-out 1}.cemi-confeti{animation:cemi-confeti 1.2s ease-out 1}@media (prefers-reduced-motion:reduce){.cemi-salta,.cemi-confeti{animation:none}}`;
+
+function Halo({ p }: { p: Pose }) {
+  return (
+    <g fill={BLANCO} stroke={BLANCO} strokeLinejoin="round" strokeLinecap="round">
+      <ellipse cx="72" cy="208" rx="21.5" ry="12.5" />
+      <ellipse cx="128" cy="208" rx="21.5" ry="12.5" />
+      <path d={CUERPO} strokeWidth={5 + HALO} />
+      <path d={p.izq} fill="none" strokeWidth={8 + HALO} />
+      <path d={p.der} fill="none" strokeWidth={8 + HALO} />
+      <circle cx={p.mi[0]} cy={p.mi[1]} r="8" strokeWidth={3.5 + HALO} />
+      <circle cx={p.md[0]} cy={p.md[1]} r="8" strokeWidth={3.5 + HALO} />
+      <path d={CASCO} strokeWidth={3.5 + HALO} />
+      <rect x="38" y="58" width="124" height="13" rx="6.5" strokeWidth={3.5 + HALO} />
+    </g>
+  );
+}
+
+function Brazos({ p }: { p: Pose }) {
+  return (
+    <>
+      <g fill="none" stroke={AZUL} strokeWidth="8" strokeLinecap="round">
+        <path d={p.izq} />
+        <path d={p.der} />
+      </g>
+      <g fill={BLANCO} stroke={AZUL} strokeWidth="3.5">
+        <circle cx={p.mi[0]} cy={p.mi[1]} r="8" />
+        <circle cx={p.md[0]} cy={p.md[1]} r="8" />
+      </g>
+    </>
+  );
+}
+
+function Cara({ estado }: { estado: EstadoCemi }) {
+  const linea = { fill: "none", stroke: TINTA, strokeWidth: 5, strokeLinecap: "round" as const };
+  const mejillas = (
+    <>
+      <ellipse cx="60" cy="119" rx="9" ry="6.5" fill={MEJILLA} fillOpacity="0.6" />
+      <ellipse cx="140" cy="119" rx="9" ry="6.5" fill={MEJILLA} fillOpacity="0.6" />
+    </>
+  );
+  const ojos = (r: number) => (
+    <>
+      <circle cx="77" cy="100" r={r} fill={TINTA} />
+      <circle cx="123" cy="100" r={r} fill={TINTA} />
+      <circle cx="80" cy="96.5" r="2.8" fill={BLANCO} />
+      <circle cx="126" cy="96.5" r="2.8" fill={BLANCO} />
+    </>
+  );
+  const ojosFelices = (
+    <>
+      <path d="M67,104 Q77,90 87,104" {...linea} />
+      <path d="M113,104 Q123,90 133,104" {...linea} />
+    </>
+  );
+  switch (estado) {
+    case "descansando":
+      return (
+        <>
+          <path d="M67,101 Q77,110 87,101" {...linea} />
+          <path d="M113,101 Q123,110 133,101" {...linea} />
+          <path d="M93,126 Q100,131 107,126" {...linea} />
+        </>
+      );
+    case "atento":
+      return (
+        <>
+          {ojos(8)}
+          <path d="M87,122 Q100,132 113,122" {...linea} />
+        </>
+      );
+    case "contento":
+      return (
+        <>
+          {mejillas}
+          {ojos(8.5)}
+          <path d="M80,118 Q100,144 120,118" {...linea} />
+        </>
+      );
+    case "feliz":
+      return (
+        <>
+          {mejillas}
+          {ojosFelices}
+          <path d="M78,117 Q100,154 122,117 Z" fill={TINTA} stroke={TINTA} strokeWidth="4" strokeLinejoin="round" />
+          <path d="M89,134 Q100,127 111,134 Q100,147 89,134 Z" fill="#FF6B7A" />
+        </>
+      );
+    case "cumplida":
+      return (
+        <>
+          {mejillas}
+          {ojosFelices}
+          <path d="M74,115 Q100,162 126,115 Z" fill={TINTA} stroke={TINTA} strokeWidth="4" strokeLinejoin="round" />
+          <path d="M87,137 Q100,128 113,137 Q100,152 87,137 Z" fill="#FF6B7A" />
+        </>
+      );
+  }
+}
+
+function Confeti() {
+  return (
+    <g className="cemi-confeti" stroke={BLANCO} strokeWidth="2" paintOrder="stroke">
+      <rect x="22" y="22" width="12" height="6" rx="2" fill={AMARILLO} transform="rotate(-20 28 25)" />
+      <rect x="168" y="20" width="12" height="6" rx="2" fill={AZUL} transform="rotate(30 174 23)" />
+      <rect x="6" y="104" width="12" height="6" rx="2" fill={AZUL} transform="rotate(45 12 107)" />
+      <rect x="182" y="104" width="12" height="6" rx="2" fill={AMARILLO} transform="rotate(-25 188 107)" />
+      <rect x="40" y="2" width="12" height="6" rx="2" fill={AZUL} transform="rotate(60 46 5)" />
+      <rect x="148" y="2" width="12" height="6" rx="2" fill={AMARILLO} transform="rotate(-10 154 5)" />
+      <circle cx="34" cy="138" r="4" fill={AMARILLO} />
+      <circle cx="168" cy="140" r="4" fill={AZUL} />
+    </g>
+  );
+}
+
+const ZETAS = "M150,38 H162 L150,52 H162 M168,18 H176 L168,28 H176";
+
+export function Cemi({
+  estado = "contento",
+  tamano = 120,
+  className,
+  decorativo = false,
+  marca,
+}: {
+  estado?: EstadoCemi;
+  /** Ancho en px (manual: 120 tarjeta principal, 64 mensajes, 32 avisos). */
+  tamano?: number;
+  className?: string;
+  /** true si el texto de al lado ya dice el estado (se oculta a lectores de pantalla). */
+  decorativo?: boolean;
+  /** Muestra «ULTRACEM» en la franja. Por defecto, solo desde 64 px (debajo es ilegible). */
+  marca?: boolean;
+}) {
+  const cumplida = estado === "cumplida";
+  const conMarca = marca ?? tamano >= 64;
+  const p = POSES[estado];
+  const a11y = decorativo
+    ? { "aria-hidden": true as const }
+    : { role: "img" as const, "aria-label": `Cemi ${CEMI_ESTADOS[estado].nombre.toLowerCase()}` };
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 200 230"
+      width={tamano}
+      height={Math.round((tamano * 230) / 200)}
+      className={className}
+      {...a11y}
+    >
+      {cumplida && <style>{ANIMACION}</style>}
+      <ellipse cx="100" cy="222" rx={cumplida ? 40 : 58} ry="5" fill={TINTA} fillOpacity="0.14" />
+      {cumplida && <Confeti />}
+      <g transform={cumplida ? "translate(0,-10)" : undefined}>
+        <g className={cumplida ? "cemi-salta" : undefined}>
+          <g transform={estado === "descansando" ? "rotate(-6 100 120)" : undefined}>
+            <Halo p={p} />
+            <ellipse cx="72" cy="208" rx="17" ry="8" fill={TINTA} />
+            <ellipse cx="128" cy="208" rx="17" ry="8" fill={TINTA} />
+            <path d={CUERPO} fill={BLANCO} />
+            <polygon points="35,144 165,144 167,180 33,180" fill={AZUL} />
+            {conMarca && (
+              <path d={LETRAS} fill="none" stroke={BLANCO} strokeWidth="4.4" strokeLinejoin="miter" strokeMiterlimit="2.5" />
+            )}
+            <path d={CUERPO} fill="none" stroke={AZUL} strokeWidth="5" strokeLinejoin="round" />
+            <path d="M42,70 L56,58 L60,74 Z" fill="#E8F0FA" />
+            <path d="M158,70 L144,58 L140,74 Z" fill="#E8F0FA" />
+            <Brazos p={p} />
+            <Cara estado={estado} />
+            <path d={CASCO} fill={AMARILLO} stroke={AMARILLO_BORDE} strokeWidth="3.5" strokeLinejoin="round" />
+            <rect x="93" y="17" width="14" height="44" fill={AMARILLO_BORDE} />
+            <rect x="38" y="58" width="124" height="13" rx="6.5" fill={AMARILLO} stroke={AMARILLO_BORDE} strokeWidth="3.5" />
+            {cumplida && (
+              <path
+                d="M100,25 L104,34.5 L114,35.3 L106.4,41.8 L108.8,51.6 L100,46.3 L91.2,51.6 L93.6,41.8 L86,35.3 L96,34.5 Z"
+                fill={BLANCO}
+                stroke={AMARILLO_BORDE}
+                strokeWidth="2.5"
+                strokeLinejoin="round"
+              />
+            )}
+          </g>
+          {estado === "descansando" && (
+            <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+              <path d={ZETAS} stroke={BLANCO} strokeWidth="9" />
+              <path d={ZETAS} stroke={AZUL} strokeWidth="3.5" />
+            </g>
+          )}
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+/*
+ * Cambio asociado en src/components/asesor/Piezas.tsx (HeroTarea): quitar
+ *   ${cemi === "cumplida" ? "motion-safe:animate-bounce" : ""}
+ * porque el rebote de Tailwind es infinito; el salto de 1,2 s ya viene dentro del SVG
+ * y se apaga solo con prefers-reduced-motion (además de la regla global de globals.css).
+ */
