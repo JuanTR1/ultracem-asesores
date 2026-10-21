@@ -9,8 +9,8 @@
 
 | Bloque | Contenido | Prioridad | Estado | Depende de | Estimación |
 |---|---|---|---|---|---|
-| B0 | Cimientos y despliegue «hola mundo» | Hoy | listo para QA | — | 45 min |
-| B1 | Datos + login: esquema Supabase, semilla, inicio de sesión con roles (D-15) | Hoy | pendiente (SQL y semilla ya escritos) | B0 | 60 min |
+| B0 | Cimientos y despliegue «hola mundo» | Hoy | hecho (desplegado en https://ultracem-asesores.vercel.app) | — | 45 min |
+| B1 | Datos + login: esquema Supabase, semilla, inicio de sesión con roles (D-15) | Hoy | listo para QA | B0 | 60 min |
 | B2 | Motor de cálculo + semáforos (RF-S1) | Hoy | pendiente | B1 | 60 min |
 | B3 | Vista administrador: **F1** (A4, A1, A2) + **F3** (A5) + A3 mínima | Hoy | pendiente | B2 | 120 min |
 | B4 | Vista vendedor: V1 y V2 mínimas | Hoy | pendiente | B2 | 45 min |
@@ -28,7 +28,7 @@ Reparto sugerido tras B2: Luis → B3 (admin). Juan → B4, B5, B6 (vendedor). A
 ---
 
 ## B0 · Cimientos
-Estado: listo para QA
+Estado: hecho (producción: https://ultracem-asesores.vercel.app; SQL aplicado y semilla cargada)
 Requisitos que cubre: RNF-2, RNF-3, RNF-9, Entregables 1, 4 y 5 (preparación), D-15, D-16, D-17
 Depende de: —
 Objetivo: tener un proyecto Next.js vacío desplegado en una URL pública de Vercel, sin llaves en git.
@@ -70,7 +70,7 @@ Riesgos y notas: los 4 primeros pasos los hace el equipo a mano y bloquean todo 
 6. `git log --stat` y `git grep -nE "eyJ|AIza|sb_secret"` → sin secretos.
 
 ## B1 · Datos e inicio de sesión con roles
-Estado: pendiente (el SQL y la semilla quedaron escritos y verificados en local durante B0)
+Estado: listo para QA
 Requisitos que cubre: §3 del modelo de datos, RF-0.2, RNF-4, D-01, D-02, **D-15 (login real con roles; reemplaza el selector de usuario RF-0.1)**, D-18
 Depende de: B0
 Objetivo: tener en Supabase el esquema real y datos de muestra cuyos totales cuadran con el PRD, y entrar con correo y contraseña según el rol.
@@ -81,9 +81,13 @@ Tareas:
 - [x] Script de semilla `scripts/seed.mjs` (determinista, idempotente por upsert) que cumple REQUISITOS §3: mercado 4.653.177 t, ventas ene–jul 364.322 t, 18 asesores repartidos por zona según su mercado (BOL 4, COR 3, ATL 6, MAG 2, CES 2, SUC 1), metas parejas (±30 % de la media), 7 por debajo del 100 % (3 en riesgo, 4 críticos), participaciones de zona del §03, capitales > 65 % (salvo Montería, 55 %), clientes en los 4 estados + potenciales, algunos sin tamaño o sin teléfono, metas ≈ 385.000 t. `npm run seed:check` lo verifica sin conectarse.
 - [x] `niveles` (5 niveles de D-08), `parametros` y puntos iniciales (A02 Carlos Pérez en 190 puntos para el paso 6; A09 en nivel élite).
 - [x] Usuarios de demo en Supabase Auth: 1 supervisor (`admin@ultracem.com`, rol `admin`) + 18 asesores (`nombre.apellido@ultracem.com`, rol `asesor`), contraseña común desde `SEED_DEMO_PASSWORD`. Se crean con `auth.admin.createUser` y `email_confirm: true`: no sale ningún correo al dominio del cliente.
-- [ ] **[MANUAL EQUIPO]** Aplicar el SQL en Supabase (SQL Editor) y correr `npm run seed` con `.env.local`.
-- [ ] Tras el login, redirigir según el rol: `admin` → vista supervisor (B3); `asesor` → su vista (B4). Proteger las rutas en el servidor (sin sesión → `/login`; un asesor no puede abrir la vista de otro; el admin puede abrir cualquiera, con aviso «Estás viendo la vista de … como supervisor»).
-- [ ] Aviso «Datos de muestra» (RF-0.2) visible en las vistas con datos.
+- [x] **[MANUAL EQUIPO]** Aplicar el SQL en Supabase (SQL Editor) y correr `npm run seed` con `.env.local` (hecho: 18 asesores, 19 usuarios, 1.090 clientes, 4.937 ventas).
+- [x] Tras el login, redirigir según el rol: `admin` → `/supervisor`; `asesor` → `/asesor/<código>` (p. ej. `/asesor/A02`). Protección en dos capas: `src/proxy.ts` (sin sesión → `/login`; con sesión, `/login` → inicio) y guardas de servidor en `src/lib/supabase/sesion.ts` (`requerirAdmin`, `requerirAccesoAsesor`) dentro de los layouts, antes del límite de carga, para que la redirección sea HTTP. Un asesor que pide la vista de otro o `/supervisor` vuelve a la suya; el admin abre cualquiera con el aviso «Estás viendo la vista de … como supervisor».
+- [x] Cerrar sesión (encabezado del asesor y barra lateral / «Salir» del supervisor) → `/login`.
+- [x] Marco del supervisor según el diseño «Panel del equipo»: barra lateral en escritorio y pestañas en móvil (Panel del equipo · Zonas · Metas). En B1 el panel lista los 18 asesores con «Ver su vista»; B3 lo completa.
+- [x] Vista del asesor (esqueleto para B4): saludo, tarjeta azul con Cemi y «No encontramos este asesor» si el código no existe.
+- [x] Estados: `loading.tsx` con esqueletos en `/supervisor` y `/asesor/[codigo]`, error con «Reintentar» y vacío «Aún no hay asesores».
+- [x] Aviso «Datos de muestra» (RF-0.2) visible en las vistas con datos.
 Archivos/áreas previstas: `supabase/migrations/`, `scripts/seed.mjs`, `src/lib/supabase/`, `src/app/login/`, rutas protegidas.
 Criterios de aceptación (verificables):
 - [ ] CA-1.1 En el editor SQL de Supabase: `select sum(mercado_t) from municipios` = 4.653.177 y `select sum(toneladas) from ventas where periodo between '2026-01-01' and '2026-07-01'` = 364.322 (tolerancia ±1 t).
@@ -96,6 +100,17 @@ Criterios de aceptación (verificables):
 - [ ] CA-1.8 Contraseña incorrecta → «Correo o contraseña incorrectos…»; cerrar sesión → vuelve a `/login`.
 Estados obligatorios: login con carga («Entrando…»), error y «Falta configurar Supabase»; usuario sin perfil → mensaje claro; vista sin datos → «Aún no hay datos; ejecuta la semilla».
 Riesgos y notas: calibrar la semilla para que salgan a la vez 7,83 % nacional y las participaciones del Caribe; por eso hay «otros departamentos» con venta baja atendidos por cuentas nacionales (suposición 2, D-18). Atlántico va con `participacion_por_confirmar = true`. Con D-15 se cierra el riesgo de P-5 (ya no cualquiera puede editar metas: solo el admin, validado en el servidor).
+
+**Cómo probarlo (B1)**
+- Local: `.env.local` con las variables de Supabase y `npm run dev` → `http://localhost:3000`. Producción: https://ultracem-asesores.vercel.app (tras fusionar el PR).
+- Usuarios: supervisor `admin@ultracem.com`; asesores `nombre.apellido@ultracem.com` (p. ej. `carlos.perez@ultracem.com`, `andrea.molina@ultracem.com`). Contraseña: la de `SEED_DEMO_PASSWORD` (la tiene el equipo; no está en el repo).
+1. Sin sesión, abrir `/supervisor` o `/asesor/A02` → lleva a `/login`.
+2. En `/login`, enviar vacío → «Escribe tu correo.» / «Escribe tu contraseña.»; contraseña incorrecta → «Correo o contraseña incorrectos…».
+3. Entrar como `admin@ultracem.com` → `/supervisor` con «Equipo comercial» y 18 asesores. «Ver su vista» en Jorge Castillo → `/asesor/A05` con el aviso «Estás viendo la vista de Jorge Castillo como supervisor» y «Volver al panel del equipo». `/asesor/Z99` → «No encontramos este asesor».
+4. Entrar como `carlos.perez@ultracem.com` → `/asesor/A02` sin aviso de supervisor. Escribir a mano `/asesor/A05` o `/supervisor` → vuelve a `/asesor/A02`.
+5. «Cerrar sesión» / «Salir» → `/login`; volver a `/supervisor` → `/login`.
+6. RLS (consola o SQL): con la sesión de Carlos, `clientes` devuelve solo sus 51 clientes y `asesores` solo A02; sin sesión, 0 filas; `update` de su meta → 0 filas.
+- Verificación hecha en local contra el Supabase real con un script de prueba (23 comprobaciones de redirecciones, roles y RLS: todas OK) y en la vista previa a 375 px y 1280 px (sin desplazamiento horizontal).
 
 ## B2 · Motor de cálculo y semáforos
 Estado: pendiente
