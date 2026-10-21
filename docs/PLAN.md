@@ -9,10 +9,10 @@
 
 | Bloque | Contenido | Prioridad | Estado | Depende de | Estimación |
 |---|---|---|---|---|---|
-| B0 | Cimientos y despliegue «hola mundo» | Hoy | listo para QA | — | 45 min |
-| B1 | Datos + login: esquema Supabase, semilla, inicio de sesión con roles (D-15) | Hoy | pendiente (SQL y semilla ya escritos) | B0 | 60 min |
-| B2 | Motor de cálculo + semáforos (RF-S1) | Hoy | pendiente | B1 | 60 min |
-| B3 | Vista administrador: **F1** (A4, A1, A2) + **F3** (A5) + A3 mínima | Hoy | pendiente | B2 | 120 min |
+| B0 | Cimientos y despliegue «hola mundo» | Hoy | hecho (desplegado en https://ultracem-asesores.vercel.app) | — | 45 min |
+| B1 | Datos + login: esquema Supabase, semilla, inicio de sesión con roles (D-15) | Hoy | aprobado (QA 20-oct, docs/qa/QA_B1-B3.md) | B0 | 60 min |
+| B2 | Motor de cálculo + semáforos (RF-S1) | Hoy | aprobado (QA 20-oct, docs/qa/QA_B1-B3.md) | B1 | 60 min |
+| B3 | Vista administrador: **F1** (A4, A1, A2) + **F3** (A5) + A3 mínima | Hoy | aprobado con condición: repetir CA-3.7 en Vercel tras fusionar (docs/qa/QA_B1-B3.md) | B2 | 120 min |
 | B4 | Vista vendedor: V1 y V2 mínimas | Hoy | pendiente | B2 | 45 min |
 | B5 | **F2a** Tarea del día con IA + respaldo por reglas (V3) | Hoy | pendiente | B4 | 90 min |
 | B6 | **F2b** Puntos, racha, niveles (V4) + recordatorio (V5) + Cemi (V6) | Hoy | pendiente | B5 | 60 min |
@@ -28,7 +28,7 @@ Reparto sugerido tras B2: Luis → B3 (admin). Juan → B4, B5, B6 (vendedor). A
 ---
 
 ## B0 · Cimientos
-Estado: listo para QA
+Estado: hecho (producción: https://ultracem-asesores.vercel.app; SQL aplicado y semilla cargada)
 Requisitos que cubre: RNF-2, RNF-3, RNF-9, Entregables 1, 4 y 5 (preparación), D-15, D-16, D-17
 Depende de: —
 Objetivo: tener un proyecto Next.js vacío desplegado en una URL pública de Vercel, sin llaves en git.
@@ -70,7 +70,7 @@ Riesgos y notas: los 4 primeros pasos los hace el equipo a mano y bloquean todo 
 6. `git log --stat` y `git grep -nE "eyJ|AIza|sb_secret"` → sin secretos.
 
 ## B1 · Datos e inicio de sesión con roles
-Estado: pendiente (el SQL y la semilla quedaron escritos y verificados en local durante B0)
+Estado: aprobado (QA 20-oct-2026, docs/qa/QA_B1-B3.md; defectos menores D2)
 Requisitos que cubre: §3 del modelo de datos, RF-0.2, RNF-4, D-01, D-02, **D-15 (login real con roles; reemplaza el selector de usuario RF-0.1)**, D-18
 Depende de: B0
 Objetivo: tener en Supabase el esquema real y datos de muestra cuyos totales cuadran con el PRD, y entrar con correo y contraseña según el rol.
@@ -81,9 +81,13 @@ Tareas:
 - [x] Script de semilla `scripts/seed.mjs` (determinista, idempotente por upsert) que cumple REQUISITOS §3: mercado 4.653.177 t, ventas ene–jul 364.322 t, 18 asesores repartidos por zona según su mercado (BOL 4, COR 3, ATL 6, MAG 2, CES 2, SUC 1), metas parejas (±30 % de la media), 7 por debajo del 100 % (3 en riesgo, 4 críticos), participaciones de zona del §03, capitales > 65 % (salvo Montería, 55 %), clientes en los 4 estados + potenciales, algunos sin tamaño o sin teléfono, metas ≈ 385.000 t. `npm run seed:check` lo verifica sin conectarse.
 - [x] `niveles` (5 niveles de D-08), `parametros` y puntos iniciales (A02 Carlos Pérez en 190 puntos para el paso 6; A09 en nivel élite).
 - [x] Usuarios de demo en Supabase Auth: 1 supervisor (`admin@ultracem.com`, rol `admin`) + 18 asesores (`nombre.apellido@ultracem.com`, rol `asesor`), contraseña común desde `SEED_DEMO_PASSWORD`. Se crean con `auth.admin.createUser` y `email_confirm: true`: no sale ningún correo al dominio del cliente.
-- [ ] **[MANUAL EQUIPO]** Aplicar el SQL en Supabase (SQL Editor) y correr `npm run seed` con `.env.local`.
-- [ ] Tras el login, redirigir según el rol: `admin` → vista supervisor (B3); `asesor` → su vista (B4). Proteger las rutas en el servidor (sin sesión → `/login`; un asesor no puede abrir la vista de otro; el admin puede abrir cualquiera, con aviso «Estás viendo la vista de … como supervisor»).
-- [ ] Aviso «Datos de muestra» (RF-0.2) visible en las vistas con datos.
+- [x] **[MANUAL EQUIPO]** Aplicar el SQL en Supabase (SQL Editor) y correr `npm run seed` con `.env.local` (hecho: 18 asesores, 19 usuarios, 1.090 clientes, 4.937 ventas).
+- [x] Tras el login, redirigir según el rol: `admin` → `/supervisor`; `asesor` → `/asesor/<código>` (p. ej. `/asesor/A02`). Protección en dos capas: `src/proxy.ts` (sin sesión → `/login`; con sesión, `/login` → inicio) y guardas de servidor en `src/lib/supabase/sesion.ts` (`requerirAdmin`, `requerirAccesoAsesor`) dentro de los layouts, antes del límite de carga, para que la redirección sea HTTP. Un asesor que pide la vista de otro o `/supervisor` vuelve a la suya; el admin abre cualquiera con el aviso «Estás viendo la vista de … como supervisor».
+- [x] Cerrar sesión (encabezado del asesor y barra lateral / «Salir» del supervisor) → `/login`.
+- [x] Marco del supervisor según el diseño «Panel del equipo»: barra lateral en escritorio y pestañas en móvil (Panel del equipo · Zonas · Metas). En B1 el panel lista los 18 asesores con «Ver su vista»; B3 lo completa.
+- [x] Vista del asesor (esqueleto para B4): saludo, tarjeta azul con Cemi y «No encontramos este asesor» si el código no existe.
+- [x] Estados: `loading.tsx` con esqueletos en `/supervisor` y `/asesor/[codigo]`, error con «Reintentar» y vacío «Aún no hay asesores».
+- [x] Aviso «Datos de muestra» (RF-0.2) visible en las vistas con datos.
 Archivos/áreas previstas: `supabase/migrations/`, `scripts/seed.mjs`, `src/lib/supabase/`, `src/app/login/`, rutas protegidas.
 Criterios de aceptación (verificables):
 - [ ] CA-1.1 En el editor SQL de Supabase: `select sum(mercado_t) from municipios` = 4.653.177 y `select sum(toneladas) from ventas where periodo between '2026-01-01' and '2026-07-01'` = 364.322 (tolerancia ±1 t).
@@ -97,47 +101,65 @@ Criterios de aceptación (verificables):
 Estados obligatorios: login con carga («Entrando…»), error y «Falta configurar Supabase»; usuario sin perfil → mensaje claro; vista sin datos → «Aún no hay datos; ejecuta la semilla».
 Riesgos y notas: calibrar la semilla para que salgan a la vez 7,83 % nacional y las participaciones del Caribe; por eso hay «otros departamentos» con venta baja atendidos por cuentas nacionales (suposición 2, D-18). Atlántico va con `participacion_por_confirmar = true`. Con D-15 se cierra el riesgo de P-5 (ya no cualquiera puede editar metas: solo el admin, validado en el servidor).
 
+**Cómo probarlo (B1)**
+- Local: `.env.local` con las variables de Supabase y `npm run dev` → `http://localhost:3000`. Producción: https://ultracem-asesores.vercel.app (tras fusionar el PR).
+- Usuarios: supervisor `admin@ultracem.com`; asesores `nombre.apellido@ultracem.com` (p. ej. `carlos.perez@ultracem.com`, `andrea.molina@ultracem.com`). Contraseña: la de `SEED_DEMO_PASSWORD` (la tiene el equipo; no está en el repo).
+1. Sin sesión, abrir `/supervisor` o `/asesor/A02` → lleva a `/login`.
+2. En `/login`, enviar vacío → «Escribe tu correo.» / «Escribe tu contraseña.»; contraseña incorrecta → «Correo o contraseña incorrectos…».
+3. Entrar como `admin@ultracem.com` → `/supervisor` con «Equipo comercial» y 18 asesores. «Ver su vista» en Jorge Castillo → `/asesor/A05` con el aviso «Estás viendo la vista de Jorge Castillo como supervisor» y «Volver al panel del equipo». `/asesor/Z99` → «No encontramos este asesor».
+4. Entrar como `carlos.perez@ultracem.com` → `/asesor/A02` sin aviso de supervisor. Escribir a mano `/asesor/A05` o `/supervisor` → vuelve a `/asesor/A02`.
+5. «Cerrar sesión» / «Salir» → `/login`; volver a `/supervisor` → `/login`.
+6. RLS (consola o SQL): con la sesión de Carlos, `clientes` devuelve solo sus 51 clientes y `asesores` solo A02; sin sesión, 0 filas; `update` de su meta → 0 filas.
+- Verificación hecha en local contra el Supabase real con un script de prueba (23 comprobaciones de redirecciones, roles y RLS: todas OK) y en la vista previa a 375 px y 1280 px (sin desplazamiento horizontal).
+
 ## B2 · Motor de cálculo y semáforos
-Estado: pendiente
-Requisitos que cubre: §4.1–§4.5, §4.8, RF-S1, RNF-6 (base)
+Estado: aprobado (QA 20-oct-2026, docs/qa/QA_B1-B3.md)
+Requisitos que cubre: §4.1–§4.5, §4.8, RF-S1, RNF-6 (base), RNF-9
 Depende de: B1
 Objetivo: tener todas las fórmulas en un módulo de servidor probado contra las cifras del PRD, sin cifras fijas.
 Tareas:
-- [ ] Funciones puras: participación, objetivo_t, oportunidad_t, Atacar/Defender, avance y faltante, aporte por asesor.
-- [ ] Semáforo de participación (regla relativa de D-14; ver Preguntas abiertas P-1).
-- [ ] Meta del asesor, cumplimiento, estado Cumple / En riesgo / Crítico, brechas en t y en clientes, pedido promedio, faltantes por los dos caminos, cobertura.
-- [ ] Estado del cliente (activo, por recuperar, recuperado, nuevo, potencial) y color del cliente (§4.5).
-- [ ] Prioridad de municipios y alerta de concentración > 65 % (§4.8).
-- [ ] Componente visual de semáforo reutilizable: color + texto/ícono (accesibilidad).
-- [ ] Formato es-CO: miles con punto, decimales con coma (RNF-9).
-- [ ] Pruebas unitarias.
-Archivos/áreas previstas: `lib/calculos/`, `lib/formato`, `components/Semaforo`, `tests/`.
+- [x] Funciones puras (`src/lib/calculos/participacion.ts`): participación, objetivo_t, oportunidad_t, Atacar/Defender, avance y aporte por asesor.
+- [x] Semáforo de participación relativo al objetivo (D-14): verde ≥ objetivo, amarillo ≥ 0,8 × objetivo, rojo por debajo; «sin dato» si no se puede calcular.
+- [x] Asesor (`asesor.ts`): meta, cumplimiento, estado Cumple / En riesgo / Crítico, brechas en t y en clientes, pedido promedio y necesario, faltantes por los dos caminos, cobertura.
+- [x] Cliente (`cliente.ts`): estado (activo, por recuperar, recuperado, nuevo, potencial) y color (§4.5).
+- [x] Municipios (`municipios.ts`): caída de volumen, prioridad §4.8 y alerta de concentración > 65 %.
+- [x] `agregados.ts`: arma desde las filas de la BD los resúmenes nacional, por departamento, municipio, asesor y cliente, y los órdenes (por avance, ranking por brecha, por oportunidad). Lo usarán B3 y B4.
+- [x] Componentes de semáforo reutilizables (`src/components/Semaforo.tsx`): color + icono + palabra; «Sin dato» en gris.
+- [x] Formato es-CO (`src/lib/formato.ts`): miles con punto, decimales con coma, «Sin dato».
+- [x] Pruebas unitarias con Vitest (`npm test`): 61 pruebas. La semilla se separó en `scripts/semilla/generar.mjs` (genera) y `scripts/seed.mjs` (carga) para que las pruebas usen exactamente los datos que hay en Supabase.
+Archivos/áreas previstas: `src/lib/calculos/`, `src/lib/formato.ts`, `src/components/Semaforo.tsx`, `scripts/semilla/`, `vitest.config.mts`.
 Criterios de aceptación (verificables):
 - [ ] CA-2.1 Ejecutar las pruebas (`npm test`): todas pasan.
-- [ ] CA-2.2 Prueba con datos de la BD de muestra: participación nacional = **7,83 %**; oportunidad ≈ **100.996 t** (±1 t); aporte por asesor ≈ **5.611 t** (±1 t).
+- [ ] CA-2.2 Prueba con datos de la BD de muestra (`datos-muestra.test.ts`, mismo generador que la semilla cargada): participación nacional = **7,83 %**; oportunidad ≈ **100.996 t** (±1 t); aporte por asesor ≈ **5.611 t** (±1 t).
 - [ ] CA-2.3 Pruebas de semáforo nacional: 10,00 % → verde; 9,99 % y 8,00 % → amarillo; 7,99 % → rojo.
-- [ ] CA-2.4 Prueba de zona: Cesar 25 % con objetivo 25 % → «Defender», oportunidad 0, verde. Bolívar 15 % con objetivo 25 % → «Atacar», rojo.
+- [ ] CA-2.4 Pruebas de zona: Cesar 25 % con objetivo 25 % → «Defender», oportunidad 0, verde. Bolívar 15 % con objetivo 25 % → «Atacar», rojo.
 - [ ] CA-2.5 Pruebas de asesor: cumplimiento 100 % → Cumple; 80 % → En riesgo; 79,9 % → Crítico. Ejemplo PRD: meta 4.000 t y 50 clientes → pedido necesario 80 t.
 - [ ] CA-2.6 Pruebas de color de cliente: base 10 y mes M 10 → verde; M 8 → amarillo; M 7,9 → rojo; sin compra en M → rojo; base 0 con compra en M → verde; potencial → sin color.
-- [ ] CA-2.7 `formato(4653177)` → «4.653.177»; `formato(0.0783, %)` → «7,83 %».
-Estados obligatorios: no aplica (lógica). El componente de semáforo debe aceptar «sin dato» y mostrarlo como gris con el texto «Sin dato».
+- [ ] CA-2.7 `formato(4653177)` → «4.653.177»; `formato(0.0783, "%")` → «7,83 %».
+Estados obligatorios: no aplica (lógica). El componente de semáforo acepta «sin dato» y lo muestra en gris con el texto «Sin dato».
 Riesgos y notas: es el bloque del que dependen las cifras de la demo; si CA-2.2 falla, se corrige la semilla (B1), no la fórmula.
 
+**Cómo probarlo (B2)**
+1. `npm install` y `npm test` → «Test Files 6 passed», «Tests 61 passed».
+2. Revisar `src/lib/calculos/participacion.test.ts` (CA-2.2 a CA-2.4 con las cifras del PRD), `asesor.test.ts` (CA-2.5), `cliente.test.ts` (CA-2.6), `src/lib/formato.test.ts` (CA-2.7) y `datos-muestra.test.ts` (los mismos datos que hay en Supabase: 7,83 %, 100.996 t, 5.611 t, 3 en riesgo y 4 críticos, Cesar Defender, Bolívar Atacar con alerta de Cartagena, Atlántico «por confirmar»).
+3. `npm run seed:check` sigue en «OK: las cifras cuadran con el PRD» (el generador no cambió sus datos).
+4. Para ver un semáforo fallar: cambiar en `participacion.ts` el corte 0,8 por 0,85 → fallan las pruebas de 8,00 %.
+
 ## B3 · Vista administrador (F1 + F3 + A3 mínima)
-Estado: pendiente
+Estado: aprobado con condición (QA 20-oct-2026, docs/qa/QA_B1-B3.md): repetir CA-3.7 en la URL de Vercel tras fusionar; defectos menores D1, D3–D7
 Requisitos que cubre: RF-A4, RF-A1, RF-A2 [F1]; RF-A5 [F3]; RF-A3 (mínima); RF-S1; RNF-1; RNF-5
 Depende de: B2
 Objetivo: el administrador ve el KPI nacional, asesores, departamentos y municipios, y edita metas con recálculo inmediato.
 Tareas:
-- [ ] A4: tarjeta del KPI nacional (mercado, 7,83 %, meta 10 %, oportunidad, avance, faltante) con semáforo; bloque «qué hace hoy el equipo» (tareas generadas, hechas, pendientes).
-- [ ] A1: tabla de asesores (meta t, venta, cumplimiento, brecha t, activos, nuevos, recuperados, brecha de clientes vs 50) con estado; orden por defecto del más atrasado al más adelantado; orden alternativo «ranking por brecha». Mención de asesores en nivel 5.
-- [ ] A2: tabla de departamentos (mercado, venta, participación actual y objetivo, faltante t, clientes activos/por recuperar/potenciales, municipios atendidos/sin cobertura), Atacar/Defender, ordenada por oportunidad desc. Etiqueta «por confirmar» en Atlántico.
-- [ ] A3 mínima: al abrir un departamento, lista de municipios ordenada por prioridad §4.8, cobertura y alerta de concentración.
-- [ ] A5: formulario por asesor (participación objetivo %, clientes objetivo) con validación en cliente y en servidor; guarda en `asesores`, registra en `metas_historial` y recalcula.
-- [ ] Tablas que se vuelven tarjetas en < 768 px.
-Archivos/áreas previstas: `app/admin/`, acciones de servidor de metas, componentes de tabla/tarjeta.
+- [x] A4: tarjeta del KPI nacional (mercado, 7,83 %, meta 10 %, oportunidad, avance, faltante) con semáforo; bloque «qué hace hoy el equipo» (tareas generadas, hechas, pendientes).
+- [x] A1: tabla de asesores (meta t, venta, cumplimiento, brecha t, activos, nuevos, recuperados, brecha de clientes vs 50) con estado; orden por defecto del más atrasado al más adelantado; orden alternativo «ranking por brecha». Mención de asesores en nivel 5.
+- [x] A2: tabla de departamentos (mercado, venta, participación actual y objetivo, faltante t, clientes activos/por recuperar/potenciales, municipios atendidos/sin cobertura), Atacar/Defender, ordenada por oportunidad desc. Etiqueta «por confirmar» en Atlántico.
+- [x] A3 mínima: al abrir un departamento, lista de municipios ordenada por prioridad §4.8, cobertura y alerta de concentración.
+- [x] A5: formulario por asesor (participación objetivo %, clientes objetivo) con validación en cliente y en servidor; guarda en `asesores`, registra en `metas_historial` y recalcula.
+- [x] Tablas que se vuelven tarjetas en < 768 px.
+Archivos/áreas previstas: `src/app/supervisor/` (panel `/supervisor` = A4 + A1; `/supervisor/zonas` = A2; `/supervisor/zonas/[codigo]` = A3; `/supervisor/metas` = A5 con `acciones.ts` y `FormularioMeta.tsx`), `src/lib/datos/cargar.ts` (lectura paginada con la sesión, RLS), `src/lib/validacion/metas.ts`, `src/components/ui.tsx`.
 Criterios de aceptación (verificables):
-- [ ] CA-3.1 (Demo paso 1) Iniciar sesión como supervisor: se ve «Participación actual 7,83 %», «Meta 10 %», «Oportunidad 100.996 t» (o la cifra calculada ±1 t) con semáforo **rojo** y texto «Rojo», y el mercado 4.653.177 t.
+- [ ] CA-3.1 (Demo paso 1) Iniciar sesión como supervisor: se ve «Participación actual 7,83 %», «Meta 10,00 %», «Oportunidad (faltante) 100.996 t» con semáforo **rojo** y texto «Rojo», y el mercado 4.653.177 t.
 - [ ] CA-3.2 La tabla de asesores tiene 18 filas; la primera es la de menor cumplimiento; ≈ 7 filas muestran «En riesgo» o «Crítico». Cambiar a «Ranking por brecha»: la primera fila es la de mayor brecha en t.
 - [ ] CA-3.3 La tabla de departamentos está ordenada por faltante t de mayor a menor; Cesar muestra «Defender» y faltante 0 t; Bolívar muestra «Atacar»; Atlántico muestra la etiqueta «por confirmar».
 - [ ] CA-3.4 (Demo paso 2) Abrir Bolívar: se ven municipios con cobertura %, los sin compra arriba y la alerta «Cartagena concentra más del 65 % del mercado».
@@ -147,6 +169,16 @@ Criterios de aceptación (verificables):
 - [ ] CA-3.8 En un celular o en las herramientas del navegador a 360 px, las tablas se ven como tarjetas, sin desplazamiento horizontal.
 Estados obligatorios: carga (skeleton en KPI y tablas), vacío («Aún no hay asesores/ventas; carga los datos de muestra»), error (mensaje amable + «Reintentar»); en A5, estado «Guardando…» y error de guardado sin perder lo escrito.
 Riesgos y notas: es el bloque más grande; si falta tiempo, A3 queda solo con lista y alerta. Solo el rol `admin` puede editar metas: la acción de servidor valida la sesión y el rol antes de escribir con `service_role` (D-15).
+
+**Cómo probarlo (B3)**
+- `npm run dev` con `.env.local` (o la URL de Vercel tras fusionar) e iniciar sesión como `admin@ultracem.com`.
+1. **Panel del equipo** (`/supervisor`): tarjeta «Oportunidad nacional» con 7,83 %, «Rojo», meta 10,00 %, mercado 4.653.177 t, ventas 364.322 t, meta 465.318 t, oportunidad 100.996 t (≈ 5.611 t por asesor) y avance 78,3 %. Debajo, las tres preguntas (dónde: Bolívar 42.000 t; quién: Carlos Pérez; qué hoy: aún sin tareas, llegan con B5).
+2. «Avance por asesor»: 18 filas; la primera es Carlos Pérez (56 %); 11 Cumple, 3 En riesgo, 4 Crítico; mención de Natalia Herrera en nivel élite. «Ranking por brecha» (`/supervisor?orden=brecha`) pone primero la mayor brecha en t.
+3. **Zonas** (`/supervisor/zonas`): Bolívar, Atlántico («por confirmar»), Córdoba en «Atacar» (orden por faltante); Cesar, Sucre y Magdalena en «Defender» con faltante 0. Abrir **Bolívar**: 8 municipios, 4 con compra, cobertura 50 %, alerta «Cartagena concentra el 72 %…» y los sin compra arriba (Arjona primero).
+4. **Metas** (`/supervisor/metas`, o «Editar meta» en una fila): cambiar Carlos Pérez de 23,56 a 18,56 → la vista previa muestra la nueva meta (20.463 t, 71 %); «Guardar y recalcular» → «Guardando…» y luego «Meta guardada…», sin recargar la meta baja a 20.463 t y el cumplimiento sube a 71 %; en «Cambios recientes» aparece el cambio (también en la tabla `metas_historial`). Abrir su vista (`/asesor/A02`): «14.544 t de 20.463 t · 71 %». Volver a dejar 23,56 al terminar.
+5. Validación: `0`, `150`, `12,345`, `abc` en participación o `0`, `501`, `2,5` en clientes → mensaje junto al campo y no se guarda. Envío directo a la acción de servidor (sin la validación del navegador) → mismo mensaje y la BD no cambia; un asesor que la invoque no cambia nada.
+6. A 375 px: pestañas arriba, tablas convertidas en tarjetas, sin desplazamiento horizontal.
+- Verificado en local contra el Supabase real: navegador (1280 px y 375 px), y scripts de prueba para la acción de servidor (7 envíos inválidos rechazados, BD sin cambios; asesor sin permiso). El cambio de prueba de Carlos se revirtió (quedan 2 filas en `metas_historial`).
 
 ## B4 · Vista vendedor: avance y clientes por color
 Estado: pendiente

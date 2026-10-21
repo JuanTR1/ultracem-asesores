@@ -1,0 +1,77 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+export const ITEMS_SUPERVISOR = [
+  { href: "/supervisor", etiqueta: "Panel del equipo", icono: "equipo" },
+  { href: "/supervisor/zonas", etiqueta: "Zonas", icono: "mapa" },
+  { href: "/supervisor/metas", etiqueta: "Metas", icono: "meta" },
+] as const;
+
+function Icono({ nombre }: { nombre: (typeof ITEMS_SUPERVISOR)[number]["icono"] }) {
+  const p = { width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+  if (nombre === "equipo")
+    return (
+      <svg {...p}>
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+        <path d="M16 5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5" />
+      </svg>
+    );
+  if (nombre === "mapa")
+    return (
+      <svg {...p}>
+        <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
+        <circle cx="12" cy="10" r="2.5" />
+      </svg>
+    );
+  return (
+    <svg {...p}>
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="12" cy="12" r="0.5" />
+    </svg>
+  );
+}
+
+/** Navegación del supervisor: lateral en escritorio, pestañas en móvil (diseño «Panel del equipo»). */
+export function NavSupervisor({ variante }: { variante: "lateral" | "pestanas" }) {
+  const ruta = usePathname();
+  const activo = (href: string) => (href === "/supervisor" ? ruta === href : ruta.startsWith(href));
+  if (variante === "pestanas") {
+    return (
+      <nav aria-label="Secciones del supervisor" className="flex gap-2 overflow-x-auto px-4 pb-3">
+        {ITEMS_SUPERVISOR.map((it) => (
+          <Link
+            key={it.href}
+            href={it.href}
+            aria-current={activo(it.href) ? "page" : undefined}
+            className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[15px] font-semibold no-underline ${
+              activo(it.href) ? "border-azul bg-azul text-white hover:text-white" : "border-borde bg-superficie text-tinta hover:text-tinta"
+            }`}
+          >
+            {it.etiqueta}
+          </Link>
+        ))}
+      </nav>
+    );
+  }
+  return (
+    <nav aria-label="Secciones del supervisor" className="flex flex-col gap-1">
+      {ITEMS_SUPERVISOR.map((it) => (
+        <Link
+          key={it.href}
+          href={it.href}
+          aria-current={activo(it.href) ? "page" : undefined}
+          className={`flex min-h-11 items-center gap-3 rounded-control px-3 text-base no-underline ${
+            activo(it.href) ? "bg-azul-100 font-bold text-azul" : "font-semibold text-tinta hover:bg-fondo hover:text-tinta"
+          }`}
+        >
+          <Icono nombre={it.icono} />
+          {it.etiqueta}
+        </Link>
+      ))}
+    </nav>
+  );
+}

@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { AvisoConfiguracion } from "@/components/AvisoConfiguracion";
 import { Cemi, CEMI_ESTADOS } from "@/components/Cemi";
 import { Encabezado } from "@/components/Encabezado";
 import { Pie } from "@/components/Pie";
 import { PRODUCTO } from "@/lib/config";
-import { obtenerSesion } from "@/lib/supabase/sesion";
+import { saludo } from "@/lib/fecha";
+import { obtenerSesion, rutaInicio } from "@/lib/supabase/sesion";
 
 export const dynamic = "force-dynamic";
 
@@ -14,15 +16,10 @@ const QUE_HACE = [
   { titulo: "Tus logros", texto: "Puntos, racha y niveles por el trabajo de cada día." },
 ];
 
-function saludo() {
-  const h = Number(
-    new Intl.DateTimeFormat("es-CO", { hour: "numeric", hourCycle: "h23", timeZone: "America/Bogota" }).format(new Date()),
-  );
-  return h < 12 ? "Buen día" : h < 19 ? "Buenas tardes" : "Buenas noches";
-}
-
 export default async function Inicio() {
   const sesion = await obtenerSesion();
+  // Con sesión, cada rol va a su vista: supervisor → /supervisor, asesor → /asesor/<código>.
+  if (sesion.estado === "con-sesion" && rutaInicio(sesion.perfil) !== "/") redirect(rutaInicio(sesion.perfil));
   const conSesion = sesion.estado === "con-sesion";
   const nombre = conSesion ? sesion.perfil.nombre : null;
   const subtitulo = conSesion ? (sesion.perfil.rol === "admin" ? "Supervisión" : "Asesor comercial") : "Copiloto comercial";
