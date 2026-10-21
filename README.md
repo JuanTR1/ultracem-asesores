@@ -23,6 +23,7 @@ Otros comandos:
 |---|---|
 | `npm run build` | Compila para producción |
 | `npm run lint` | Revisa el código con ESLint |
+| `npm test` | Pruebas unitarias del motor de cálculo (Vitest): cifras del PRD, semáforos, Atacar/Defender, color de cliente |
 | `npm run seed:check` | Genera los datos de muestra y verifica las cifras del PRD **sin tocar Supabase** |
 | `npm run seed` | Crea los usuarios de demo y carga los datos de muestra en Supabase |
 

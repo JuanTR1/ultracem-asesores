@@ -11,7 +11,7 @@
 |---|---|---|---|---|---|
 | B0 | Cimientos y despliegue «hola mundo» | Hoy | hecho (desplegado en https://ultracem-asesores.vercel.app) | — | 45 min |
 | B1 | Datos + login: esquema Supabase, semilla, inicio de sesión con roles (D-15) | Hoy | listo para QA | B0 | 60 min |
-| B2 | Motor de cálculo + semáforos (RF-S1) | Hoy | pendiente | B1 | 60 min |
+| B2 | Motor de cálculo + semáforos (RF-S1) | Hoy | listo para QA | B1 | 60 min |
 | B3 | Vista administrador: **F1** (A4, A1, A2) + **F3** (A5) + A3 mínima | Hoy | pendiente | B2 | 120 min |
 | B4 | Vista vendedor: V1 y V2 mínimas | Hoy | pendiente | B2 | 45 min |
 | B5 | **F2a** Tarea del día con IA + respaldo por reglas (V3) | Hoy | pendiente | B4 | 90 min |
@@ -113,30 +113,37 @@ Riesgos y notas: calibrar la semilla para que salgan a la vez 7,83 % nacional y 
 - Verificación hecha en local contra el Supabase real con un script de prueba (23 comprobaciones de redirecciones, roles y RLS: todas OK) y en la vista previa a 375 px y 1280 px (sin desplazamiento horizontal).
 
 ## B2 · Motor de cálculo y semáforos
-Estado: pendiente
-Requisitos que cubre: §4.1–§4.5, §4.8, RF-S1, RNF-6 (base)
+Estado: listo para QA
+Requisitos que cubre: §4.1–§4.5, §4.8, RF-S1, RNF-6 (base), RNF-9
 Depende de: B1
 Objetivo: tener todas las fórmulas en un módulo de servidor probado contra las cifras del PRD, sin cifras fijas.
 Tareas:
-- [ ] Funciones puras: participación, objetivo_t, oportunidad_t, Atacar/Defender, avance y faltante, aporte por asesor.
-- [ ] Semáforo de participación (regla relativa de D-14; ver Preguntas abiertas P-1).
-- [ ] Meta del asesor, cumplimiento, estado Cumple / En riesgo / Crítico, brechas en t y en clientes, pedido promedio, faltantes por los dos caminos, cobertura.
-- [ ] Estado del cliente (activo, por recuperar, recuperado, nuevo, potencial) y color del cliente (§4.5).
-- [ ] Prioridad de municipios y alerta de concentración > 65 % (§4.8).
-- [ ] Componente visual de semáforo reutilizable: color + texto/ícono (accesibilidad).
-- [ ] Formato es-CO: miles con punto, decimales con coma (RNF-9).
-- [ ] Pruebas unitarias.
-Archivos/áreas previstas: `lib/calculos/`, `lib/formato`, `components/Semaforo`, `tests/`.
+- [x] Funciones puras (`src/lib/calculos/participacion.ts`): participación, objetivo_t, oportunidad_t, Atacar/Defender, avance y aporte por asesor.
+- [x] Semáforo de participación relativo al objetivo (D-14): verde ≥ objetivo, amarillo ≥ 0,8 × objetivo, rojo por debajo; «sin dato» si no se puede calcular.
+- [x] Asesor (`asesor.ts`): meta, cumplimiento, estado Cumple / En riesgo / Crítico, brechas en t y en clientes, pedido promedio y necesario, faltantes por los dos caminos, cobertura.
+- [x] Cliente (`cliente.ts`): estado (activo, por recuperar, recuperado, nuevo, potencial) y color (§4.5).
+- [x] Municipios (`municipios.ts`): caída de volumen, prioridad §4.8 y alerta de concentración > 65 %.
+- [x] `agregados.ts`: arma desde las filas de la BD los resúmenes nacional, por departamento, municipio, asesor y cliente, y los órdenes (por avance, ranking por brecha, por oportunidad). Lo usarán B3 y B4.
+- [x] Componentes de semáforo reutilizables (`src/components/Semaforo.tsx`): color + icono + palabra; «Sin dato» en gris.
+- [x] Formato es-CO (`src/lib/formato.ts`): miles con punto, decimales con coma, «Sin dato».
+- [x] Pruebas unitarias con Vitest (`npm test`): 61 pruebas. La semilla se separó en `scripts/semilla/generar.mjs` (genera) y `scripts/seed.mjs` (carga) para que las pruebas usen exactamente los datos que hay en Supabase.
+Archivos/áreas previstas: `src/lib/calculos/`, `src/lib/formato.ts`, `src/components/Semaforo.tsx`, `scripts/semilla/`, `vitest.config.mts`.
 Criterios de aceptación (verificables):
 - [ ] CA-2.1 Ejecutar las pruebas (`npm test`): todas pasan.
-- [ ] CA-2.2 Prueba con datos de la BD de muestra: participación nacional = **7,83 %**; oportunidad ≈ **100.996 t** (±1 t); aporte por asesor ≈ **5.611 t** (±1 t).
+- [ ] CA-2.2 Prueba con datos de la BD de muestra (`datos-muestra.test.ts`, mismo generador que la semilla cargada): participación nacional = **7,83 %**; oportunidad ≈ **100.996 t** (±1 t); aporte por asesor ≈ **5.611 t** (±1 t).
 - [ ] CA-2.3 Pruebas de semáforo nacional: 10,00 % → verde; 9,99 % y 8,00 % → amarillo; 7,99 % → rojo.
-- [ ] CA-2.4 Prueba de zona: Cesar 25 % con objetivo 25 % → «Defender», oportunidad 0, verde. Bolívar 15 % con objetivo 25 % → «Atacar», rojo.
+- [ ] CA-2.4 Pruebas de zona: Cesar 25 % con objetivo 25 % → «Defender», oportunidad 0, verde. Bolívar 15 % con objetivo 25 % → «Atacar», rojo.
 - [ ] CA-2.5 Pruebas de asesor: cumplimiento 100 % → Cumple; 80 % → En riesgo; 79,9 % → Crítico. Ejemplo PRD: meta 4.000 t y 50 clientes → pedido necesario 80 t.
 - [ ] CA-2.6 Pruebas de color de cliente: base 10 y mes M 10 → verde; M 8 → amarillo; M 7,9 → rojo; sin compra en M → rojo; base 0 con compra en M → verde; potencial → sin color.
-- [ ] CA-2.7 `formato(4653177)` → «4.653.177»; `formato(0.0783, %)` → «7,83 %».
-Estados obligatorios: no aplica (lógica). El componente de semáforo debe aceptar «sin dato» y mostrarlo como gris con el texto «Sin dato».
+- [ ] CA-2.7 `formato(4653177)` → «4.653.177»; `formato(0.0783, "%")` → «7,83 %».
+Estados obligatorios: no aplica (lógica). El componente de semáforo acepta «sin dato» y lo muestra en gris con el texto «Sin dato».
 Riesgos y notas: es el bloque del que dependen las cifras de la demo; si CA-2.2 falla, se corrige la semilla (B1), no la fórmula.
+
+**Cómo probarlo (B2)**
+1. `npm install` y `npm test` → «Test Files 6 passed», «Tests 61 passed».
+2. Revisar `src/lib/calculos/participacion.test.ts` (CA-2.2 a CA-2.4 con las cifras del PRD), `asesor.test.ts` (CA-2.5), `cliente.test.ts` (CA-2.6), `src/lib/formato.test.ts` (CA-2.7) y `datos-muestra.test.ts` (los mismos datos que hay en Supabase: 7,83 %, 100.996 t, 5.611 t, 3 en riesgo y 4 críticos, Cesar Defender, Bolívar Atacar con alerta de Cartagena, Atlántico «por confirmar»).
+3. `npm run seed:check` sigue en «OK: las cifras cuadran con el PRD» (el generador no cambió sus datos).
+4. Para ver un semáforo fallar: cambiar en `participacion.ts` el corte 0,8 por 0,85 → fallan las pruebas de 8,00 %.
 
 ## B3 · Vista administrador (F1 + F3 + A3 mínima)
 Estado: pendiente
