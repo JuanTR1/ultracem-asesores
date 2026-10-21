@@ -36,7 +36,9 @@ Estado del servicio: `GET /api/health` → `{ "ok": true, "version": "0.1.0", "s
 | `NEXT_PUBLIC_SUPABASE_URL` | Navegador y servidor | Sí (protegida por RLS) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Navegador y servidor | Sí (protegida por RLS) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Solo servidor y semilla. Salta RLS | **No**: nunca con prefijo `NEXT_PUBLIC_` |
-| `GEMINI_API_KEY` | Solo servidor (tarea del día, B5) | **No** |
+| `GEMINI_API_KEY` | Solo servidor (tarea del día). Sin ella, la tarea sale por reglas | **No** |
+| `GEMINI_MODEL` | Opcional: modelo de Gemini (por defecto `gemini-2.5-flash`) | No |
+| `CRON_SECRET` | Solo servidor: protege el cron diario `/api/cron/tareas` | **No** |
 | `SEED_DEMO_PASSWORD` | Solo la semilla, en local | **No** |
 
 Los archivos `.env*` están en `.gitignore` (excepto `.env.example`, que va sin valores). Si una llave se filtra, rótala en Supabase o Google AI Studio de inmediato.
@@ -44,7 +46,7 @@ Los archivos `.env*` están en `.gitignore` (excepto `.env.example`, que va sin 
 ## Base de datos en Supabase
 
 1. Crea un proyecto en [Supabase](https://supabase.com) (capa gratuita) y copia la URL, la `anon key` y la `service_role key` (Project Settings → API).
-2. Abre **SQL Editor → New query**, pega el contenido de `supabase/migrations/0001_esquema.sql` y pulsa **Run**. Crea las tablas, las funciones `es_admin()`, `mi_asesor_id()` y `resumen_nacional()`, y activa RLS en todas las tablas.
+2. Abre **SQL Editor → New query**, pega el contenido de `supabase/migrations/0001_esquema.sql` y pulsa **Run**; luego haz lo mismo con `0002_guardar_meta_atomica.sql` (cambio de meta e historial en una sola transacción). Crea las tablas, las funciones `es_admin()`, `mi_asesor_id()` y `resumen_nacional()`, y activa RLS en todas las tablas.
 3. En `.env.local` pon `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y `SEED_DEMO_PASSWORD` (contraseña común de los usuarios de demo, mínimo 8 caracteres).
 4. Corre la semilla:
 
@@ -76,7 +78,7 @@ Los archivos `.env*` están en `.gitignore` (excepto `.env.example`, que va sin 
 
 1. Sube el repositorio (privado) a GitHub.
 2. En [Vercel](https://vercel.com) → **Add New → Project**, importa el repo. Framework: Next.js (se detecta solo). No hace falta cambiar el comando de build.
-3. En **Settings → Environment Variables** agrega `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` y `GEMINI_API_KEY` (las dos últimas **sin** `NEXT_PUBLIC_`). `SEED_DEMO_PASSWORD` no va en Vercel.
+3. En **Settings → Environment Variables** agrega `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY` y `CRON_SECRET` (las tres últimas **sin** `NEXT_PUBLIC_`). El cron diario (`vercel.json`, 5:00 de Bogotá) pregenera la tarea del día de cada asesor. `SEED_DEMO_PASSWORD` no va en Vercel.
 4. Despliega. Si el primer deploy se hace sin variables, la página muestra «Falta configurar Supabase»; al agregarlas, vuelve a desplegar (**Deployments → Redeploy**), porque las variables `NEXT_PUBLIC_` se incrustan al compilar.
 5. Verifica `https://<tu-proyecto>.vercel.app/api/health`: `supabaseConfigurado` debe ser `true`.
 

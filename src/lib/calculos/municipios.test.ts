@@ -28,6 +28,16 @@ describe("prioridad de municipios (§4.8)", () => {
     expect(motivoPrioridad(lista[2])).toBe("baja_participacion");
   });
 
+  it("mismo motivo y misma oportunidad: primero el potencial constructivo más alto (D6 de QA)", () => {
+    const base = { conCompra: false, caida: false, semaforo: "rojo" as const, oportunidadT: 1050 };
+    const lista = [
+      { id: "bajo", ...base, potencial: "bajo" as const },
+      { id: "medio", ...base, potencial: "medio" as const },
+      { id: "alto-chico", ...base, potencial: "alto" as const, oportunidadT: 10 },
+    ];
+    expect(ordenarPorPrioridad(lista).map((m) => m.id)).toEqual(["alto-chico", "medio", "bajo"]);
+  });
+
   it("alerta de concentración si la capital pesa más del 65 %", () => {
     expect(alertaConcentracion(302400, 420000)).toBe(true); // Cartagena 72 %
     expect(alertaConcentracion(165000, 300000)).toBe(false); // Montería 55 %

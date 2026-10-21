@@ -41,31 +41,9 @@ export async function guardarMeta(_prev: EstadoGuardarMeta, formData: FormData):
   if (!db) return { ok: false, mensaje: "El servidor no tiene configurada la llave para guardar. Avísale al equipo técnico.", valores };
 
   try {
-    const { data: actual, error: errLectura } = await db
-      .from("asesores")
-      .select("id, participacion_objetivo, clientes_objetivo")
-      .eq("codigo", codigo)
-      .maybeSingle();
-    if (errLectura) throw errLectura;
-    if (!actual) return { ok: false, mensaje: "No encontramos este asesor.", valores };
-
-    const anteriorPart = Number(actual.participacion_objetivo);
-    const anteriorCli = Number(actual.clientes_objetivo);
-    const cambios: { campo: "participacion_objetivo" | "clientes_objetivo"; anterior: number; nuevo: number }[] = [];
-    if (Math.abs(anteriorPart - v.valor.participacionObjetivo) > 1e-9)
-      cambios.push({ campo: "participacion_objetivo", anterior: anteriorPart, nuevo: v.valor.participacionObjetivo });
-    if (anteriorCli !== v.valor.clientesObjetivo) cambios.push({ campo: "clientes_objetivo", anterior: anteriorCli, nuevo: v.valor.clientesObjetivo });
-    if (cambios.length === 0) return { ok: true, mensaje: "No había cambios: la meta sigue igual.", valores, guardadoEn: Date.now() };
-
-    const { error: errUpd } = await db
-      .from("asesores")
-      .update({ participacion_objetivo: v.valor.participacionObjetivo, clientes_objetivo: v.valor.clientesObjetivo, actualizado_en: new Date().toISOString() })
-      .eq("id", actual.id);
-    if (errUpd) throw errUpd;
-    const { error: errHist } = await db.from("metas_historial").insert(
-      cambios.map((c) => ({ asesor_id: actual.id, campo: c.campo, valor_anterior: c.anterior, valor_nuevo: c.nuevo, cambiado_por: sesion.perfil.id })),
-    );
-    if (errHist) console.error("metas_historial", errHist.message);
+    const r = await guardarAtomico(db, codigo, v.valor.participacionObjetivo, v.valor.clientesObjetivo, sesion.perfil.id);
+    if (r === "no-encontrado") return { ok: false, mensaje: "No encontramos este asesor.", valores };
+    if (r === 0) return { ok: true, mensaje: "No había cambios: la meta sigue igual.", valores, guardadoEn: Date.now() };
   } catch (e) {
     console.error("guardarMeta", e);
     return { ok: false, mensaje: "No pudimos guardar la meta. Revisa tu conexión e intenta de nuevo; lo que escribiste sigue aquí.", valores };
@@ -75,4 +53,49 @@ export async function guardarMeta(_prev: EstadoGuardarMeta, formData: FormData):
   revalidatePath("/supervisor", "layout");
   revalidatePath(`/asesor/${codigo}`);
   return { ok: true, mensaje: "Meta guardada. El avance ya está recalculado.", valores, guardadoEn: Date.now() };
+}
+
+type Db = NonNullable<ReturnType<typeof crearClienteAdmin>>;
+
+/**
+ * Guarda la meta y su historial juntos. Usa la función SQL `guardar_meta_asesor` (migración 0002,
+ * una sola transacción). Si la migración aún no está aplicada, hace lo mismo en dos pasos y, si el
+ * historial falla, deshace el cambio de meta y lanza error: nunca informa éxito sin dejar rastro (D4).
+ * Devuelve el número de campos cambiados o «no-encontrado».
+ */
+async function guardarAtomico(db: Db, codigo: string, participacion: number, clientes: number, usuario: string): Promise<number | "no-encontrado"> {
+  const rpc = await db.rpc("guardar_meta_asesor", { p_codigo: codigo, p_participacion: participacion, p_clientes: clientes, p_usuario: usuario });
+  if (!rpc.error) return Number((rpc.data as { cambios?: number } | null)?.cambios ?? 0);
+  if (rpc.error.code === "P0002") return "no-encontrado";
+  const funcionNoExiste = rpc.error.code === "PGRST202" || rpc.error.code === "42883";
+  if (!funcionNoExiste) throw new Error(rpc.error.message);
+
+  // Respaldo sin la migración 0002: actualizar, registrar y, si el registro falla, revertir.
+  const { data: actual, error: errLectura } = await db
+    .from("asesores")
+    .select("id, participacion_objetivo, clientes_objetivo")
+    .eq("codigo", codigo)
+    .maybeSingle();
+  if (errLectura) throw new Error(errLectura.message);
+  if (!actual) return "no-encontrado";
+  const antes = { participacion_objetivo: Number(actual.participacion_objetivo), clientes_objetivo: Number(actual.clientes_objetivo) };
+  const cambios: { campo: "participacion_objetivo" | "clientes_objetivo"; anterior: number; nuevo: number }[] = [];
+  if (Math.abs(antes.participacion_objetivo - participacion) > 1e-9)
+    cambios.push({ campo: "participacion_objetivo", anterior: antes.participacion_objetivo, nuevo: participacion });
+  if (antes.clientes_objetivo !== clientes) cambios.push({ campo: "clientes_objetivo", anterior: antes.clientes_objetivo, nuevo: clientes });
+  if (cambios.length === 0) return 0;
+
+  const { error: errUpd } = await db
+    .from("asesores")
+    .update({ participacion_objetivo: participacion, clientes_objetivo: clientes, actualizado_en: new Date().toISOString() })
+    .eq("id", actual.id);
+  if (errUpd) throw new Error(errUpd.message);
+  const { error: errHist } = await db
+    .from("metas_historial")
+    .insert(cambios.map((c) => ({ asesor_id: actual.id, campo: c.campo, valor_anterior: c.anterior, valor_nuevo: c.nuevo, cambiado_por: usuario })));
+  if (errHist) {
+    await db.from("asesores").update(antes).eq("id", actual.id); // deshacer
+    throw new Error(`metas_historial: ${errHist.message}`);
+  }
+  return cambios.length;
 }

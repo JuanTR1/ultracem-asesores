@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import * as semilla from "../../../scripts/semilla/generar.mjs";
 import { formatoPorcentaje } from "../formato";
-import { calcularResumen, mesesDelPeriodo, ordenarPorAvance, ordenarPorBrecha, ordenarPorOportunidad, type DatosBase } from "./agregados";
+import { calcularResumen, mesesDelPeriodo, ordenarMunicipios, ordenarPorAvance, ordenarPorBrecha, ordenarPorOportunidad, type DatosBase } from "./agregados";
 
 const datos = {
   meses: mesesDelPeriodo("2026-01-01", "2026-07-01"),
@@ -81,6 +81,11 @@ describe("departamentos", () => {
   it("orden por oportunidad de mayor a menor", () => {
     const zonas = ordenarPorOportunidad(r.departamentos.filter((d) => d.zona_comercial));
     for (let i = 1; i < zonas.length; i++) expect(zonas[i - 1].oportunidadT).toBeGreaterThanOrEqual(zonas[i].oportunidadT);
+  });
+  it("Bolívar: Mompox (potencial medio) va antes que San Juan Nepomuceno (bajo) con la misma oportunidad", () => {
+    const orden = ordenarMunicipios(r.municipios.filter((m) => m.departamento === "Bolívar")).map((m) => m.nombre);
+    expect(orden.indexOf("Mompox")).toBeLessThan(orden.indexOf("San Juan Nepomuceno"));
+    expect(orden[0]).toBe("Arjona");
   });
   it("Bolívar tiene municipios sin compra (prioridad 1)", () => {
     expect(depto("Bolívar").municipiosSinCompra).toBeGreaterThan(0);

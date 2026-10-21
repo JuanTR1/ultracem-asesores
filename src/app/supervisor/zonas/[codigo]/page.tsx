@@ -73,7 +73,7 @@ export default async function MunicipiosZona({ params }: PageProps<"/supervisor/
             ayuda="Primero los municipios sin compra, luego los que bajaron su volumen (último mes por debajo del 80 % de los 3 anteriores), los de participación baja y los de potencial constructivo alto. En empate, más oportunidad primero."
           />
         </div>
-        <div className="hidden overflow-x-auto md:block">
+        <div className="relative hidden overflow-x-auto md:block">
           <table className="w-full border-collapse text-[15px]">
             <thead>
               <tr className="bg-fondo text-left text-[13px] text-texto-2">

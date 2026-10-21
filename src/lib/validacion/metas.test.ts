@@ -33,6 +33,15 @@ describe("validación de metas (CA-3.6)", () => {
     }
   });
 
+  it("negativos: mensaje de rango, no de decimales (D7 de QA)", () => {
+    const r = validarMeta("-5", "-3");
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.errores.participacion).toBe("Debe estar entre 0,1 % y 100 %.");
+      expect(r.errores.clientes).toBe("Debe estar entre 1 y 500.");
+    }
+  });
+
   it("rechaza valores que no son texto (envío manipulado)", () => {
     expect(validarMeta(null, undefined).ok).toBe(false);
     expect(validarMeta(25 as unknown, 50 as unknown).ok).toBe(false);

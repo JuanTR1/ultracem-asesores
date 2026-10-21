@@ -56,7 +56,7 @@ export function Cifra({ etiqueta, valor, detalle }: { etiqueta: string; valor: s
   return (
     <div className="flex min-w-0 flex-col gap-1 rounded-tarjeta border border-borde bg-superficie p-4">
       <span className="text-sm font-semibold text-texto-2">{etiqueta}</span>
-      <span className="cifra break-words text-[30px] font-bold leading-none text-azul lg:text-[36px]">{valor}</span>
+      <span className="cifra break-words text-[28px] font-bold leading-none text-azul xl:text-[36px]">{valor}</span>
       {detalle && <span className="text-sm text-texto-2">{detalle}</span>}
     </div>
   );
