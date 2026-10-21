@@ -53,9 +53,10 @@ Los archivos `.env*` están en `.gitignore` (excepto `.env.example`, que va sin 
    ```
 
    Carga 10 departamentos (6 zonas del equipo + resto del país), 47 municipios, 18 asesores, ≈ 1.080 clientes, ≈ 4.900 filas de ventas (ene–jul 2026), niveles, parámetros y puntos iniciales, y crea 19 usuarios de Auth:
-   - Supervisor (rol `admin`): `supervisor@example.com`
-   - Asesores (rol `asesor`): `nombre.apellido@example.com`, sin tildes (p. ej. `andrea.molina@example.com`, `oscar.ramirez@example.com`).
+   - Supervisor (rol `admin`): `admin@ultracem.com`
+   - Asesores (rol `asesor`): `nombre.apellido@ultracem.com`, sin tildes (p. ej. `carlos.perez@ultracem.com`, `oscar.ramirez@ultracem.com`).
    - Contraseña de todos: la de `SEED_DEMO_PASSWORD`.
+   - **No se envía ningún correo**: `@ultracem.com` es el dominio real del cliente, así que la semilla crea los usuarios con la API de administración (`auth.admin.createUser` con `email_confirm: true`) y nunca usa invitaciones, enlaces mágicos ni restablecimiento de contraseña. La app tampoco envía correos: el inicio de sesión es solo con correo y contraseña.
 
    Es idempotente: correrla otra vez actualiza las filas sin duplicarlas.
 

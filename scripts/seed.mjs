@@ -88,18 +88,22 @@ const OTROS = [
   { codigo: "SAN", nombre: "Santander", capital: "Bucaramanga", mercado: 393177, ventas: 4000, munis: [["Bucaramanga", 1, 70, "alto"], ["Floridablanca", 1, 30, "medio"]] },
 ];
 
-// Asesores: [codigo, nombre, zona, peso de meta (t/mes base), cumplimiento objetivo, activos, nuevos, recuperados]
-// 7 por debajo del 100 % (§01): 3 en riesgo (80–99 %) y 4 críticos (< 80 %).
+// Asesores: [codigo, nombre, zona, peso relativo de meta, cumplimiento objetivo, activos, nuevos, recuperados]
+// El número de asesores por zona es proporcional a su mercado (≈ 92.000 t por asesor), así las metas
+// quedan parejas (±30 % de la media) y la participación objetivo de cada asesor es creíble (20–28 %).
+// 7 por debajo del 100 % (§01): 3 en riesgo (80–99 %) y 4 críticos (< 80 %), concentrados donde la
+// participación de la zona es más baja (Bolívar 15 %, Córdoba 19 %). Ver DECISIONES D-18.
 const ASESORES = [
-  ["A01", "Andrea Molina", "BOL", 3000, 1.04, 54, 11, 21], ["A02", "Carlos Pérez", "BOL", 3600, 0.62, 38, 3, 9],
-  ["A03", "Diana Ríos", "BOL", 3200, 1.02, 51, 10, 18], ["A04", "Felipe Navarro", "BOL", 2800, 1.01, 51, 11, 20],
-  ["A05", "Jorge Castillo", "COR", 3400, 0.84, 44, 6, 14], ["A06", "Laura Gómez", "COR", 3000, 1.03, 50, 9, 20],
-  ["A07", "Miguel Torres", "COR", 2800, 0.58, 33, 2, 7], ["A08", "Zulma Arias", "COR", 2600, 1.01, 50, 10, 19],
-  ["A09", "Natalia Herrera", "ATL", 4200, 1.06, 55, 12, 22], ["A10", "Óscar Ramírez", "ATL", 3800, 0.88, 46, 7, 15],
-  ["A11", "Paola Vargas", "ATL", 3600, 1.03, 52, 10, 19], ["A12", "Ricardo Díaz", "ATL", 2800, 0.66, 36, 4, 8],
-  ["A13", "Sandra López", "MAG", 3200, 1.05, 53, 8, 17], ["A14", "Tomás Rincón", "MAG", 2600, 1.02, 48, 9, 16],
-  ["A15", "Valentina Cruz", "CES", 3000, 1.01, 50, 10, 20], ["A16", "Wilson Peña", "CES", 2400, 0.71, 31, 3, 6],
-  ["A17", "Ximena Ortiz", "SUC", 2800, 1.02, 49, 9, 18], ["A18", "Yesid Mendoza", "SUC", 2200, 0.86, 40, 5, 11],
+  ["A01", "Andrea Molina", "BOL", 1.0, 0.58, 36, 4, 8], ["A02", "Carlos Pérez", "BOL", 1.05, 0.56, 38, 3, 9],
+  ["A03", "Diana Ríos", "BOL", 0.95, 0.82, 44, 6, 14], ["A04", "Felipe Navarro", "BOL", 1.0, 0.6, 33, 2, 7],
+  ["A05", "Jorge Castillo", "COR", 1.05, 0.82, 46, 7, 15], ["A06", "Laura Gómez", "COR", 0.95, 1.02, 50, 9, 20],
+  ["A07", "Miguel Torres", "COR", 1.0, 0.57, 31, 3, 6],
+  ["A08", "Zulma Arias", "ATL", 0.95, 1.03, 50, 10, 19], ["A09", "Natalia Herrera", "ATL", 1.1, 1.04, 55, 12, 22],
+  ["A10", "Óscar Ramírez", "ATL", 1.05, 0.83, 40, 5, 11], ["A11", "Paola Vargas", "ATL", 1.0, 1.01, 52, 10, 19],
+  ["A12", "Ricardo Díaz", "ATL", 0.95, 1.02, 51, 11, 20], ["A13", "Sandra López", "ATL", 0.95, 1.01, 53, 8, 17],
+  ["A14", "Tomás Rincón", "MAG", 1.05, 1.02, 48, 9, 16], ["A15", "Valentina Cruz", "MAG", 0.95, 1.01, 50, 10, 20],
+  ["A16", "Wilson Peña", "CES", 0.95, 1.01, 51, 10, 18], ["A17", "Ximena Ortiz", "CES", 1.05, 1.02, 49, 9, 18],
+  ["A18", "Yesid Mendoza", "SUC", 1.0, 1.01, 54, 11, 21],
 ].map(([codigo, nombre, zona, peso, cumpl, activos, nuevos, recuperados], i) => ({
   codigo, nombre, zona, peso, cumpl, activos, nuevos, recuperados, i,
 }));
@@ -162,22 +166,13 @@ const deptoPorCodigo = Object.fromEntries(departamentos.map((d) => [d.codigo, d]
 // 2) Metas: se calibran para que (a) la venta de cada zona sea la del PRD y
 //    (b) la suma de metas sea ≈ 385.000 t (55.000 t/mes × 7). Ver DECISIONES D-18.
 // ---------------------------------------------------------------------------
-function metasCon(f) {
-  const metas = {};
-  for (const z of ZONAS) {
-    const del = ASESORES.filter((a) => a.zona === z.codigo);
-    const w = (a) => a.peso * (a.cumpl < 1 ? f : 1);
-    const k = z.ventas / sum(del, (a) => w(a) * a.cumpl);
-    del.forEach((a) => (metas[a.codigo] = w(a) * k));
-  }
-  return metas;
+// En cada zona: meta_i = peso_i × k, con k tal que Σ cumplimiento_i × meta_i = venta de la zona.
+const metaObjetivo = {};
+for (const z of ZONAS) {
+  const del = ASESORES.filter((a) => a.zona === z.codigo);
+  const k = z.ventas / sum(del, (a) => a.peso * a.cumpl);
+  del.forEach((a) => (metaObjetivo[a.codigo] = a.peso * k));
 }
-let lo = 1, hi = 6;
-for (let it = 0; it < 60; it++) {
-  const mid = (lo + hi) / 2;
-  if (sum(Object.values(metasCon(mid))) < META_EQUIPO_PERIODO) lo = mid; else hi = mid;
-}
-const metaObjetivo = metasCon((lo + hi) / 2);
 
 // ---------------------------------------------------------------------------
 // 3) Territorio: municipios fuera de la capital completos a un asesor; la capital
@@ -381,9 +376,9 @@ for (const d of OTROS) {
 // 5) Usuarios de demo, perfiles y puntos iniciales
 // ---------------------------------------------------------------------------
 const usuarios = [
-  { email: "supervisor@example.com", nombre: "Supervisor comercial", rol: "admin", asesor_id: null },
+  { email: "admin@ultracem.com", nombre: "Supervisor comercial", rol: "admin", asesor_id: null },
   ...ASESORES.map((a) => ({
-    email: `${sinTildes(a.nombre).replace(/\s+/g, ".")}@example.com`, nombre: a.nombre, rol: "asesor", asesor_id: uid(`asesor:${a.codigo}`),
+    email: `${sinTildes(a.nombre).replace(/\s+/g, ".")}@ultracem.com`, nombre: a.nombre, rol: "asesor", asesor_id: uid(`asesor:${a.codigo}`),
   })),
 ];
 
@@ -450,16 +445,21 @@ function verificar() {
   console.log(`Ventas ene–jul: ${fmt(venta, 3)} t  (esperado ${fmt(VENTAS_TOTAL)})`);
   console.log(`Participación nacional: ${fmt(part * 100, 2)} %  · Oportunidad: ${fmt(oportunidad)} t  · Aporte por asesor: ${fmt(oportunidad / ASESORES.length)} t`);
   const metaTotal = sum(ASESORES, (a) => a._meta);
-  console.log(`Suma de metas de asesores: ${fmt(metaTotal)} t  (referencia 385.000 t)`);
-  let bajo = 0;
+  const metaMedia = metaTotal / ASESORES.length;
+  const desvMax = Math.max(...ASESORES.map((a) => Math.abs(a._meta / metaMedia - 1)));
+  console.log(`Suma de metas de asesores: ${fmt(metaTotal)} t  (referencia 385.000 t = 55.000 t/mes × 7; ${fmt(metaTotal / 7)} t/mes)`);
+  console.log(`Meta media ${fmt(metaMedia)} t · desviación máxima ${fmt(desvMax * 100, 1)} % (límite ±30 %)`);
+  let bajo = 0, riesgo = 0, criticos = 0;
   for (const a of ASESORES) {
     const c = a._venta / a._meta;
     const estado = c >= 1 ? "Cumple" : c >= 0.8 ? "En riesgo" : "Crítico";
     if (c < 1) bajo++;
+    if (c < 1 && c >= 0.8) riesgo++;
+    if (c < 0.8) criticos++;
     const activos = clientes.filter((x) => x.asesor_id === uid(`asesor:${a.codigo}`) && x.tipo === "atendido").length;
     console.log(`  ${a.codigo} ${a.nombre.padEnd(16)} part.obj ${fmt(a._part * 100, 2).padStart(6)} % · mercado ${fmt(a._mercado).padStart(9)} t · meta ${fmt(a._meta).padStart(7)} t · venta ${fmt(a._venta).padStart(7)} t · ${fmt(c * 100, 1).padStart(5)} % ${estado} · atendidos ${activos}`);
   }
-  console.log(`Asesores por debajo del 100 %: ${bajo}`);
+  console.log(`Asesores por debajo del 100 %: ${bajo} (${riesgo} en riesgo, ${criticos} críticos)`);
   for (const d of departamentos) {
     const ms = municipios.filter((m) => m.departamento_id === d.id);
     const mer = sum(ms, (m) => m.mercado_t);
@@ -478,9 +478,10 @@ function verificar() {
   const errores = [];
   if (mercado !== MERCADO_TOTAL) errores.push("mercado total");
   if (Math.abs(venta - VENTAS_TOTAL) > 0.001) errores.push("ventas totales");
-  if (bajo !== 7) errores.push("asesores bajo 100 %");
+  if (bajo !== 7 || riesgo !== 3 || criticos !== 4) errores.push("asesores bajo 100 % (deben ser 3 en riesgo y 4 críticos)");
   if (fraccionesMal.length) errores.push("fracciones de municipio > 1");
-  if (Math.abs(metaTotal - META_EQUIPO_PERIODO) > 1000) errores.push("suma de metas");
+  if (Math.abs(metaTotal / META_EQUIPO_PERIODO - 1) > 0.01) errores.push("suma de metas (±1 % de 385.000 t)");
+  if (desvMax > 0.3) errores.push("metas dispersas (> ±30 % de la media)");
   if (errores.length) { console.error(`ERROR en la semilla: ${errores.join(", ")}`); process.exit(1); }
   console.log("OK: las cifras cuadran con el PRD.");
 }
@@ -528,6 +529,10 @@ await upsert("clientes", clientes, "id");
 await upsert("ventas", ventas, "cliente_id,periodo");
 
 // Usuarios de Auth (idempotente: si existe, se actualiza la contraseña).
+// IMPORTANTE: @ultracem.com es el dominio real del cliente. Solo se usan auth.admin.createUser con
+// email_confirm: true (el correo queda confirmado y Supabase NO envía confirmación) y
+// auth.admin.updateUserById (no envía correos). Nunca usar inviteUserByEmail, generateLink,
+// resetPasswordForEmail ni signUp aquí: esos sí envían correos.
 const existentes = new Map();
 for (let page = 1; page < 20; page++) {
   const { data, error } = await db.auth.admin.listUsers({ page, perPage: 200 });
@@ -551,4 +556,4 @@ for (const u of usuarios) {
 console.log(`  auth.users: ${perfiles.length} usuarios de demo`);
 await upsert("perfiles", perfiles, "id");
 await upsert("puntos_eventos", puntosEventos, "id");
-console.log("Listo. Usuarios: supervisor@example.com y nombre.apellido@example.com (contraseña: SEED_DEMO_PASSWORD).");
+console.log("Listo. Usuarios: admin@ultracem.com y nombre.apellido@ultracem.com (contraseña: SEED_DEMO_PASSWORD).");
