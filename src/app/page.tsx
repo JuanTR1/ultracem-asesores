@@ -54,7 +54,7 @@ export default async function Inicio() {
             )}
           </div>
           <div className="w-[112px] shrink-0 sm:w-[150px]">
-            <Cemi estado={conSesion ? "contento" : "atento"} tamano={150} className="-mb-1 block h-auto w-full" decorativo />
+            <Cemi estado={conSesion ? "contento" : "atento"} tamano={150} marca className="-mb-1 block h-auto w-full" decorativo />
           </div>
         </section>
 
