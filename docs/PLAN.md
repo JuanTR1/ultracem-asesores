@@ -402,7 +402,7 @@ Criterios de aceptación (verificables):
 - Verificado en local contra el Supabase real (sin la migración 0003): ranking de la semana en curso y de la anterior, botones deshabilitados con el aviso, 375 y 1024 px sin desplazamiento horizontal, HTML del asesor sin nombres de compañeros, y la acción de asignar invocada directo (semana en curso, semana que no es lunes, puesto 4, asesor y semana cerrada sin tabla) responde con su mensaje sin tocar la BD.
 
 ## B12 · Ajustes de interfaz pedidos por el usuario (rama `bloque/b12-interfaz`)
-Estado: listo para QA
+Estado: aprobado (QA 22-oct-2026, docs/qa/QA_B12-interfaz.md; 4 defectos menores D1–D4)
 Requisitos que cubre: pedidos del usuario (D-26, D-27, D-28) y D3 de QA_B11.
 Depende de: B11
 Tareas:
