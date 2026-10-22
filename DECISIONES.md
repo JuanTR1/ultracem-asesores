@@ -275,3 +275,14 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
   - **Encabezado con el recuadro abierto:** con `body[data-celebracion]` el encabezado se muestra y queda por encima del overlay (z-70 frente a 60) para que se vea el odómetro del saldo. El foco sigue atrapado en el recuadro.
   - **Anclas:** `[id] { scroll-margin-top }` evita que queden debajo del encabezado.
 - **Fecha:** 2026-10-22
+
+## D-41 · Modo oscuro con selector en el menú de perfil
+- **Contexto:** el usuario pidió modo oscuro para asesor y supervisor.
+- **Elección y porqué:** el menú de perfil tiene «Tema: Claro · Oscuro · Automático». La elección se guarda en la cookie `tema`.
+  - **Sin parpadeo:** el layout raíz lee la cookie en el servidor y pone `data-theme` en `<html>`; «Automático» no pone nada y manda `prefers-color-scheme`.
+  - **Colores:** todo sale de los tokens de `globals.css`, con su versión oscura (fondo #0D1420, tarjeta #162030, texto #E7ECF3, semáforos con texto claro sobre fondos profundos, AA).
+  - **Azul de marca:** se aclara a #2F6FBF para fondos y botones con texto blanco; como texto usa #8DB8F0 (`.text-azul` y enlaces).
+  - **Amarillo:** sobre amarillo el texto siempre es oscuro.
+  - **Contador de puntos:** el color ámbar pasa a tokens (`puntos-*`).
+  - **Ilustraciones:** Cemi y las ilustraciones de premios conservan sus colores. El logo PNG queda sobre su fondo blanco, como placa, hasta tener una versión clara del logo.
+- **Fecha:** 2026-10-22

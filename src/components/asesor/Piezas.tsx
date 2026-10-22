@@ -187,14 +187,14 @@ function CaminoPavimentado({ nombres, actual }: { nombres: string[]; actual: num
         ) : (
           <g key={i}>
             <circle cx={x} cy="56" r="14" fill="var(--superficie)" stroke="#9AA1A9" strokeWidth="2" strokeDasharray="4 3" />
-            <text x={x} y="61" textAnchor="middle" fontWeight="700" fontSize="14" fill="#556070">
+            <text x={x} y="61" textAnchor="middle" fontWeight="700" fontSize="14" fill="var(--texto-2)">
               {i + 1}
             </text>
           </g>
         ),
       )}
       {X.map((x, i) => (
-        <text key={`t${i}`} x={x} y="92" textAnchor="middle" fontWeight={i === actual ? 700 : 500} fontSize="11" fill={i === actual ? "#17202B" : "#556070"}>
+        <text key={`t${i}`} x={x} y="92" textAnchor="middle" fontWeight={i === actual ? 700 : 500} fontSize="11" fill={i === actual ? "var(--tinta)" : "var(--texto-2)"}>
           {corto(nombres[i])}
         </text>
       ))}

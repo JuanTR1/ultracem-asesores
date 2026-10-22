@@ -34,10 +34,73 @@
   --critico-fondo: #fce8e6;
   --critico-relleno: #d93025;
 
+  /* Contador de puntos (ámbar, D-26) y concreto de las animaciones */
+  --puntos-texto: #a65200;
+  --puntos-fondo: #fff0d6;
+  --puntos-borde: #f5c77e;
+
   --radio-tarjeta: 16px;
   --radio-control: 12px;
   --tactil-min: 44px;
   color-scheme: light;
+}
+
+/*
+ * Modo oscuro (D-41): «Automático» sigue al sistema (prefers-color-scheme) salvo que el usuario
+ * elija «Claro» u «Oscuro» (atributo data-theme en <html>, puesto por el servidor desde la cookie
+ * «tema», sin parpadeo). Cemi y las ilustraciones conservan sus colores.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="claro"]) {
+    --azul: #2f6fbf;
+    --azul-hover: #3b7fd1;
+    --azul-100: #183457;
+    --azul-texto: #8db8f0;
+    --amarillo-100: #3a3115;
+    --tinta: #e7ecf3;
+    --texto-2: #a7b2c1;
+    --fondo: #0d1420;
+    --superficie: #162030;
+    --borde: #2b3850;
+    --borde-fuerte: #3d4c66;
+    --pista: #223047;
+    --ok-texto: #7fd99b;
+    --ok-fondo: #12351f;
+    --riesgo-texto: #ffc46b;
+    --riesgo-fondo: #3d2a0c;
+    --critico-texto: #ff9b92;
+    --critico-fondo: #45181a;
+    --puntos-texto: #ffc46b;
+    --puntos-fondo: #3d2a0c;
+    --puntos-borde: #7a5a1e;
+    --concreto-claro: #3a4352;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="oscuro"] {
+  --azul: #2f6fbf;
+  --azul-hover: #3b7fd1;
+  --azul-100: #183457;
+  --azul-texto: #8db8f0;
+  --amarillo-100: #3a3115;
+  --tinta: #e7ecf3;
+  --texto-2: #a7b2c1;
+  --fondo: #0d1420;
+  --superficie: #162030;
+  --borde: #2b3850;
+  --borde-fuerte: #3d4c66;
+  --pista: #223047;
+  --ok-texto: #7fd99b;
+  --ok-fondo: #12351f;
+  --riesgo-texto: #ffc46b;
+  --riesgo-fondo: #3d2a0c;
+  --critico-texto: #ff9b92;
+  --critico-fondo: #45181a;
+  --puntos-texto: #ffc46b;
+  --puntos-fondo: #3d2a0c;
+  --puntos-borde: #7a5a1e;
+  --concreto-claro: #3a4352;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -61,6 +124,9 @@
   --color-riesgo-fondo: var(--riesgo-fondo);
   --color-critico-texto: var(--critico-texto);
   --color-critico-fondo: var(--critico-fondo);
+  --color-puntos-texto: var(--puntos-texto);
+  --color-puntos-fondo: var(--puntos-fondo);
+  --color-puntos-borde: var(--puntos-borde);
   --font-texto: var(--font-barlow), system-ui, sans-serif;
   --font-titulo: var(--font-barlow-condensed), var(--font-barlow), system-ui, sans-serif;
   --radius-tarjeta: var(--radio-tarjeta);
@@ -94,14 +160,14 @@
   }
 
   a {
-    color: var(--azul);
+    color: var(--azul-texto, var(--azul));
   }
   a:hover {
-    color: var(--azul-hover);
+    color: var(--azul-texto, var(--azul-hover));
   }
 
   :focus-visible {
-    outline: 3px solid var(--azul);
+    outline: 3px solid var(--azul-texto, var(--azul));
     outline-offset: 2px;
   }
 }
@@ -365,3 +431,15 @@
 body[data-celebracion] .encabezado-ocultable { transform: none; }
 /* Anclas y desplazamiento programático: que no queden debajo del encabezado fijo. */
 [id] { scroll-margin-top: calc(env(safe-area-inset-top) + 84px); }
+
+/* ---- Modo oscuro: ajustes que no se resuelven solo con tokens (D-41) ---- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="claro"]) :is(.text-azul, .hover\:text-azul:hover) { color: var(--azul-texto); }
+}
+:root[data-theme="oscuro"] :is(.text-azul, .hover\:text-azul:hover) { color: var(--azul-texto); }
+/* Sobre amarillo el texto siempre es oscuro (contraste AA en ambos temas). */
+.bg-amarillo, .bg-amarillo-borde { --tinta: #17202b; --texto-2: #3d4654; color: #17202b; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="claro"]) { --concreto-claro: #3a4352; }
+}
+:root[data-theme="oscuro"] { --concreto-claro: #3a4352; }
