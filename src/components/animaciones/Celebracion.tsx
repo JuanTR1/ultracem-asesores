@@ -17,12 +17,27 @@ const CLAVE_VARIANTE = "ultracem:variante-mision";
  * exactamente ahí (role=progressbar con el valor final). La posición la mueve requestAnimationFrame
  * directamente en el DOM; con movimiento reducido se escribe el valor final.
  */
-export function BarraMixer({ desde, hasta, etiqueta = "Avance de tu tarea de hoy" }: { desde: number; hasta: number; etiqueta?: string }) {
+export function BarraMixer({
+  desde,
+  hasta,
+  etiqueta = "Avance de tu tarea de hoy",
+  sobreAzul = false,
+}: {
+  /** % desde el que arranca. Sin él, arranca del último valor mostrado (quieto al cargar, D-43). */
+  desde?: number;
+  hasta: number;
+  etiqueta?: string;
+  sobreAzul?: boolean;
+}) {
+  const ultimo = useRef(desde ?? hasta);
   const pista = useRef<HTMLDivElement>(null);
   const relleno = useRef<HTMLDivElement>(null);
   const camion = useRef<HTMLDivElement>(null);
   const texto = useRef<HTMLElement>(null);
   useEffect(() => {
+    // El último valor se actualiza al terminar (no al empezar): en desarrollo React monta dos
+    // veces y el segundo montaje debe volver a arrancar desde el valor anterior.
+    const desde = ultimo.current;
     const ancho = pista.current?.clientWidth ?? 0;
     const pon = (v: number) => {
       if (relleno.current) relleno.current.style.width = `${v}%`;
@@ -31,6 +46,7 @@ export function BarraMixer({ desde, hasta, etiqueta = "Avance de tu tarea de hoy
     };
     if (reducido() || desde === hasta) {
       pon(hasta);
+      ultimo.current = hasta;
       return;
     }
     pon(desde);
@@ -43,16 +59,19 @@ export function BarraMixer({ desde, hasta, etiqueta = "Avance de tu tarea de hoy
       const t = Math.min(1, (ts - inicio) / ms);
       pon(desde + (hasta - desde) * desacelera(t));
       if (t < 1) id = requestAnimationFrame(paso);
-      else camion.current?.classList.remove("moviendo");
+      else {
+        camion.current?.classList.remove("moviendo");
+        ultimo.current = hasta;
+      }
     };
     id = requestAnimationFrame(paso);
     return () => cancelAnimationFrame(id);
-  }, [desde, hasta]);
+  }, [hasta]);
   return (
     <div role="progressbar" aria-label={etiqueta} aria-valuemin={0} aria-valuemax={100} aria-valuenow={hasta} className="w-full text-left">
-      <div className="flex items-baseline justify-between text-[15px] font-semibold">
+      <div className={`flex items-baseline justify-between text-[15px] font-semibold ${sobreAzul ? "text-azul-suave" : ""}`}>
         <span>{etiqueta}</span>
-        <strong ref={texto} className="font-titulo text-[22px] text-azul tabular-nums">
+        <strong ref={texto} className={`font-titulo text-[22px] tabular-nums ${sobreAzul ? "text-white" : "text-azul"}`}>
           {hasta} %
         </strong>
       </div>
@@ -61,7 +80,8 @@ export function BarraMixer({ desde, hasta, etiqueta = "Avance de tu tarea de hoy
           <div ref={relleno} className="an-concreto absolute inset-y-0 left-0" style={{ width: `${hasta}%` }} />
         </div>
         <div ref={camion} className="an-camion absolute bottom-[18px] left-0 h-[50px] w-[84px]">
-          <CamionMixer />
+          {/* Sobre la tarjeta azul la cabina va clara para que se distinga. */}
+          <CamionMixer cabina={sobreAzul ? "#E8F0FA" : undefined} />
         </div>
       </div>
     </div>

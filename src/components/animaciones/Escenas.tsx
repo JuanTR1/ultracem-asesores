@@ -296,7 +296,7 @@ export function EscenaMision({ variante }: { variante: number }) {
 }
 
 /** Camión mixer de la barra de avance (las clases de movimiento las pone el cliente). */
-export function CamionMixer() {
+export function CamionMixer({ cabina = AZ }: { cabina?: string }) {
   return (
     <svg viewBox="0 0 84 50" width="84" height="50" aria-hidden="true">
       <g className="an-vierte">
@@ -322,7 +322,7 @@ export function CamionMixer() {
         <ellipse cx="13" cy="22" rx="3" ry="9" fill={AMB} />
       </g>
       <rect x="8" y="33" width="74" height="5" rx="2" fill="#2B3440" />
-      <path d="M58,33 L58,13 Q58,9 62,9 L73,9 L82,21 L82,33 Z" fill={AZ} />
+      <path d="M58,33 L58,13 Q58,9 62,9 L73,9 L82,21 L82,33 Z" fill={cabina} />
       <path d="M63,13 L72,13 L77,21 L63,21Z" fill="#CFE3F7" />
       {[20, 46, 72].map((x) => (
         <g key={x} className="an-rueda">

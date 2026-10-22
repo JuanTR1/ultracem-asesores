@@ -1,6 +1,7 @@
 /** Piezas de la vista del asesor (diseño «Inicio» y «Logros» de Ultracem Asesores). */
 import Link from "next/link";
 import { CascoIcono } from "@/components/animaciones/Escenas";
+import { BarraMixer } from "@/components/animaciones/Celebracion";
 import { CemiAterriza, TrompoMeta } from "@/components/animaciones/Widgets";
 import { Cemi, CEMI_ESTADOS, type EstadoCemi } from "@/components/Cemi";
 import { BarraProgreso, EncabezadoSeccion, Tarjeta } from "@/components/ui";
@@ -14,26 +15,29 @@ export function HeroTarea({ cemi, hechas, total }: { cemi: EstadoCemi; hechas: n
   const avance = total > 0 ? hechas / total : 0;
   const faltan = total - hechas;
   return (
-    <section aria-label="Tarea del día" className="flex items-end overflow-hidden rounded-[22px] bg-azul pb-3.5 pl-[18px] pr-2 pt-[18px] text-white">
-      <div className="flex min-w-0 flex-1 flex-col gap-2.5 pb-1.5">
-        <span className="self-start rounded-full bg-amarillo px-3 py-0.5 text-[13px] font-bold text-tinta">{CEMI_ESTADOS[cemi].nombre}</span>
-        <span className="text-xs font-semibold tracking-[0.14em] text-azul-suave">TAREA DEL DÍA</span>
-        <span className="flex items-baseline gap-1.5">
-          <span className="cifra text-[56px] font-bold leading-[0.95]">{hechas}</span>
-          <span className="text-[15px] text-azul-suave">de {total} {total === 1 ? "sugerencia hecha" : "sugerencias hechas"}</span>
-        </span>
-        <div role="progressbar" aria-label="Avance de la tarea del día" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(avance * 100)} className="h-3 overflow-hidden rounded-full bg-azul-hover">
-          <div className="h-full rounded-full bg-amarillo" style={{ width: `${avance * 100}%` }} />
+    <section aria-label="Tarea del día" className="flex flex-col overflow-hidden rounded-[22px] bg-azul pb-3.5 pl-[18px] pr-2 pt-[18px] text-white">
+      <div className="flex items-end">
+        <div className="flex min-w-0 flex-1 flex-col gap-2.5 pb-1.5">
+          <span className="self-start rounded-full bg-amarillo px-3 py-0.5 text-[13px] font-bold text-tinta">{CEMI_ESTADOS[cemi].nombre}</span>
+          <span className="text-xs font-semibold tracking-[0.14em] text-azul-suave">TAREA DEL DÍA</span>
+          <span className="flex items-baseline gap-1.5">
+            <span className="cifra text-[56px] font-bold leading-[0.95]">{hechas}</span>
+            <span className="text-[15px] text-azul-suave">de {total} {total === 1 ? "sugerencia hecha" : "sugerencias hechas"}</span>
+          </span>
+          <span className="text-sm text-azul-suave">
+            {total === 0 ? "Hoy no hay sugerencias." : faltan === 0 ? "¡Tarea completa!" : `${faltan === 1 ? "Falta 1 sugerencia" : `Faltan ${faltan} sugerencias`}`}
+          </span>
         </div>
-        <span className="text-sm text-azul-suave">
-          {total === 0 ? "Hoy no hay sugerencias." : faltan === 0 ? "¡Tarea completa!" : `${faltan === 1 ? "Falta 1 sugerencia" : `Faltan ${faltan} sugerencias`}`}
-        </span>
+        <div className="w-[120px] shrink-0 sm:w-[136px]">
+          {/* El festejo (1,2 s, una vez, respeta prefers-reduced-motion) va dentro del SVG de Cemi. Se ve a 120–136 px: logo completo. */}
+          <CemiAterriza>
+            <Cemi estado={cemi} tamano={120} marca className="-mb-1 block h-auto w-full" />
+          </CemiAterriza>
+        </div>
       </div>
-      <div className="w-[120px] shrink-0 sm:w-[136px]">
-        {/* El festejo (1,2 s, una vez, respeta prefers-reduced-motion) va dentro del SVG de Cemi. Se ve a 120–136 px: logo completo. */}
-        <CemiAterriza>
-          <Cemi estado={cemi} tamano={120} marca className="-mb-1 block h-auto w-full" />
-        </CemiAterriza>
+      {/* El camión mixer llena la barra de cemento a lo ancho; avanza al completar una misión (D-43). */}
+      <div className="pr-2.5 pt-1">
+        <BarraMixer hasta={Math.round(avance * 100)} etiqueta="Avance de la tarea del día" sobreAzul />
       </div>
     </section>
   );
