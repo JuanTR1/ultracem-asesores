@@ -464,6 +464,7 @@ Tareas
 - [x] Asesor: sección «Canjear» en la navegación, saldo, filtros por nivel y tipo, tarjetas con estados (candado «Desbloquea en …», agotado, límite, faltan N puntos), confirmación en la tarjeta, «Mis canjes».
 - [x] Supervisor: «Premios» con catálogo (crear, editar, pausar/activar, eliminar), imagen de galería o foto (Storage, ≤ 2 MB), y bandeja «Canjes» por estado (aprobar, rechazar con motivo, marcar entregado).
 - [x] Puntos de muestra: `npm run seed:puntos` (D-36).
+- [x] Antitrampa en la Tarea (D-37): un solo botón «Misión completada»; los puntos salen del tipo de misión (10 + bono: recuperar 50, nuevo 50, municipio sin compra 40, subir pedido 20); el servidor rechaza cualquier campo extra. Cliente recuperado vale 50.
 - [ ] Pendiente (fuera de este bloque): que el accesorio de Cemi canjeado se vea en el Cemi del asesor.
 
 Criterios de aceptación

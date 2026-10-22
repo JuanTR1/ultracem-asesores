@@ -12,7 +12,11 @@ import { formatoNumero } from "@/lib/formato";
 
 export const metadata: Metadata = { title: "Logros" };
 
-const ACCION: Record<string, string> = { sugerencia_hecha: "Sugerencia hecha", ...ETIQUETA_RESULTADO, ajuste_muestra: "Puntos de muestra (demo)" };
+const ACCION: Record<string, string> = {
+  sugerencia_hecha: "Misión completada",
+  ...Object.fromEntries(Object.entries(ETIQUETA_RESULTADO).map(([k, v]) => [k, `Bono · ${v}`])),
+  ajuste_muestra: "Puntos de muestra (demo)",
+};
 
 /** RF-V4: puntos, racha y camino de niveles. Sin rankings ni comparaciones (RNF-5). */
 export default async function LogrosAsesor({ params }: PageProps<"/asesor/[codigo]/logros">) {
@@ -53,12 +57,12 @@ export default async function LogrosAsesor({ params }: PageProps<"/asesor/[codig
         <EncabezadoSeccion
           id="titulo-puntos"
           titulo="Tus puntos recientes"
-          ayuda="Sugerencia hecha 10 · cliente recuperado 30 · cliente nuevo 50 · subir el pedido 20 · primer pedido en un municipio 40. Los puntos no se convierten en dinero."
+          ayuda="Misión completada 10 + bono según el tipo de misión: cliente recuperado 50 · cliente nuevo 50 · municipio sin compra 40 · subir el pedido 20. Los puntos no se convierten en dinero."
         />
         {recientes.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-3 text-center">
             <Cemi estado="atento" tamano={64} decorativo />
-            <p className="text-texto-2">Marca tu primera sugerencia para sumar 10 puntos.</p>
+            <p className="text-texto-2">Completa tu primera misión para sumar puntos.</p>
           </div>
         ) : (
           <ul className="divide-y divide-pista">

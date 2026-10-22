@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estadoCemi, eventosAlMarcar, esResultadoValido, nivelDe, racha, totalPuntos } from "./gamificacion";
+import { esTipoMision, estadoCemi, eventosMision, nivelDe, puntosMision, racha, totalPuntos } from "./gamificacion";
 
 const NIVELES = [
   { orden: 1, nombre: "Asesor en formación", puntos_min: 0, premio_simbolico: "Insignia de bienvenida" },
@@ -10,18 +10,21 @@ const NIVELES = [
 ];
 
 describe("puntos (D-08)", () => {
-  it("marcar hecha suma 10; con «cliente nuevo» suma 60", () => {
-    expect(totalPuntos(eventosAlMarcar(null))).toBe(10);
-    expect(totalPuntos(eventosAlMarcar("nuevo"))).toBe(60);
-    expect(totalPuntos(eventosAlMarcar("recuperado"))).toBe(40);
-    expect(totalPuntos(eventosAlMarcar("subir_pedido"))).toBe(30);
-    expect(totalPuntos(eventosAlMarcar("municipio_nuevo"))).toBe(50);
+  it("D-37: los puntos salen del tipo de misión (10 + bono), no del asesor", () => {
+    expect(puntosMision("recuperar")).toBe(60);
+    expect(puntosMision("nuevo")).toBe(60);
+    expect(puntosMision("municipio_sin_compra")).toBe(50);
+    expect(puntosMision("subir_pedido")).toBe(30);
+    expect(eventosMision("recuperar")).toEqual([
+      { accion: "sugerencia_hecha", puntos: 10 },
+      { accion: "recuperado", puntos: 50 },
+    ]);
   });
-  it("solo acepta resultados permitidos", () => {
-    expect(esResultadoValido("nuevo")).toBe(true);
-    expect(esResultadoValido("sugerencia_hecha")).toBe(false);
-    expect(esResultadoValido("dinero")).toBe(false);
-    expect(esResultadoValido(null)).toBe(false);
+  it("solo acepta tipos de misión conocidos", () => {
+    expect(esTipoMision("recuperar")).toBe(true);
+    expect(esTipoMision("recuperado")).toBe(false);
+    expect(esTipoMision("toString")).toBe(false);
+    expect(esTipoMision(null)).toBe(false);
   });
 });
 
@@ -32,11 +35,12 @@ describe("niveles recalibrados por puntos acumulados (CA-6.1, B14)", () => {
     expect(n.siguiente?.nombre).toBe("Asesor junior");
     expect(n.faltan).toBe(50);
   });
-  it("demo: Carlos en 2.980 (junior, faltan 20) + «cliente nuevo» (60) = 3.040 → Asesor consolidado", () => {
+  it("demo: Carlos en 2.980 (junior, faltan 20) + misión «recuperar» o «nuevo» (60) = 3.040 → Asesor consolidado", () => {
     const antes = nivelDe(2980, NIVELES)!;
     expect(antes.actual.nombre).toBe("Asesor junior");
     expect(antes.faltan).toBe(20);
-    const n = nivelDe(2980 + totalPuntos(eventosAlMarcar("nuevo")), NIVELES)!;
+    expect(puntosMision("recuperar")).toBe(totalPuntos(eventosMision("nuevo")));
+    const n = nivelDe(2980 + puntosMision("recuperar"), NIVELES)!;
     expect(n.actual.nombre).toBe("Asesor consolidado");
     expect(n.actual.premio_simbolico).toContain("Ritmo constante");
     expect(n.faltan).toBe(2960);

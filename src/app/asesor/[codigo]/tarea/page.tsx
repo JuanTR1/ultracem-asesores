@@ -66,7 +66,7 @@ export default async function TareaAsesor({ params }: PageProps<"/asesor/[codigo
           <EncabezadoSeccion
             id="titulo-tarea"
             titulo="Clientes sugeridos para hoy"
-            ayuda="Prioridad: recuperar clientes, abrir nuevos y llegar a municipios sin compra. Cada sugerencia hecha suma 10 puntos; el resultado que logres suma extra."
+            ayuda="Prioridad: recuperar clientes, abrir nuevos y llegar a municipios sin compra. Cada misión completada suma 10 puntos más un bono según su tipo: recuperar o cliente nuevo +50, municipio sin compra +40, subir el pedido +20."
             accion={
               <span className="rounded-full bg-pista px-2.5 py-0.5 text-[13px] font-semibold" title={tarea?.modelo ? `Modelo ${tarea.modelo}` : "Motor de reglas"}>
                 {tarea?.origen === "ia" ? "Sugerida con IA" : "Sugerencia automática"}

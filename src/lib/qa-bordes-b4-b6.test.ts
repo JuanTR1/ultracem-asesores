@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import * as semilla from "../../scripts/semilla/generar.mjs";
 import { calcularResumen, mesesDelPeriodo, type DatosBase } from "./calculos/agregados";
-import { esResultadoValido, estadoCemi, eventosAlMarcar, nivelDe, PUNTOS, racha, RESULTADOS, totalPuntos } from "./calculos/gamificacion";
+import { BONO_POR_MISION, esTipoMision, estadoCemi, eventosMision, nivelDe, PUNTOS, racha, totalPuntos } from "./calculos/gamificacion";
 import { contextoClientes } from "./tarea/contexto";
 import { elegirCandidatos, validarRespuestaIA } from "./tarea/ia";
 import { candidatosPorTipo, razonMunicipioSinCompra, razonNuevo, sugerirPorReglas, type ClienteContexto } from "./tarea/reglas";
@@ -18,24 +18,26 @@ const NIVELES = [
   { orden: 5, nombre: "Asesor élite", puntos_min: 800, premio_simbolico: "Insignia «Élite»" },
 ];
 
-describe("QA · puntos D-08", () => {
+describe("QA · puntos D-08 → D-37 (recuperado vale 50; el bono lo decide el tipo de misión)", () => {
   it("valores exactos por acción", () => {
-    expect(PUNTOS).toEqual({ sugerencia_hecha: 10, recuperado: 30, nuevo: 50, subir_pedido: 20, municipio_nuevo: 40 });
+    expect(PUNTOS).toEqual({ sugerencia_hecha: 10, recuperado: 50, nuevo: 50, subir_pedido: 20, municipio_nuevo: 40 });
   });
   it.each([
-    [null, 10],
-    ["recuperado", 40],
+    ["recuperar", 60],
     ["nuevo", 60],
+    ["municipio_sin_compra", 50],
     ["subir_pedido", 30],
-    ["municipio_nuevo", 50],
-  ] as const)("resultado %s suma %s", (r, total) => {
-    expect(totalPuntos(eventosAlMarcar(r))).toBe(total);
+  ] as const)("misión %s suma %s", (tipo, total) => {
+    expect(totalPuntos(eventosMision(tipo))).toBe(total);
   });
-  it("rechaza resultados no permitidos (incluido «sugerencia_hecha», mayúsculas, vacío y números)", () => {
-    for (const x of ["sugerencia_hecha", "NUEVO", " nuevo", "", "50", 50, null, undefined, {}, "nuevo;drop"]) {
-      expect(esResultadoValido(x)).toBe(false);
+  it("cada tipo de misión da exactamente un bono, el de su tipo", () => {
+    expect(BONO_POR_MISION).toEqual({ recuperar: "recuperado", nuevo: "nuevo", municipio_sin_compra: "municipio_nuevo", subir_pedido: "subir_pedido" });
+  });
+  it("rechaza tipos no permitidos (resultados, mayúsculas, vacío, números, prototipo)", () => {
+    for (const x of ["recuperado", "sugerencia_hecha", "NUEVO", " nuevo", "", "50", 50, null, undefined, {}, "nuevo;drop", "__proto__", "constructor"]) {
+      expect(esTipoMision(x)).toBe(false);
     }
-    expect(RESULTADOS.every(esResultadoValido)).toBe(true);
+    expect((["recuperar", "nuevo", "municipio_sin_compra", "subir_pedido"] as const).every(esTipoMision)).toBe(true);
   });
 });
 

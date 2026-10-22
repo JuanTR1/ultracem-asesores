@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { esResultadoValido, eventosAlMarcar, nivelDe, totalPuntos, type Nivel } from "@/lib/calculos/gamificacion";
+import { BONO_POR_MISION, ETIQUETA_RESULTADO, esTipoMision, eventosMision, nivelDe, totalPuntos, type Nivel } from "@/lib/calculos/gamificacion";
 import { hoyBogota } from "@/lib/fecha";
 import { formatoNumero } from "@/lib/formato";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
@@ -17,18 +17,21 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * - Idempotente: el ítem pasa de «pendiente» a «hecha» una sola vez y puntos_eventos tiene única
  *   (tarea_item_id, accion); un doble clic o un reenvío no suma dos veces.
  * - Si no se pueden guardar los puntos, la sugerencia vuelve a quedar pendiente.
+ * - Antitrampa (D-37): el asesor NO elige el resultado. Los puntos salen del tipo de misión guardado
+ *   en el ítem (10 + bono del tipo). Si el formulario trae cualquier otro campo (resultado, tipo,
+ *   puntos…), se rechaza.
  */
 export async function marcarSugerencia(_prev: EstadoMarcar, formData: FormData): Promise<EstadoMarcar> {
   const itemId = formData.get("item");
-  const resultadoCrudo = formData.get("resultado");
-  const resultado = resultadoCrudo === "" || resultadoCrudo === null ? null : resultadoCrudo;
+  // Solo se acepta «item» (más los campos internos de Next, que empiezan por «$»).
+  const extras = [...formData.keys()].filter((k) => k !== "item" && !k.startsWith("$"));
 
   const sesion = await obtenerSesion();
   if (sesion.estado !== "con-sesion") return { ok: false, mensaje: "Tu sesión terminó. Inicia sesión de nuevo." };
   const asesorId = sesion.perfil.asesor_id;
   if (sesion.perfil.rol !== "asesor" || !asesorId) return { ok: false, mensaje: "Solo el asesor puede marcar sus sugerencias." };
   if (typeof itemId !== "string" || !UUID.test(itemId)) return { ok: false, mensaje: "Sugerencia no válida." };
-  if (resultado !== null && !esResultadoValido(resultado)) return { ok: false, mensaje: "Ese resultado no está permitido." };
+  if (extras.length) return { ok: false, mensaje: "Los puntos de cada misión los calcula el sistema; no se aceptan otros datos." };
 
   const db = crearClienteAdmin();
   if (!db) return { ok: false, mensaje: "El servidor no tiene configurada la llave para guardar." };
@@ -36,7 +39,7 @@ export async function marcarSugerencia(_prev: EstadoMarcar, formData: FormData):
   try {
     const { data: item, error: errItem } = await db
       .from("tarea_items")
-      .select("id, estado, tareas_dia!inner(asesor_id, fecha)")
+      .select("id, estado, tipo_accion, tareas_dia!inner(asesor_id, fecha)")
       .eq("id", itemId)
       .maybeSingle();
     if (errItem) throw new Error(errItem.message);
@@ -44,6 +47,8 @@ export async function marcarSugerencia(_prev: EstadoMarcar, formData: FormData):
     if (!item || !tarea || tarea.asesor_id !== asesorId) return { ok: false, mensaje: "Esta sugerencia no es tuya." };
     if (tarea.fecha !== hoy) return { ok: false, mensaje: "Solo puedes marcar las sugerencias de hoy." };
     if (item.estado === "hecha") return { ok: true, mensaje: "Ya la tenías marcada. Tus puntos están a salvo.", puntos: 0 };
+    if (!esTipoMision(item.tipo_accion)) return { ok: false, mensaje: "Esta misión no tiene un tipo válido." };
+    const resultado = BONO_POR_MISION[item.tipo_accion];
 
     // Paso a «hecha» solo si sigue pendiente (evita doble suma con dos clics simultáneos).
     const { data: cambiado, error: errUpd } = await db
@@ -59,7 +64,7 @@ export async function marcarSugerencia(_prev: EstadoMarcar, formData: FormData):
       db.from("puntos_eventos").select("puntos").eq("asesor_id", asesorId),
       db.from("niveles").select("orden, nombre, puntos_min, premio_simbolico").order("orden"),
     ]);
-    const eventos = eventosAlMarcar(resultado);
+    const eventos = eventosMision(item.tipo_accion);
     const { error: errPts } = await db
       .from("puntos_eventos")
       .upsert(
@@ -85,8 +90,8 @@ export async function marcarSugerencia(_prev: EstadoMarcar, formData: FormData):
       nivelNuevo: subio?.nombre ?? null,
       premio: subio?.premio_simbolico ?? null,
       mensaje: subio
-        ? `+${formatoNumero(ganados)} puntos. ¡Subiste a ${subio.nombre}! Ganaste: ${subio.premio_simbolico}.`
-        : `+${formatoNumero(ganados)} puntos. Bien hecho.`,
+        ? `+${formatoNumero(ganados)} pts · ${ETIQUETA_RESULTADO[resultado]}. ¡Subiste a ${subio.nombre}! Ganaste: ${subio.premio_simbolico}.`
+        : `+${formatoNumero(ganados)} pts · ${ETIQUETA_RESULTADO[resultado]}. ¡Misión completada!`,
     };
   } catch (e) {
     console.error("marcarSugerencia", e);
