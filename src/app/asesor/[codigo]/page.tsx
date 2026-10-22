@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { CintaMeta } from "@/components/animaciones/Widgets";
 import Link from "next/link";
 import { AvisoMuestra } from "@/components/Avisos";
 import { CemiDice, HeroTarea, MiAvance, Mosaicos, Recordatorio } from "@/components/asesor/Piezas";
-import { RankingResumen } from "@/components/asesor/RankingAsesor";
+import { Suspense } from "react";
+import { RankingCargando, RankingResumenAsync } from "@/components/asesor/RankingAsesor";
 import { ETIQUETA_ACCION } from "@/lib/tarea/reglas";
 import { cargarDatosAsesor } from "@/lib/datos/cargar";
-import { cargarRankingAsesor } from "@/lib/datos/ranking";
 import { gamificacion } from "@/lib/datos/vista-asesor";
 import { saludo } from "@/lib/fecha";
 import { obtenerTareaDelDia } from "@/lib/tarea/servicio";
@@ -18,7 +19,7 @@ export default async function InicioAsesor({ params }: PageProps<"/asesor/[codig
   const carga = await cargarDatosAsesor(decodeURIComponent(codigo).toUpperCase());
   if (carga.estado !== "ok") return null; // el layout ya muestra el estado
   const d = carga.datos;
-  const [t, ranking] = await Promise.all([obtenerTareaDelDia(d), cargarRankingAsesor(d.asesor.id, d.asesor.departamento_id)]);
+  const t = await obtenerTareaDelDia(d);
   const tarea = t.estado === "error" ? null : t.tarea;
   const g = gamificacion(d, tarea);
   const base = `/asesor/${d.asesor.codigo}`;
@@ -52,7 +53,9 @@ export default async function InicioAsesor({ params }: PageProps<"/asesor/[codig
         />
       )}
       <Mosaicos racha={g.racha} nivel={g.nivel} puntos={g.puntos} saldo={g.saldo} />
-      <RankingResumen datos={ranking} href={`${base}/logros`} />
+      <Suspense fallback={<RankingCargando />}>
+        <RankingResumenAsync asesorId={d.asesor.id} departamentoId={d.asesor.departamento_id} href={`${base}/logros`} />
+      </Suspense>
       <section aria-label="Siguiente paso" className="flex flex-col gap-2.5 rounded-tarjeta border border-borde bg-superficie p-4">
         <span className="text-xs font-bold tracking-[0.14em] text-texto-2">SIGUIENTE PASO</span>
         {siguiente ? (
@@ -74,6 +77,7 @@ export default async function InicioAsesor({ params }: PageProps<"/asesor/[codig
           {siguiente ? "Ver tu tarea de hoy" : "Ver mis clientes"}
         </Link>
       </section>
+      {(d.asesor.cumplimiento ?? 0) >= 1 && <CintaMeta clave={`${d.asesor.codigo}:${d.meses[0]}:${d.meses[d.meses.length - 1]}`} />}
       <MiAvance d={d} />
       <AvisoMuestra />
     </>

@@ -3,7 +3,8 @@
  * Ningún nombre ni cifra de compañeros (RNF-5). Tono amable, sin regaño.
  */
 import Link from "next/link";
-import type { DatosRankingAsesor, PremioGuardado } from "@/lib/datos/ranking";
+import { Esqueleto } from "@/components/Avisos";
+import { cargarRankingAsesor, type DatosRankingAsesor, type PremioGuardado } from "@/lib/datos/ranking";
 
 const fechaCorta = (f: string) => new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${f}T12:00:00Z`));
 const fechaHora = (iso: string) => new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeZone: "America/Bogota" }).format(new Date(iso));
@@ -86,5 +87,25 @@ export function RankingTarjeta({ datos }: { datos: DatosRankingAsesor | null }) 
       {datos.premios.length > 0 && <ul className="mt-3 flex flex-col gap-2">{datos.premios.map((x) => <AvisoPremio key={x.id} p={x} />)}</ul>}
       <p className="mt-3 text-[13px] text-texto-2">Premios propuestos · pendientes de aprobación de Ultracem.</p>
     </section>
+  );
+}
+
+/**
+ * Versiones que cargan su propio ranking y se envuelven en <Suspense>: el resto de la página se
+ * muestra mientras tanto con un bloque de «cemento fraguando» (#18, D-39).
+ */
+export async function RankingResumenAsync({ asesorId, departamentoId, href }: { asesorId: string; departamentoId: string; href: string }) {
+  return <RankingResumen datos={await cargarRankingAsesor(asesorId, departamentoId)} href={href} />;
+}
+export async function RankingTarjetaAsync({ asesorId, departamentoId }: { asesorId: string; departamentoId: string }) {
+  return <RankingTarjeta datos={await cargarRankingAsesor(asesorId, departamentoId)} />;
+}
+export function RankingCargando() {
+  return (
+    <div role="status" aria-label="Cargando tu ranking" className="flex flex-col gap-2 rounded-tarjeta border border-borde bg-superficie p-4">
+      <Esqueleto className="h-5 w-48" />
+      <Esqueleto className="h-4 w-full" />
+      <Esqueleto className="h-4 w-2/3" />
+    </div>
   );
 }

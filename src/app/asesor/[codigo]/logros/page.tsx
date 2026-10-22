@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import { MuroRacha } from "@/components/animaciones/Escenas";
+import { CintaMeta } from "@/components/animaciones/Widgets";
+import { estadoRacha } from "@/lib/animaciones";
 import Link from "next/link";
 import { CaminoNiveles, Mosaicos } from "@/components/asesor/Piezas";
-import { RankingTarjeta } from "@/components/asesor/RankingAsesor";
+import { Suspense } from "react";
+import { RankingCargando, RankingTarjetaAsync } from "@/components/asesor/RankingAsesor";
 import { Cemi } from "@/components/Cemi";
 import { EncabezadoSeccion, Tarjeta } from "@/components/ui";
 import { ETIQUETA_RESULTADO } from "@/lib/calculos/gamificacion";
 import { cargarDatosAsesor } from "@/lib/datos/cargar";
-import { cargarRankingAsesor } from "@/lib/datos/ranking";
 import { gamificacion } from "@/lib/datos/vista-asesor";
 import { formatoNumero } from "@/lib/formato";
 
@@ -25,7 +28,6 @@ export default async function LogrosAsesor({ params }: PageProps<"/asesor/[codig
   if (carga.estado !== "ok") return null;
   const d = carga.datos;
   const g = gamificacion(d, d.tareaHoy);
-  const ranking = await cargarRankingAsesor(d.asesor.id, d.asesor.departamento_id);
   const recientes = [...d.puntos].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 8);
   const fecha = (f: string) => new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${f}T12:00:00Z`));
 
@@ -42,16 +44,18 @@ export default async function LogrosAsesor({ params }: PageProps<"/asesor/[codig
         </span>
         <span aria-hidden="true" className="text-azul">→</span>
       </Link>
-      <p className="flex items-center gap-2 rounded-tarjeta border border-amarillo bg-amarillo-100 px-4 py-2.5 text-[15px]">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C76A00" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z" />
-        </svg>
-        {g.racha > 0
-          ? `${g.racha} ${g.racha === 1 ? "día seguido" : "días seguidos"}. Tu racha está encendida.`
-          : "Empieza una racha nueva hoy: marca tu primera sugerencia."}{" "}
-        La racha cuenta de lunes a viernes; el sábado suma pero no la rompe.
-      </p>
-      <RankingTarjeta datos={ranking} />
+      {/* #12 La racha como un muro de ladrillos (D-39). */}
+      <Tarjeta aria-labelledby="titulo-racha" className="border-amarillo">
+        <h2 id="titulo-racha" className="sr-only">
+          Tu racha
+        </h2>
+        <MuroRacha estado={estadoRacha(g.racha)} />
+        <p className="mt-2 text-center text-[14px] text-texto-2">La racha cuenta de lunes a viernes; el sábado suma pero no la rompe.</p>
+      </Tarjeta>
+      {(d.asesor.cumplimiento ?? 0) >= 1 && <CintaMeta clave={`${d.asesor.codigo}:${d.meses[0]}:${d.meses[d.meses.length - 1]}`} />}
+      <Suspense fallback={<RankingCargando />}>
+        <RankingTarjetaAsync asesorId={d.asesor.id} departamentoId={d.asesor.departamento_id} />
+      </Suspense>
       <CaminoNiveles nivel={g.nivel} niveles={d.niveles} puntos={g.puntos} />
       <Tarjeta aria-labelledby="titulo-puntos">
         <EncabezadoSeccion

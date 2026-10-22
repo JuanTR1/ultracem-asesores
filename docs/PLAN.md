@@ -24,6 +24,8 @@
 | B12 | Interfaz: menú de perfil con Cemi, contador de puntos, estados de cliente con nombre e ícono, bordes de mosaicos (D-26 a D-28) | Extra | aprobado | B11 | — |
 | B13 | Supervisor: barra lateral fija, mapa de calor en Zonas, filtro por departamento en Metas y defectos menores de QA B11/B12 (D-29 a D-31) | Extra | listo para QA | B12 | — |
 | B14 | Catálogo de puntos: niveles recalibrados, saldo canjeable, canjes del asesor y gestión de premios del supervisor (D-32 a D-36) | Extra | aprobado | B13 | — |
+| B15 | Cargas con Cemi: carretilla, trompo y pila de bultos (D-38) | Extra | listo para QA | B14 | — |
+| B16 | Animaciones de obra (las 20 de la galería): celebraciones, mixer, cinta, trompo, ladrillos, filtros, lámpara, vacío/error, racha en muro, odómetro del encabezado, camino, podio, columnas, llana, fraguando, botones y casco (D-39) | Extra | listo para QA | B15 | — |
 
 Total estimado para hoy: ≈ 9 h 30 min de trabajo (B3 y B4–B6 pueden ir en paralelo entre los dos integrantes tras B2, lo que baja el tiempo real a ≈ 6 h).
 

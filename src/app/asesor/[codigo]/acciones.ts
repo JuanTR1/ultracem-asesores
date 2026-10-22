@@ -7,7 +7,7 @@ import { formatoNumero } from "@/lib/formato";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
 import { obtenerSesion } from "@/lib/supabase/sesion";
 
-export type EstadoMarcar = { ok?: boolean; mensaje?: string; puntos?: number; nivelNuevo?: string | null; premio?: string | null };
+export type EstadoMarcar = { ok?: boolean; mensaje?: string; puntos?: number; nivelNuevo?: string | null; nivelOrden?: number | null; premio?: string | null; bono?: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -88,6 +88,8 @@ export async function marcarSugerencia(_prev: EstadoMarcar, formData: FormData):
       ok: true,
       puntos: ganados,
       nivelNuevo: subio?.nombre ?? null,
+      nivelOrden: subio?.orden ?? null,
+      bono: ETIQUETA_RESULTADO[resultado],
       premio: subio?.premio_simbolico ?? null,
       mensaje: subio
         ? `+${formatoNumero(ganados)} pts · ${ETIQUETA_RESULTADO[resultado]}. ¡Subiste a ${subio.nombre}! Ganaste: ${subio.premio_simbolico}.`

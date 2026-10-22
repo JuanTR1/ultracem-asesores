@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ColumnasZonas } from "@/components/animaciones/Supervisor";
 import { AvisoMuestra, TarjetaError, TarjetaVacia } from "@/components/Avisos";
 import { SemaforoAsesor, SemaforoParticipacion } from "@/components/Semaforo";
 import { BarraProgreso, Cifra, EncabezadoSeccion, Tarjeta } from "@/components/ui";
@@ -30,6 +31,7 @@ export default async function PanelEquipo({ searchParams }: PageProps<"/supervis
         <>
           <AvisoMuestra />
           <OportunidadNacional d={carga.datos} />
+          <CumplimientoPorZona d={carga.datos} />
           <AvanceAsesores d={carga.datos} porBrecha={porBrecha} />
         </>
       )}
@@ -68,7 +70,7 @@ function OportunidadNacional({ d }: { d: DatosSupervisor }) {
             <div className="h-full rounded-full bg-amarillo" style={{ width: `${Math.min(100, (n.avance ?? 0) * 100)}%` }} />
           </div>
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="an-ladrillos grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Cifra etiqueta="Mercado total" valor={formatoToneladas(n.mercadoT)} detalle="DANE, canal distribución" />
           <Cifra etiqueta="Ventas Ultracem" valor={formatoToneladas(n.ventasT)} />
           <Cifra etiqueta={`Meta (${formatoPorcentaje(n.participacionObjetivo, 0)})`} valor={formatoToneladas(n.objetivoT)} />
@@ -112,6 +114,32 @@ function OportunidadNacional({ d }: { d: DatosSupervisor }) {
           )}
         </Pregunta>
       </div>
+    </Tarjeta>
+  );
+}
+
+/**
+ * #16 Cumplimiento de la meta de los asesores por departamento (ventas / metas de sus asesores).
+ * Va en el Panel y no en Zonas para no repetir el mapa, que mide la participación de mercado (D-39).
+ */
+function CumplimientoPorZona({ d }: { d: DatosSupervisor }) {
+  const zonas = d.resumen.departamentos
+    .filter((z) => z.zona_comercial)
+    .map((z) => {
+      const as = d.resumen.asesores.filter((a) => a.departamento_id === z.id);
+      const meta = as.reduce((s, a) => s + a.metaT, 0);
+      return { nombre: z.nombre, cumplimiento: meta > 0 ? as.reduce((s, a) => s + a.ventasT, 0) / meta : null };
+    })
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  if (zonas.length === 0) return null;
+  return (
+    <Tarjeta aria-labelledby="titulo-cumplimiento-zona">
+      <EncabezadoSeccion
+        id="titulo-cumplimiento-zona"
+        titulo="Cumplimiento por zona"
+        ayuda="Ventas de los asesores de cada departamento frente a la suma de sus metas. El mapa de Zonas muestra otra cosa: la participación de mercado."
+      />
+      <ColumnasZonas zonas={zonas} />
     </Tarjeta>
   );
 }

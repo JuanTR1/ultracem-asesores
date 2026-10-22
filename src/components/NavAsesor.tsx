@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { CascoIcono } from "@/components/animaciones/Escenas";
 
 type Icono = "inicio" | "clientes" | "tarea" | "logros" | "canjear";
 const ITEMS: { sufijo: string; etiqueta: string; icono: Icono }[] = [
@@ -28,12 +29,19 @@ function Svg({ nombre }: { nombre: Icono }) {
 export function NavAsesor({ codigo }: { codigo: string }) {
   const ruta = usePathname();
   const base = `/asesor/${codigo}`;
+  const iActivo = ITEMS.findIndex((it) => (it.sufijo === "" ? ruta === base : ruta.startsWith(base + it.sufijo)));
   return (
     <nav
       aria-label="Navegación principal"
       className="fixed inset-x-0 bottom-0 z-20 border-t border-borde bg-superficie pb-[env(safe-area-inset-bottom)] md:static md:border-b md:border-t-0 md:pb-0"
     >
-      <ul className="mx-auto grid max-w-3xl grid-cols-5 px-1 md:flex md:gap-2 md:px-4">
+      <ul className="relative mx-auto grid max-w-3xl grid-cols-5 px-1 md:flex md:gap-2 md:px-4">
+        {/* #20 Casco que se desliza a la sección activa en la barra inferior (D-39). */}
+        {iActivo >= 0 && (
+          <li aria-hidden="true" className="an-casco-nav w-1/5 md:hidden" style={{ transform: `translateX(${iActivo * 100}%)`, left: "0.25rem" }}>
+            <CascoIcono ancho={30} />
+          </li>
+        )}
         {ITEMS.map((it) => {
           const href = base + it.sufijo;
           const activo = it.sufijo === "" ? ruta === base : ruta.startsWith(href);
@@ -46,7 +54,7 @@ export function NavAsesor({ codigo }: { codigo: string }) {
                   activo ? "font-bold text-azul hover:text-azul" : "font-semibold text-texto-2 hover:text-tinta"
                 }`}
               >
-                <span aria-hidden="true" className={`mb-1.5 h-[3px] w-7 rounded-b-[3px] md:hidden ${activo ? "bg-amarillo" : "bg-transparent"}`} />
+                <span aria-hidden="true" className="mb-1.5 h-[3px] w-7 md:hidden" />
                 <Svg nombre={it.icono} />
                 <span className={activo ? "md:border-b-[3px] md:border-amarillo md:pb-0.5" : ""}>{it.etiqueta}</span>
               </Link>

@@ -1,7 +1,8 @@
 /** Piezas de la vista del asesor (diseño «Inicio» y «Logros» de Ultracem Asesores). */
 import Link from "next/link";
+import { CascoIcono } from "@/components/animaciones/Escenas";
+import { CemiAterriza, TrompoMeta } from "@/components/animaciones/Widgets";
 import { Cemi, CEMI_ESTADOS, type EstadoCemi } from "@/components/Cemi";
-import { SemaforoAsesor } from "@/components/Semaforo";
 import { BarraProgreso, EncabezadoSeccion, Tarjeta } from "@/components/ui";
 import type { PosicionNivel } from "@/lib/calculos/gamificacion";
 import { aportePorAsesor, oportunidadT, participacion } from "@/lib/calculos/participacion";
@@ -30,7 +31,9 @@ export function HeroTarea({ cemi, hechas, total }: { cemi: EstadoCemi; hechas: n
       </div>
       <div className="w-[120px] shrink-0 sm:w-[136px]">
         {/* El festejo (1,2 s, una vez, respeta prefers-reduced-motion) va dentro del SVG de Cemi. Se ve a 120–136 px: logo completo. */}
-        <Cemi estado={cemi} tamano={120} marca className="-mb-1 block h-auto w-full" />
+        <CemiAterriza>
+          <Cemi estado={cemi} tamano={120} marca className="-mb-1 block h-auto w-full" />
+        </CemiAterriza>
       </div>
     </section>
   );
@@ -68,7 +71,7 @@ export function Mosaicos({ racha, nivel, puntos, saldo }: { racha: number; nivel
   // Bordes por tipo (D-28): racha naranja, nivel gris azulado, puntos dorado (2 px, mismos radios).
   const caja = "flex min-w-0 flex-col gap-1 rounded-tarjeta border-2 bg-superficie p-3";
   return (
-    <div className="grid grid-cols-3 gap-2.5">
+    <div className="an-ladrillos grid grid-cols-3 gap-2.5">
       <div className={`${caja} border-[#E07B00]`}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C76A00" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z" />
@@ -112,17 +115,9 @@ export function MiAvance({ d }: { d: DatosAsesor }) {
         id="titulo-avance"
         titulo={`Mi avance · ${etiquetaPeriodo(d.meses)}`}
         ayuda="Meta definida por tu supervisor: participación objetivo × mercado de tu zona."
-        accion={<SemaforoAsesor estado={a.estado} />}
       />
-      <div className="flex items-baseline justify-between gap-2 text-[15px]">
-        <span className="tabular-nums">
-          <strong className="cifra text-[28px] text-azul">{formatoToneladas(a.ventasT)}</strong> de {formatoToneladas(a.metaT)}
-        </span>
-        <strong className="tabular-nums">{formatoPorcentaje(a.cumplimiento, 0)}</strong>
-      </div>
-      <div className="mt-1.5">
-        <BarraProgreso valor={a.cumplimiento} etiqueta="Avance de tu meta" alto="h-3" />
-      </div>
+      {/* #5 La meta como trompo de mixer (D-39). */}
+      <TrompoMeta ventasT={a.ventasT} metaT={a.metaT} cumplimiento={a.cumplimiento} brechaT={a.brechaT} estado={a.estado} periodo={etiquetaPeriodo(d.meses)} />
       <dl className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
         <div className={caja}><dt className="text-texto-2">Clientes activos</dt><dd className="cifra text-xl font-bold">{a.activos} / {a.clientes_objetivo}</dd></div>
         <div className={caja}><dt className="text-texto-2">Nuevos</dt><dd className="cifra text-xl font-bold">{a.nuevos} / {a.nuevos_objetivo}</dd></div>
@@ -158,6 +153,60 @@ export function MiAvance({ d }: { d: DatosAsesor }) {
   );
 }
 
+/**
+ * #14 Camino que se pavimenta (D-39): los tramos recorridos se rellenan de concreto y el casco salta
+ * de nivel en nivel hasta el actual. Decorativo: la lista de abajo dice lo mismo en texto.
+ */
+function CaminoPavimentado({ nombres, actual }: { nombres: string[]; actual: number }) {
+  const X = nombres.map((_, i) => 42 + (i * 236) / Math.max(1, nombres.length - 1));
+  const corto = (n: string) => {
+    const s = n.replace(/^Asesor\s+/i, "");
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  };
+  return (
+    <svg viewBox="0 0 320 100" className="mb-3 block h-auto w-full" aria-hidden="true">
+      {X.slice(0, -1).map((x, i) => (
+        <g key={i}>
+          <line x1={x} y1="56" x2={X[i + 1]} y2="56" stroke="var(--concreto-claro)" strokeWidth="8" strokeLinecap="round" strokeDasharray="2 8" />
+          {i < actual && <rect className="an-tramo" style={{ animationDelay: `${i * 0.3}s` }} x={x} y="52" width={X[i + 1] - x} height="8" rx="4" fill="#9AA1A9" />}
+        </g>
+      ))}
+      {X.map((x, i) =>
+        i < actual ? (
+          <g key={i}>
+            <circle cx={x} cy="56" r="14" fill="#0B4A94" />
+            <path d={`M${x - 6},56 L${x - 1},61 L${x + 7},51`} fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        ) : i === actual ? (
+          <g key={i} className="an-nodo-actual an-tb" style={{ animationDelay: `${Math.max(0.2, actual * 0.3)}s` }}>
+            <circle cx={x} cy="56" r="16" fill="#FFC20E" stroke="#fff" strokeWidth="3" />
+            <text x={x} y="62" textAnchor="middle" fontWeight="800" fontSize="16" fill="#14213D">
+              {i + 1}
+            </text>
+          </g>
+        ) : (
+          <g key={i}>
+            <circle cx={x} cy="56" r="14" fill="var(--superficie)" stroke="#9AA1A9" strokeWidth="2" strokeDasharray="4 3" />
+            <text x={x} y="61" textAnchor="middle" fontWeight="700" fontSize="14" fill="#556070">
+              {i + 1}
+            </text>
+          </g>
+        ),
+      )}
+      {X.map((x, i) => (
+        <text key={`t${i}`} x={x} y="92" textAnchor="middle" fontWeight={i === actual ? 700 : 500} fontSize="11" fill={i === actual ? "#17202B" : "#556070"}>
+          {corto(nombres[i])}
+        </text>
+      ))}
+      <g className="an-salta" style={{ ["--desde" as string]: `${X[0] - X[actual]}px`, animationDuration: `${Math.min(1.4, 0.4 + actual * 0.25)}s` }}>
+        <g transform={`translate(${X[actual] - 15} 18)`}>
+          <CascoIcono ancho={30} />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
 /** Camino de 5 niveles: vertical en el celular, horizontal en escritorio (manual §7.4). */
 export function CaminoNiveles({ nivel, niveles, puntos }: { nivel: PosicionNivel | null; niveles: { orden: number; nombre: string; puntos_min: number; premio_simbolico: string }[]; puntos: number }) {
   if (!nivel) return null;
@@ -165,6 +214,7 @@ export function CaminoNiveles({ nivel, niveles, puntos }: { nivel: PosicionNivel
   return (
     <Tarjeta aria-labelledby="titulo-camino">
       <EncabezadoSeccion id="titulo-camino" titulo="Camino de niveles" ayuda="Los niveles se ganan con los puntos acumulados: 1.000, 3.000, 6.000 y 10.000. Canjear premios no te baja de nivel." />
+      <CaminoPavimentado nombres={orden.map((n) => n.nombre)} actual={nivel.indice} />
       <ol className="flex flex-col gap-3 md:flex-row md:gap-2">
         {orden.map((n, i) => {
           const superado = i < nivel.indice;

@@ -31,7 +31,14 @@ export function Insignia({ tono, texto, titulo }: { tono: Tono; texto: string; t
       title={titulo}
       className={`inline-flex min-h-7 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${ESTILO[tono]}`}
     >
-      <IconoTono tono={tono} />
+      {/* #10 El ícono se enciende con un solo pulso suave, como una lámpara de obra (D-39). */}
+      {tono === "ok" || tono === "riesgo" || tono === "critico" ? (
+        <span className={`an-lampara inline-grid place-items-center ${tono}`}>
+          <IconoTono tono={tono} />
+        </span>
+      ) : (
+        <IconoTono tono={tono} />
+      )}
       {texto}
     </span>
   );
