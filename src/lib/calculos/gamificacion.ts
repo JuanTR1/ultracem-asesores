@@ -39,7 +39,10 @@ export const totalPuntos = (eventos: readonly { puntos: number }[]) => eventos.r
 export type Nivel = { orden: number; nombre: string; puntos_min: number; premio_simbolico: string };
 export type PosicionNivel = { actual: Nivel; indice: number; siguiente: Nivel | null; faltan: number | null; avance: number };
 
-/** Nivel según los puntos (uno cada 200 en la semilla) y cuánto falta para el siguiente. */
+/**
+ * Nivel según los puntos ACUMULADOS (nunca bajan: canjear premios no los resta, D-32) y cuánto
+ * falta para el siguiente. Umbrales en la tabla niveles: 0 · 1.000 · 3.000 · 6.000 · 10.000.
+ */
 export function nivelDe(puntos: number, niveles: readonly Nivel[]): PosicionNivel | null {
   const orden = [...niveles].sort((a, b) => a.puntos_min - b.puntos_min);
   if (!orden.length) return null;

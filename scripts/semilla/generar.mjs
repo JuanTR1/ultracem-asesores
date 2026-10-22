@@ -96,8 +96,9 @@ const ASESORES = [
   codigo, nombre, zona, peso, cumpl, activos, nuevos, recuperados, i,
 }));
 
-// Puntos iniciales (D-08). A02 queda en 190 para el paso 6 de la demo (190 -> 250 con «cliente nuevo»).
-// A09 queda en nivel 5 (élite) para la mención del panel del administrador.
+// Puntos iniciales (D-08): actividad base de muestra. Los niveles se recalibraron en B14 (D-32:
+// 0 · 1.000 · 3.000 · 6.000 · 10.000), así que con esto todos quedan en «formación»; la distribución
+// de la demo (A09 élite, A02 en 2.980, etc.) la pone `npm run seed:puntos` (scripts/puntos-muestra.mjs, D-36).
 function puntosIniciales(a) {
   if (a.codigo === "A02") return 190;
   if (a.codigo === "A09") return 820;
@@ -107,10 +108,10 @@ const rachaInicial = (a) => (a.codigo === "A02" ? 2 : (a.i * 3) % 7);
 
 const NIVELES = [
   { orden: 1, nombre: "Asesor en formación", puntos_min: 0, premio_simbolico: "Insignia de bienvenida" },
-  { orden: 2, nombre: "Asesor junior", puntos_min: 200, premio_simbolico: "Insignia «Primeros pasos»" },
-  { orden: 3, nombre: "Asesor consolidado", puntos_min: 400, premio_simbolico: "Insignia «Ritmo constante»" },
-  { orden: 4, nombre: "Asesor senior", puntos_min: 600, premio_simbolico: "Insignia «Referente»" },
-  { orden: 5, nombre: "Asesor élite", puntos_min: 800, premio_simbolico: "Insignia «Élite» y mención en el panel del administrador" },
+  { orden: 2, nombre: "Asesor junior", puntos_min: 1000, premio_simbolico: "Insignia «Primeros pasos»" },
+  { orden: 3, nombre: "Asesor consolidado", puntos_min: 3000, premio_simbolico: "Insignia «Ritmo constante»" },
+  { orden: 4, nombre: "Asesor senior", puntos_min: 6000, premio_simbolico: "Insignia «Referente»" },
+  { orden: 5, nombre: "Asesor élite", puntos_min: 10000, premio_simbolico: "Insignia «Élite» y mención en el panel del administrador" },
 ];
 
 const PARAMETROS = [
