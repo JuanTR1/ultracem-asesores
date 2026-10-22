@@ -23,6 +23,7 @@
 | B11 | Ranking semanal por departamento con premios propuestos (D-25, fuera del PRD) | Extra | aprobado | B6 | — |
 | B12 | Interfaz: menú de perfil con Cemi, contador de puntos, estados de cliente con nombre e ícono, bordes de mosaicos (D-26 a D-28) | Extra | aprobado | B11 | — |
 | B13 | Supervisor: barra lateral fija, mapa de calor en Zonas, filtro por departamento en Metas y defectos menores de QA B11/B12 (D-29 a D-31) | Extra | listo para QA | B12 | — |
+| B14 | Catálogo de puntos: niveles recalibrados, saldo canjeable, canjes del asesor y gestión de premios del supervisor (D-32 a D-36) | Extra | listo para QA | B13 | — |
 
 Total estimado para hoy: ≈ 9 h 30 min de trabajo (B3 y B4–B6 pueden ir en paralelo entre los dos integrantes tras B2, lo que baja el tiempo real a ≈ 6 h).
 
@@ -451,6 +452,33 @@ Criterios de aceptación
 4. A 1280 px en **Equipo**, bajar hasta el final: la barra lateral y «Supervisor comercial» siguen visibles.
 5. Como un asesor que no sea Carlos (p. ej. `andrea.molina@ultracem.com`) → Tarea: N.º del cliente en negrita.
 - Verificado en local contra el Supabase real con el supervisor (sin modificar datos): Zonas y Metas a 375 y 1280 px sin desplazamiento horizontal y sin errores de consola; barra lateral `sticky` a 1280 px. `npm test` (250), tsc, eslint y build en verde.
+
+## B14 · Catálogo de puntos (rama `bloque/b14-catalogo`)
+Estado: listo para QA
+
+Tareas
+- [x] Niveles recalibrados 0 · 1.000 · 3.000 · 6.000 · 10.000 por puntos acumulados (D-32): migración, semilla, Logros, camino de niveles, pruebas.
+- [x] Saldo canjeable separado (D-33): contador del encabezado = saldo para canjear (título con los acumulados); mosaico «Puntos acumulados» con «N para canjear».
+- [x] Migración `supabase/migrations/0004_catalogo.sql` (idempotente): `premios_catalogo`, `canjes`, RLS, `canjear_premio()` atómica, `uso_equipo_mes()`, bucket `premios`, catálogo inicial de 26 premios, acción `ajuste_muestra`. Probada en PGlite (`src/lib/datos/migracion-catalogo.test.ts`). **Pendiente: correrla en el SQL Editor de Supabase.**
+- [x] Ilustraciones SVG propias para los 26 premios + regalo genérico (D-34), sin logos de terceros.
+- [x] Asesor: sección «Canjear» en la navegación, saldo, filtros por nivel y tipo, tarjetas con estados (candado «Desbloquea en …», agotado, límite, faltan N puntos), confirmación en la tarjeta, «Mis canjes».
+- [x] Supervisor: «Premios» con catálogo (crear, editar, pausar/activar, eliminar), imagen de galería o foto (Storage, ≤ 2 MB), y bandeja «Canjes» por estado (aprobar, rechazar con motivo, marcar entregado).
+- [x] Puntos de muestra: `npm run seed:puntos` (D-36).
+- [ ] Pendiente (fuera de este bloque): que el accesorio de Cemi canjeado se vea en el Cemi del asesor.
+
+Criterios de aceptación
+- [ ] CA-14.1 Con 0004 aplicada y `npm run seed:puntos`, Natalia A09 es élite (10.500), Carlos A02 está en 2.980 (junior, «te faltan 20») y al marcar una visita con «cliente nuevo» sube a Asesor consolidado.
+- [ ] CA-14.2 Canjear baja el saldo del encabezado pero no el nivel; un canje rechazado devuelve el saldo.
+- [ ] CA-14.3 El servidor rechaza: premio de nivel superior, saldo insuficiente, segundo canje sobre el límite del periodo, cupo del equipo agotado, premio pausado; dos clics seguidos no crean dos canjes.
+- [ ] CA-14.4 Tarjetas a 375 px en 2 columnas sin desplazamiento horizontal; bloqueadas con candado y «Desbloquea en Asesor …».
+- [ ] CA-14.5 El supervisor crea un premio con foto (JPG/PNG/WEBP ≤ 2 MB; otro tipo o más peso se rechaza con mensaje), lo edita, lo pausa (desaparece para el asesor) y lo elimina; aprueba, rechaza con motivo y entrega canjes. Un asesor no puede hacer nada de esto.
+
+**Cómo probarlo (B14)**
+1. En Supabase → SQL Editor, correr `supabase/migrations/0004_catalogo.sql`. Luego `npm run seed:puntos -- --dry-run` (ver el plan) y `npm run seed:puntos`.
+2. `npm run dev`, entrar como `natalia.herrera@ultracem.com` → «Canjear»: saldo 10.500, todo desbloqueado; canjear «Gorra Ultracem» → confirmar en la tarjeta → saldo 10.100, nivel élite igual; «Mis canjes» lo muestra «En revisión»; volver a intentar la gorra → «Ya lo canjeaste».
+3. Como `admin@ultracem.com` → «Premios» → «Canjes»: rechazar el de Natalia con motivo → su saldo vuelve a 10.500. «Catálogo» → «Nuevo premio» con una foto; pausar uno y comprobar que el asesor ya no lo ve.
+4. Como un asesor en formación (p. ej. `andrea.molina@ultracem.com`): los premios de nivel 2+ con candado y «Desbloquea en Asesor junior».
+- Sin la migración, «Canjear» y «Premios» muestran un aviso en lugar de romperse (verificado en local contra el Supabase real a 375 y 1280 px, sin desplazamiento horizontal ni errores de consola). Las tarjetas, estados y el formulario se revisaron con datos de prueba en local. `npm test` incluye la prueba de la migración en PGlite.
 
 ## Preguntas abiertas (suposiciones del analista sin aprobar por el usuario)
 
