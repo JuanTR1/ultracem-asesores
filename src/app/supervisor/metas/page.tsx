@@ -59,7 +59,7 @@ export default async function Metas({ searchParams }: PageProps<"/supervisor/met
       {typeof dep === "string" && dep !== "" && !depSel && <p role="status" className="text-sm text-texto-2">Ese departamento no existe; se muestran todos.</p>}
       <div className="grid gap-4 xl:grid-cols-2">
         {asesores.map((a) => (
-          <Tarjeta key={a.id} id={a.codigo} aria-labelledby={`titulo-${a.codigo}`} className="scroll-mt-24 target:ring-[3px] target:ring-amarillo">
+          <Tarjeta key={a.id} id={a.codigo} aria-labelledby={`titulo-${a.codigo}`} className="relative scroll-mt-24 overflow-hidden target:ring-[3px] target:ring-amarillo">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h2 id={`titulo-${a.codigo}`} className="font-texto text-lg font-bold">

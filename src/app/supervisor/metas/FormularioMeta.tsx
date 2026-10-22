@@ -124,6 +124,8 @@ export function FormularioMeta(p: Props) {
           {estado.mensaje}
         </p>
       )}
+      {/* #17 Barrido de llana sobre la tarjeta del asesor cuya meta cambió (D-39). */}
+      {estado.ok && !guardando && <span aria-hidden="true" className="an-llana-barrido" />}
     </form>
   );
 }

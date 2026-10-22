@@ -1,3 +1,4 @@
+import { Podio } from "@/components/animaciones/Supervisor";
 import type { Metadata } from "next";
 import { TarjetaError, TarjetaVacia } from "@/components/Avisos";
 import { EncabezadoSeccion, Tarjeta } from "@/components/ui";
@@ -14,7 +15,9 @@ const fechaHora = (iso: string) => new Intl.DateTimeFormat("es-CO", { dateStyle:
 /** D-25: ranking semanal por departamento (lunes–sábado, hora de Bogotá). Solo el supervisor. */
 export default async function RankingSemanal({ searchParams }: PageProps<"/supervisor/ranking">) {
   const { semana } = await searchParams;
-  const actual = lunesDeSemana(fechaBogota(new Date()));
+  const ahora = new Date();
+  const ahoraMs = ahora.getTime();
+  const actual = lunesDeSemana(fechaBogota(ahora));
   // Solo la semana actual y las anteriores del selector (D-30): una semana futura o muy antigua
   // no se calcula ni se premia; se muestra la actual con un aviso.
   const opciones = semanasRecientes(new Date(), SEMANAS_SELECCIONABLES);
@@ -86,6 +89,7 @@ export default async function RankingSemanal({ searchParams }: PageProps<"/super
                   cerrada={carga.datos.cerrada}
                   premios={carga.datos.premios.filter((p) => p.departamento_id === r.departamento.id)}
                   premiosDisponibles={carga.datos.premiosDisponibles}
+                  hace={ahoraMs - RECIENTE_MS}
                 />
               ))}
           </div>
@@ -109,19 +113,29 @@ export default async function RankingSemanal({ searchParams }: PageProps<"/super
   );
 }
 
+/** Un premio asignado o entregado hace menos de 20 s se marca con el barrido de llana (#17, D-39). */
+const RECIENTE_MS = 20_000;
+
 function TarjetaDepartamento({
   r,
   lunes,
   cerrada,
   premios,
   premiosDisponibles,
+  hace,
 }: {
   r: RankingDepartamento;
   lunes: string;
   cerrada: boolean;
   premios: PremioGuardado[];
   premiosDisponibles: boolean;
+  /** Instante (ms) desde el que un cambio de premio cuenta como reciente. */
+  hace: number;
 }) {
+  const reciente = (puesto: number) => {
+    const p = premios.find((x) => x.puesto === puesto);
+    return !!p && Math.max(Date.parse(p.asignado_en), p.entregado_en ? Date.parse(p.entregado_en) : 0) > hace;
+  };
   const accion = (f: FilaRanking) => {
     const puesto = f.puesto;
     if (puesto > 3) return null;
@@ -147,14 +161,20 @@ function TarjetaDepartamento({
           ayuda={`${r.asesores} asesores · orden por tareas realizadas; empate: puntos de la semana y luego quien terminó antes.`}
         />
       </div>
+      {(r.filas[0]?.tareas ?? 0) > 0 && (
+        <div className="px-4 pb-3 lg:px-5">
+          <Podio filas={r.filas} />
+        </div>
+      )}
       <ol className="flex flex-col gap-2 px-4 pb-4 lg:px-5">
         {r.filas.map((f) => {
           const premio = premioDePuesto(f.puesto);
           return (
             <li
               key={f.asesor_id}
-              className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control border px-3 py-2.5 ${f.puesto <= 3 ? "border-amarillo bg-amarillo-100" : "border-borde"}`}
+              className={`relative flex flex-wrap items-center gap-x-3 gap-y-2 overflow-hidden rounded-control border px-3 py-2.5 ${f.puesto <= 3 ? "border-amarillo bg-amarillo-100" : "border-borde"}`}
             >
+              {f.puesto <= 3 && reciente(f.puesto) && <span aria-hidden="true" className="an-llana-barrido" />}
               <span className={`cifra flex size-9 shrink-0 items-center justify-center rounded-full text-lg font-bold ${f.puesto <= 3 ? "bg-amarillo text-tinta" : "bg-pista"}`}>
                 {f.puesto}
               </span>
