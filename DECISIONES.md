@@ -175,3 +175,19 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
   - **Premios:** solo el supervisor los asigna y entrega, y solo en semanas cerradas; el asesor premiado sale del recálculo del servidor, no del formulario. Se guardan en `premios_semanales` (migración 0003, únicos por semana, departamento y puesto, y por semana, departamento y asesor). Sin la tabla, el ranking se ve y «Asignar premio» queda deshabilitado con un aviso.
 - **Fecha:** 2026-10-21
 
+## D-26 · Menú de perfil con Cemi y contador de puntos en el encabezado
+- **Contexto:** el usuario pidió quitar el botón «Cerrar sesión» del encabezado y mostrar los puntos del asesor en todas sus pantallas.
+- **Opciones consideradas:** (a) dejar el botón de texto; (b) un ícono de usuario genérico; (c) Cemi sosteniendo el ícono de perfil, con menú desplegable.
+- **Elección y porqué:** **(c)**. Cemi compacto (40 px, solo isotipo) sostiene un círculo azul con la inicial del usuario. Al pasar el mouse o con foco de teclado se inclina −8° y crece a 1,1 en 200 ms; con `prefers-reduced-motion` no se mueve. Al tocarlo se abre un menú con el nombre, el rol y «Cerrar sesión» (misma acción, solo este dispositivo). Es un botón de 48 px con `aria-label` «Abrir menú de perfil», `aria-expanded` y `aria-haspopup`; el foco va al primer ítem; se cierra con Esc (devuelve el foco), con clic fuera o al tocar fuera. En el supervisor reemplaza «Salir» (móvil) y el botón de la barra lateral (escritorio, el menú se abre hacia arriba). El **contador de puntos** va en el encabezado de todas las pantallas del asesor: estrella + puntos acumulados, texto `#A65200` sobre `#FFF0D6` (contraste 4,9:1, AA; se descartó `#B35900` porque daba 4,3:1). Cuando el supervisor abre la vista de un asesor, muestra los puntos de ese asesor. En móvil el logo baja a 84 px para que quepan contador y menú a 375 px. De paso, las pestañas del supervisor en móvil usan etiquetas cortas («Equipo», «Zonas», «Metas», «Ranking») y la activa se desplaza a la vista (D3 de QA_B11).
+- **Fecha:** 2026-10-21
+
+## D-27 · Nombres e íconos de los estados del cliente
+- **Contexto:** los filtros y las insignias decían Rojo, Amarillo y Verde; el usuario pidió nombres que digan qué hacer y que los filtros se iluminen en su color.
+- **Elección y porqué:** **Riesgo crítico** (rojo, ✕), **En seguimiento** (ámbar, ⚠), **Al día** (verde, ✓) y **Potenciales** (azul, −); «Todos» se queda. Los mismos nombres e íconos van en los filtros y en la insignia de cada cliente (`ESTADO_CLIENTE` en `Semaforo.tsx`), así que el estado nunca depende solo del color. El filtro activo se ilumina con fondo suave, borde de 1,5 px y texto del mismo color (pares de texto/fondo AA del manual). Los cortes no cambian (D-10). El semáforo de participación de zonas sigue diciendo Verde/Amarillo/Rojo (es otra cosa). En la lista y en el detalle van en negrita el nombre del cliente, su código («N.º A01-C002») y su teléfono.
+- **Fecha:** 2026-10-21
+
+## D-28 · Bordes de color en los mosaicos de Racha, Nivel y Puntos
+- **Contexto:** en Inicio y Logros los tres mosaicos se veían iguales.
+- **Elección y porqué:** borde de 2 px con los mismos radios: **Racha** naranja `#E07B00` (como la llama), **Nivel** gris azulado `#8A9BB3` y **Puntos** dorado `#E5A800` (borde del amarillo Cemi). Son colores decorativos de borde, no de semáforo, y el texto sigue siendo tinta sobre blanco.
+- **Fecha:** 2026-10-21
+

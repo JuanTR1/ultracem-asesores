@@ -65,24 +65,25 @@ export function Recordatorio({ mensaje, pendientes, href }: { mensaje: string; p
 
 /** Racha, nivel y puntos (tres mosaicos como en el diseño). */
 export function Mosaicos({ racha, nivel, puntos }: { racha: number; nivel: PosicionNivel | null; puntos: number }) {
-  const caja = "flex min-w-0 flex-col gap-1 rounded-tarjeta border border-borde bg-superficie p-3";
+  // Bordes por tipo (D-28): racha naranja, nivel gris azulado, puntos dorado (2 px, mismos radios).
+  const caja = "flex min-w-0 flex-col gap-1 rounded-tarjeta border-2 bg-superficie p-3";
   return (
     <div className="grid grid-cols-3 gap-2.5">
-      <div className={caja}>
+      <div className={`${caja} border-[#E07B00]`}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C76A00" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z" />
         </svg>
         <span className="cifra text-[26px] font-bold leading-none">{racha} {racha === 1 ? "día" : "días"}</span>
         <span className="text-[13px] text-texto-2">Racha</span>
       </div>
-      <div className={caja}>
+      <div className={`${caja} border-[#8A9BB3]`}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B4A94" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M12 3l2.8 6 6.2.8-4.6 4.2 1.4 6.5L12 17.2 6.2 20.5l1.4-6.5L3 9.8 9.2 9z" />
         </svg>
         <span className="cifra text-[26px] font-bold leading-none">{nivel ? `Nivel ${nivel.actual.orden}` : "—"}</span>
         <span className="text-[13px] leading-tight text-texto-2">{nivel?.actual.nombre ?? "Nivel"}</span>
       </div>
-      <div className={caja}>
+      <div className={`${caja} border-amarillo-borde`}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B4A94" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="8" />
           <circle cx="12" cy="12" r="4" />
