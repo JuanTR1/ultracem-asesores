@@ -202,14 +202,13 @@ function AvanceAsesores({ d, porBrecha }: { d: DatosSupervisor; porBrecha: boole
               <th scope="col" className="px-4 py-2.5 font-semibold">Asesor</th>
               <th scope="col" className="px-3 py-2.5 text-right font-semibold">Meta t</th>
               <th scope="col" className="px-3 py-2.5 text-right font-semibold">Venta t</th>
-              <th scope="col" className="min-w-[150px] px-3 py-2.5 font-semibold">Cumplimiento</th>
+              <th scope="col" className="min-w-[130px] px-3 py-2.5 font-semibold">Cumplimiento</th>
               <th scope="col" className="px-3 py-2.5 font-semibold">Estado</th>
-              <th scope="col" className="px-3 py-2.5 text-right font-semibold">Brecha t</th>
+              <th scope="col" className="whitespace-nowrap px-3 py-2.5 text-right font-semibold">Brecha t</th>
               <th scope="col" className="px-3 py-2.5 text-right font-semibold" title="Clientes activos / objetivo">Activos</th>
               <th scope="col" className="px-3 py-2.5 text-right font-semibold" title="Clientes que faltan para el objetivo">Faltan</th>
               <th scope="col" className="px-3 py-2.5 text-right font-semibold">Nuevos</th>
               <th scope="col" className="px-3 py-2.5 text-right font-semibold">Recup.</th>
-              <th scope="col" className="px-4 py-2.5 font-semibold"><span className="sr-only">Acciones</span></th>
             </tr>
           </thead>
           <tbody>
@@ -219,13 +218,22 @@ function AvanceAsesores({ d, porBrecha }: { d: DatosSupervisor; porBrecha: boole
                   <span className="mr-2 text-sm text-texto-2 tabular-nums">{i + 1}</span>
                   <span className="font-semibold">{a.nombre}</span>
                   <span className="block pl-5 text-sm text-texto-2">{a.departamento}</span>
+                  {/* Acciones compactas en la misma celda: así la tabla cabe completa a 1280 px (B17). */}
+                  <span className="mt-0.5 flex gap-3 pl-5 text-sm font-semibold">
+                    <Link href={`/supervisor/metas#${a.codigo}`} className="inline-flex min-h-8 items-center whitespace-nowrap" aria-label={`Editar la meta de ${a.nombre}`}>
+                      Editar meta
+                    </Link>
+                    <Link href={`/asesor/${a.codigo}`} className="inline-flex min-h-8 items-center whitespace-nowrap" aria-label={`Ver la vista de ${a.nombre}`}>
+                      Ver su vista
+                    </Link>
+                  </span>
                 </td>
                 <td className="px-3 py-2.5 text-right tabular-nums">{formatoNumero(a.metaT)}</td>
                 <td className="px-3 py-2.5 text-right tabular-nums">{formatoNumero(a.ventasT)}</td>
                 <td className="px-3 py-2.5">
                   <div className="flex items-center gap-2">
                     <BarraProgreso valor={a.cumplimiento} etiqueta={`Cumplimiento de ${a.nombre}`} />
-                    <span className="w-12 text-right font-semibold tabular-nums">{formatoPorcentaje(a.cumplimiento, 0)}</span>
+                    <span className="w-14 shrink-0 whitespace-nowrap text-right font-semibold tabular-nums">{formatoPorcentaje(a.cumplimiento, 0)}</span>
                   </div>
                 </td>
                 <td className="px-3 py-2.5"><SemaforoAsesor estado={a.estado} /></td>
@@ -234,7 +242,6 @@ function AvanceAsesores({ d, porBrecha }: { d: DatosSupervisor; porBrecha: boole
                 <td className="px-3 py-2.5 text-right tabular-nums">{a.brechaClientes}</td>
                 <td className="px-3 py-2.5 text-right tabular-nums">{a.nuevos}/{a.nuevos_objetivo}</td>
                 <td className="px-3 py-2.5 text-right tabular-nums">{a.recuperados}/{a.recuperados_objetivo}</td>
-                <td className="px-4 py-2.5"><Acciones a={a} /></td>
               </tr>
             ))}
           </tbody>
