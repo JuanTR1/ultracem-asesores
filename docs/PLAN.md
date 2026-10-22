@@ -20,6 +20,7 @@
 | B8 | Cierre: demo de 6 pasos, PR, `v0.1.0` | Hoy | pendiente | B7 | 30 min |
 | B9 | Etapa siguiente (importador, verificación de resultados, etc.) | Siguiente | pendiente | B8 | — |
 | B10 | Etapa siguiente: pantallas del diseño fuera del PRD (stock, producto, cotización, pedidos, venta cerrada) | Siguiente | pendiente | B8 | — |
+| B11 | Ranking semanal por departamento con premios propuestos (D-25, fuera del PRD) | Extra | listo para QA | B6 | — |
 
 Total estimado para hoy: ≈ 9 h 30 min de trabajo (B3 y B4–B6 pueden ir en paralelo entre los dos integrantes tras B2, lo que baja el tiempo real a ≈ 6 h).
 
@@ -371,6 +372,33 @@ Estados obligatorios: según cada pantalla.
 Riesgos y notas: el diseño está en `docs/diseno/referencia-ultracem-asesores/project/`. La barra de navegación del MVP solo muestra Inicio · Clientes · Tarea · Logros.
 
 ---
+
+## B11 · Ranking semanal por departamento (rama `bloque/b10-ranking`)
+Estado: listo para QA
+Requisitos que cubre: petición del usuario fuera del PRD (D-25); respeta RNF-5 (la vista del asesor no lo compara con compañeros).
+Depende de: B6
+Objetivo: un ranking semanal por departamento (lunes a sábado, hora de Bogotá) por tareas realizadas, con premios propuestos para el top 3.
+Tareas:
+- [x] Cálculo puro `src/lib/calculos/ranking.ts`: semana lunes 00:00–sábado 23:59:59 de Bogotá (el domingo no cuenta), tareas realizadas = sugerencias con `estado = 'hecha'` y `hecha_en` dentro de la semana (preparado para sumar «actividades extra» como otra fuente), desempate por puntos de la semana y luego por quien completó antes su última tarea, ranking solo en departamentos con ≥ 3 asesores, premios del top 3, reglas para asignar.
+- [x] Lectura en el servidor `src/lib/datos/ranking.ts` (cliente de servicio): ranking completo solo para el supervisor; al asesor solo le llega su posición (`posicionDeAsesor`) y sus premios.
+- [x] Supervisor: pestaña «Ranking» (`/supervisor/ranking?semana=AAAA-MM-DD`) con selector de semana (actual y 8 anteriores), una tarjeta por departamento válido con puesto, asesor, tareas y puntos de la semana, top 3 destacado con su premio, lista «Sin ranking esta semana (menos de 3 asesores)». En semanas cerradas: «Asignar premio» → asignado → «Marcar entregado» (con fecha). Semana en curso: provisional, sin premios.
+- [x] Acciones de servidor (`src/app/supervisor/ranking/acciones.ts`): solo admin, solo semanas cerradas, top 3 de un departamento con ranking; el asesor premiado sale del recálculo del servidor, no del formulario.
+- [x] Asesor: tarjeta en Logros («Ranking semanal · {Departamento}: vas n.º · k tareas esta semana») y resumen en Inicio; si su departamento no tiene ranking, un texto amable; «¡Ganaste un premio!» con el premio y su estado.
+- [x] Migración `supabase/migrations/0003_ranking.sql` (tabla `premios_semanales`, RLS: el asesor lee los suyos, el admin todos, sin escrituras desde el cliente). Probada en PGlite. **Pendiente: correrla en el SQL Editor de Supabase.** Sin ella, el ranking se ve y «Asignar premio» queda deshabilitado con un aviso.
+- [x] Aviso «Premios propuestos · pendientes de aprobación de Ultracem».
+Criterios de aceptación (verificables):
+- [ ] CA-11.1 `npm test`: pruebas de `ranking.test.ts` (límites de semana en Bogotá: domingo, sábado 23:59, cambio de mes y de año; desempates; departamentos con < 3 asesores; lo que recibe el asesor; asignar solo admin y solo semanas cerradas).
+- [ ] CA-11.2 Como supervisor, `/supervisor/ranking`: Atlántico, Bolívar y Córdoba con ranking; Cesar, Magdalena y Sucre en «Sin ranking esta semana»; la semana en curso dice «Provisional».
+- [ ] CA-11.3 Semana anterior (cerrada) tras aplicar 0003: «Asignar premio» en el 1.º de Bolívar → «Asignado» → «Marcar entregado» → «Entregado el …». Sin la migración: botones deshabilitados y aviso de la migración.
+- [ ] CA-11.4 Como asesor (p. ej. Andrea Molina), Logros e Inicio muestran solo su puesto y sus tareas; en el HTML de la página no aparece ningún nombre de compañero.
+- [ ] CA-11.5 Enviar la acción de asignar con la sesión de un asesor, para la semana en curso, para un día que no es lunes o para el puesto 4 → error y la BD no cambia.
+
+**Cómo probarlo (B11)**
+1. (Una vez) Supabase → SQL Editor → pegar y correr `supabase/migrations/0003_ranking.sql`.
+2. `npm run dev` y entrar como `admin@ultracem.com` → pestaña **Ranking**. Cambiar a la semana anterior en el selector → «Semana cerrada» → «Asignar premio» y «Marcar entregado» en el top 3.
+3. Entrar como un asesor del departamento premiado → **Logros**: «Ranking semanal · …: vas n.º · k tareas esta semana» y, si ganó, «¡Ganaste un premio!».
+4. Entrar como un asesor de Cesar, Magdalena o Sucre → «Tu departamento no tiene ranking semanal…».
+- Verificado en local contra el Supabase real (sin la migración 0003): ranking de la semana en curso y de la anterior, botones deshabilitados con el aviso, 375 y 1024 px sin desplazamiento horizontal, HTML del asesor sin nombres de compañeros, y la acción de asignar invocada directo (semana en curso, semana que no es lunes, puesto 4, asesor y semana cerrada sin tabla) responde con su mensaje sin tocar la BD.
 
 ## Preguntas abiertas (suposiciones del analista sin aprobar por el usuario)
 

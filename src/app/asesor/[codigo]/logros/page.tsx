@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { CaminoNiveles, Mosaicos } from "@/components/asesor/Piezas";
+import { RankingTarjeta } from "@/components/asesor/RankingAsesor";
 import { Cemi } from "@/components/Cemi";
 import { EncabezadoSeccion, Tarjeta } from "@/components/ui";
 import { ETIQUETA_RESULTADO } from "@/lib/calculos/gamificacion";
 import { cargarDatosAsesor } from "@/lib/datos/cargar";
+import { cargarRankingAsesor } from "@/lib/datos/ranking";
 import { gamificacion } from "@/lib/datos/vista-asesor";
 import { formatoNumero } from "@/lib/formato";
 
@@ -18,6 +20,7 @@ export default async function LogrosAsesor({ params }: PageProps<"/asesor/[codig
   if (carga.estado !== "ok") return null;
   const d = carga.datos;
   const g = gamificacion(d, d.tareaHoy);
+  const ranking = await cargarRankingAsesor(d.asesor.id, d.asesor.departamento_id);
   const recientes = [...d.puntos].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 8);
   const fecha = (f: string) => new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${f}T12:00:00Z`));
 
@@ -34,6 +37,7 @@ export default async function LogrosAsesor({ params }: PageProps<"/asesor/[codig
           : "Empieza una racha nueva hoy: marca tu primera sugerencia."}{" "}
         La racha cuenta de lunes a viernes; el sábado suma pero no la rompe.
       </p>
+      <RankingTarjeta datos={ranking} />
       <CaminoNiveles nivel={g.nivel} niveles={d.niveles} puntos={g.puntos} />
       <Tarjeta aria-labelledby="titulo-puntos">
         <EncabezadoSeccion
