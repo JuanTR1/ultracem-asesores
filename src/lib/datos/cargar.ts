@@ -203,7 +203,7 @@ export async function cargarDatosAsesorCon(sb: SupabaseClient, codigo: string, o
     const [asign, clientes, departamentos, nacional, niveles, puntos, tareaHoy] = await Promise.all([
       sb.from("asesor_municipios").select("asesor_id, municipio_id, fraccion_mercado").eq("asesor_id", asesor.id),
       leerPaginas<DatosBase["clientes"][number]>((d, h) =>
-        sb.from("clientes").select("id, asesor_id, municipio_id, nombre, tipo, fecha_primera_compra, tamano_estimado_t, telefono, direccion").eq("asesor_id", asesor.id).order("id").range(d, h),
+        sb.from("clientes").select("id, codigo, asesor_id, municipio_id, nombre, tipo, fecha_primera_compra, tamano_estimado_t, telefono, direccion").eq("asesor_id", asesor.id).order("id").range(d, h),
       ),
       sb.from("departamentos").select("id, codigo, nombre, capital, participacion_objetivo, participacion_por_confirmar, zona_comercial"),
       opciones.nacional === false ? Promise.resolve({ data: null, error: null }) : sb.rpc("resumen_nacional"),
