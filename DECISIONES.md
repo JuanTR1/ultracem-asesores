@@ -296,3 +296,17 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
   - **Vistas:** la inicial se enfoca en el Caribe para que se lea a 375 px; «Ver todo el país» muestra los 33 con solo el ícono de estado en el Caribe.
   - **Atribución:** «Mapa: Natural Earth» en el pie del mapa, en la leyenda y en el README.
 - **Fecha:** 2026-10-22
+
+## D-43 · La barra de la misión diaria es el camión mixer
+- **Contexto:** el usuario pidió que el avance de la tarea del día se vea con el camión mixer de la animación #2.
+- **Elección y porqué:** la tarjeta azul de la tarea, en Inicio y en Tarea, usa `BarraMixer` a todo el ancho, debajo de Cemi.
+  - **Animación:** al cargar queda quieta en el valor actual. Cuando cambia, por ejemplo al completar una misión, el camión vierte cemento desde el % anterior hasta el nuevo y se detiene ahí.
+  - **Valor anterior:** el último valor mostrado se guarda al terminar la animación, no al empezar, para que el doble montaje de React en desarrollo no la anule.
+  - **Color de la cabina:** sobre la tarjeta azul la cabina del camión va clara para que se distinga.
+  - **Accesibilidad:** `role="progressbar"` con `aria-valuenow` final; con movimiento reducido el cambio es directo.
+- **Fecha:** 2026-10-22
+
+## D-44 · Borde de estado en las tarjetas de clientes
+- **Contexto:** que el estado de cada cliente se vea de un vistazo al recorrer la lista.
+- **Elección y porqué:** cada tarjeta de Clientes lleva un borde izquierdo de 4 px con el relleno del semáforo: rojo (riesgo crítico), ámbar (en seguimiento), verde (al día) y el azul de marca para los potenciales. Usa variables, así funciona igual en modo oscuro, y la insignia con ícono y texto sigue diciendo el estado.
+- **Fecha:** 2026-10-22
