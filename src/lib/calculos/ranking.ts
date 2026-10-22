@@ -9,6 +9,8 @@
  */
 
 export const MIN_ASESORES_RANKING = 3;
+/** Semanas que se pueden consultar y premiar: la actual y las 8 anteriores (D-30). */
+export const SEMANAS_SELECCIONABLES = 8;
 const DESFASE_BOGOTA_H = 5; // America/Bogota = UTC−5 todo el año
 
 export type Premio = { puesto: 1 | 2 | 3; nombre: string; detalle: string };
@@ -166,11 +168,20 @@ export function posicionDeAsesor(ranking: readonly RankingDepartamento[], asesor
 }
 
 /** Reglas para asignar o entregar un premio: solo el supervisor, solo semanas cerradas y top 3 de un ranking válido. */
-export function validarAsignacion(p: { rol: string | null; lunes: string | null; ahora: Date; puesto: number; valido: boolean }): string | null {
+export function validarAsignacion(p: {
+  rol: string | null;
+  lunes: string | null;
+  ahora: Date;
+  puesto: number;
+  valido: boolean;
+  /** Tareas realizadas por el asesor de ese puesto (D-30: sin tareas no hay premio). */
+  tareas?: number;
+}): string | null {
   if (p.rol !== "admin") return "Solo el supervisor puede asignar premios.";
-  if (!p.lunes) return "Semana no válida.";
+  if (!p.lunes || !semanasRecientes(p.ahora, SEMANAS_SELECCIONABLES).includes(p.lunes)) return "Semana no válida.";
   if (!semanaCerrada(p.lunes, p.ahora)) return "La semana aún no termina: el ranking es provisional.";
   if (!p.valido) return "Este departamento no tiene ranking (menos de 3 asesores).";
   if (![1, 2, 3].includes(p.puesto)) return "Solo se premia el top 3.";
+  if (p.tareas !== undefined && p.tareas <= 0) return "No se premia a quien no tuvo tareas realizadas en la semana.";
   return null;
 }

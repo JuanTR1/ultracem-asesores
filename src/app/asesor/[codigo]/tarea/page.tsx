@@ -33,6 +33,7 @@ export default async function TareaAsesor({ params }: PageProps<"/asesor/[codigo
       estado: i.estado,
       resultado: i.resultado,
       cliente: c?.nombre ?? "Cliente",
+      codigoCliente: c?.codigo ?? null,
       municipio: (c && muni.get(c.municipio_id)) ?? "Sin dato",
       telefono: c?.telefono ?? null,
     };

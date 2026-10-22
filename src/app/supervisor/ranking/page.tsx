@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { TarjetaError, TarjetaVacia } from "@/components/Avisos";
 import { EncabezadoSeccion, Tarjeta } from "@/components/ui";
-import { lunesDeSemana, fechaBogota, lunesValido, premioDePuesto, semanasRecientes, type RankingDepartamento } from "@/lib/calculos/ranking";
+import { lunesDeSemana, fechaBogota, lunesValido, premioDePuesto, SEMANAS_SELECCIONABLES, semanasRecientes, type FilaRanking, type RankingDepartamento } from "@/lib/calculos/ranking";
 import { cargarRankingSemana, type PremioGuardado } from "@/lib/datos/ranking";
 import { formatoNumero } from "@/lib/formato";
 import { AsignarPremio, MarcarEntregado } from "./BotonesPremio";
@@ -15,9 +15,12 @@ const fechaHora = (iso: string) => new Intl.DateTimeFormat("es-CO", { dateStyle:
 export default async function RankingSemanal({ searchParams }: PageProps<"/supervisor/ranking">) {
   const { semana } = await searchParams;
   const actual = lunesDeSemana(fechaBogota(new Date()));
-  const lunes = lunesValido(semana) ?? actual;
-  const opciones = semanasRecientes(new Date(), 8);
-  if (!opciones.includes(lunes)) opciones.push(lunes);
+  // Solo la semana actual y las anteriores del selector (D-30): una semana futura o muy antigua
+  // no se calcula ni se premia; se muestra la actual con un aviso.
+  const opciones = semanasRecientes(new Date(), SEMANAS_SELECCIONABLES);
+  const pedida = lunesValido(semana);
+  const lunes = pedida && opciones.includes(pedida) ? pedida : actual;
+  const fueraDeRango = typeof semana === "string" && semana !== "" && lunes !== semana;
   const carga = await cargarRankingSemana(lunes);
 
   return (
@@ -47,6 +50,11 @@ export default async function RankingSemanal({ searchParams }: PageProps<"/super
         {premioDePuesto(3)!.nombre}. Sin pagos reales.
       </p>
 
+      {fueraDeRango && (
+        <p role="status" className="rounded-control border border-borde-fuerte bg-superficie px-3 py-2 text-sm">
+          Esa semana no está disponible (solo la actual y las {SEMANAS_SELECCIONABLES} anteriores). Se muestra la semana en curso.
+        </p>
+      )}
       {carga.estado !== "ok" ? (
         <TarjetaError titulo="No pudimos calcular el ranking" mensaje="Revisa tu conexión e intenta de nuevo." reintentarHref={`/supervisor/ranking?semana=${lunes}`} />
       ) : (
@@ -114,10 +122,12 @@ function TarjetaDepartamento({
   premios: PremioGuardado[];
   premiosDisponibles: boolean;
 }) {
-  const accion = (puesto: number) => {
+  const accion = (f: FilaRanking) => {
+    const puesto = f.puesto;
     if (puesto > 3) return null;
     if (!cerrada) return <span className="text-sm text-texto-2">Provisional</span>;
     const p = premios.find((x) => x.puesto === puesto);
+    if (!p && f.tareas === 0) return <span className="text-sm text-texto-2">Sin tareas en la semana: no aplica premio</span>;
     if (!p) return <AsignarPremio semana={lunes} departamento={r.departamento.id} puesto={puesto} deshabilitado={!premiosDisponibles} />;
     if (p.estado === "asignado")
       return (
@@ -155,7 +165,7 @@ function TarjetaDepartamento({
                 </span>
                 {premio && <span className="block text-sm">{premio.nombre}</span>}
               </span>
-              <span className="w-full sm:w-auto">{accion(f.puesto)}</span>
+              <span className="w-full sm:w-auto">{accion(f)}</span>
             </li>
           );
         })}
