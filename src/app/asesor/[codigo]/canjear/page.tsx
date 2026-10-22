@@ -67,6 +67,22 @@ export default async function Canjear({ params, searchParams }: PageProps<"/ases
       : [];
   const filtradas = vistas.filter((v) => (!nivelSel || v.nivel === nivelSel) && (!tipoSel || v.tipoClave === tipoSel));
   const disponibles = vistas.filter((v) => v.motivo === null).length;
+  // Texto del saldo según el caso real (QA_B14 D-2): nunca promete un premio que no aplica.
+  const masBarato = vistas.filter((v) => v.motivo === "saldo").sort((a, b) => a.puntos - b.puntos)[0];
+  const siguienteNivel = niveles.find((n) => n.orden > nivelOrden && vistas.some((v) => v.motivo === "nivel" && v.nivel === n.orden));
+  const yaCanjeo = d.canjes.some((c) => c.estado !== "rechazado");
+  const mensajeSaldo = [
+    disponibles > 0
+      ? `Hoy puedes canjear ${disponibles} ${disponibles === 1 ? "premio" : "premios"}.`
+      : masBarato
+        ? `Te faltan ${formatoNumero(masBarato.faltanPuntos)} puntos para tu ${yaCanjeo ? "próximo" : "primer"} canje: ${masBarato.nombre}.`
+        : !siguienteNivel
+          ? "Ya canjeaste lo disponible por ahora. Los límites se renuevan en el siguiente periodo."
+          : "",
+    siguienteNivel ? `Sube a ${siguienteNivel.nombre} para desbloquear más premios.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   const chip = (activo: boolean) =>
     `inline-flex min-h-10 shrink-0 items-center rounded-full border px-3.5 text-[14px] font-semibold no-underline ${
       activo ? "border-azul bg-azul text-white hover:text-white" : "border-borde-fuerte bg-superficie text-tinta hover:border-azul hover:text-tinta"
@@ -100,7 +116,7 @@ export default async function Canjear({ params, searchParams }: PageProps<"/ases
         </div>
         {catalogo.estado === "ok" && (
           <p className="mt-2 text-[14px]">
-            {disponibles > 0 ? `Hoy puedes canjear ${disponibles} ${disponibles === 1 ? "premio" : "premios"}.` : "Sigue sumando puntos: pronto desbloqueas tu primer premio."}
+            {mensajeSaldo}
           </p>
         )}
       </Tarjeta>

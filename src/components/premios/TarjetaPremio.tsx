@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { canjearPremio, type EstadoCanjeForm } from "@/app/asesor/[codigo]/canjear/acciones";
 import type { MotivoBloqueo } from "@/lib/calculos/catalogo";
 import { CargaCemi } from "@/components/CargaCemi";
@@ -54,7 +54,17 @@ const ESTADO: Record<MotivoBloqueo, (p: VistaPremio) => string> = {
  */
 export function TarjetaPremio({ p, saldo, puedeCanjear }: { p: VistaPremio; saldo: number; puedeCanjear: boolean }) {
   const [confirmando, setConfirmando] = useState(false);
-  const [estado, accion, pendiente] = useActionState<EstadoCanjeForm, FormData>(canjearPremio, {});
+  // Un solo envío a la vez (QA_B14 D-1): el botón deshabilitado llega un render tarde, así que un
+  // triple clic rápido podía encolar varios canjes de un premio con límite 2/mes. El candado se
+  // toma al enviar y se suelta cuando la acción termina.
+  const enviando = useRef(false);
+  const [estado, accion, pendiente] = useActionState<EstadoCanjeForm, FormData>(async (previo, datos) => {
+    try {
+      return await canjearPremio(previo, datos);
+    } finally {
+      enviando.current = false;
+    }
+  }, {});
   const bloqueada = p.motivo === "nivel";
   const disponible = p.motivo === null;
   const tituloId = `premio-${p.id}`;
@@ -105,7 +115,14 @@ export function TarjetaPremio({ p, saldo, puedeCanjear }: { p: VistaPremio; sald
                 {estado.mensaje} Míralo en «Mis canjes».
               </p>
             ) : confirmando ? (
-              <form action={accion} className="flex flex-col gap-2 rounded-control border border-azul bg-azul-100 p-2.5">
+              <form
+                action={accion}
+                onSubmit={(e) => {
+                  if (enviando.current) e.preventDefault();
+                  else enviando.current = true;
+                }}
+                className="flex flex-col gap-2 rounded-control border border-azul bg-azul-100 p-2.5"
+              >
                 <input type="hidden" name="premio" value={p.id} />
                 <p className="text-[13px]">
                   ¿Canjear por <strong>{formatoNumero(p.puntos)} puntos</strong>? Te quedarían <strong className="tabular-nums">{formatoNumero(saldo - p.puntos)}</strong>. Tu nivel no cambia.
