@@ -9,6 +9,7 @@ export const ITEMS_SUPERVISOR = [
   { href: "/supervisor/zonas", etiqueta: "Zonas", corta: "Zonas", icono: "mapa" },
   { href: "/supervisor/metas", etiqueta: "Metas", corta: "Metas", icono: "meta" },
   { href: "/supervisor/ranking", etiqueta: "Ranking", corta: "Ranking", icono: "trofeo" },
+  { href: "/supervisor/premios", etiqueta: "Premios y canjes", corta: "Premios", icono: "regalo" },
 ] as const;
 
 function Icono({ nombre }: { nombre: (typeof ITEMS_SUPERVISOR)[number]["icono"] }) {
@@ -26,6 +27,14 @@ function Icono({ nombre }: { nombre: (typeof ITEMS_SUPERVISOR)[number]["icono"] 
       <svg {...p}>
         <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
         <circle cx="12" cy="10" r="2.5" />
+      </svg>
+    );
+  if (nombre === "regalo")
+    return (
+      <svg {...p}>
+        <rect x="3" y="9" width="18" height="12" rx="1.5" />
+        <path d="M2 9h20M12 9v12" />
+        <path d="M12 9c-2.5-4-6.5-4-6.5-1.5S10 9 12 9c2 0 6.5 0 6.5-1.5S14.5 5 12 9z" />
       </svg>
     );
   if (nombre === "trofeo")

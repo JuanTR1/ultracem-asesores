@@ -5,19 +5,22 @@ import { formatoNumero } from "@/lib/formato";
 
 /**
  * Contador de puntos del asesor (D-26): estrella + puntos en ámbar (texto #A65200 sobre #FFF0D6,
- * contraste 4,9:1, AA). Cuando el supervisor abre la vista de un asesor, muestra los de ese asesor.
+ * contraste 4,9:1, AA). Muestra el SALDO PARA CANJEAR (D-33): es lo que el asesor puede gastar;
+ * los acumulados (que definen el nivel) van en el título y en Logros. Cuando el supervisor abre la
+ * vista de un asesor, muestra los de ese asesor.
  */
-export function ContadorPuntos({ puntos }: { puntos: number }) {
+export function ContadorPuntos({ puntos, acumulados }: { puntos: number; acumulados?: number | null }) {
+  const titulo = `Saldo para canjear: ${formatoNumero(puntos)} puntos${typeof acumulados === "number" ? ` · acumulados: ${formatoNumero(acumulados)}` : ""}`;
   return (
     <span
       className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border border-[#F5C77E] bg-[#FFF0D6] px-2.5 text-[15px] font-bold text-[#A65200] tabular-nums"
-      title="Puntos acumulados"
+      title={titulo}
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFC20E" stroke="#A65200" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 3l2.8 6 6.2.8-4.6 4.2 1.4 6.5L12 17.2 6.2 20.5l1.4-6.5L3 9.8 9.2 9z" />
       </svg>
       {formatoNumero(puntos)}
-      <span className="sr-only"> puntos</span>
+      <span className="sr-only"> puntos para canjear{typeof acumulados === "number" ? `, ${formatoNumero(acumulados)} acumulados` : ""}</span>
       <span aria-hidden="true" className="hidden text-[13px] font-semibold sm:inline">
         pts
       </span>
@@ -31,6 +34,7 @@ export function Encabezado({
   usuario,
   rol,
   puntos,
+  acumulados,
 }: {
   subtitulo?: string;
   usuario?: string | null;
@@ -38,6 +42,8 @@ export function Encabezado({
   rol?: string;
   /** Si viene, se muestra el contador de puntos (vista del asesor). */
   puntos?: number | null;
+  /** Puntos acumulados (para el título del contador). */
+  acumulados?: number | null;
 }) {
   return (
     <header className="border-b border-borde bg-superficie">
@@ -52,7 +58,7 @@ export function Encabezado({
         </Link>
         {(usuario || typeof puntos === "number") && (
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
-            {typeof puntos === "number" && <ContadorPuntos puntos={puntos} />}
+            {typeof puntos === "number" && <ContadorPuntos puntos={puntos} acumulados={acumulados} />}
             {usuario && <MenuPerfil nombre={usuario} rol={rol ?? ""} />}
           </div>
         )}

@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
 import { calcularResumen, mesesDelPeriodo, type DatosBase, type Resumen } from "@/lib/calculos/agregados";
 import { hoyBogota } from "@/lib/fecha";
+import { leerCanjesAsesor, type Canje } from "./catalogo";
 import { crearClienteServidor } from "@/lib/supabase/server";
 
 const PAGINA = 1000; // límite por petición de la API de Supabase
@@ -154,6 +155,9 @@ export type DatosAsesor = {
   niveles: Nivel[];
   puntos: EventoPuntos[];
   tareaHoy: TareaHoy | null;
+  /** Canjes del catálogo de puntos (B14); vacío si aún no se aplicó 0004_catalogo.sql. */
+  canjes: Canje[];
+  canjesDisponibles: boolean;
   hoy: string;
 };
 
@@ -200,7 +204,7 @@ export async function cargarDatosAsesorCon(sb: SupabaseClient, codigo: string, o
     if (errA) throw new Error(`asesores: ${errA.message}`);
     if (!asesor) return { estado: "vacio" };
 
-    const [asign, clientes, departamentos, nacional, niveles, puntos, tareaHoy] = await Promise.all([
+    const [asign, clientes, departamentos, nacional, niveles, puntos, tareaHoy, canjes] = await Promise.all([
       sb.from("asesor_municipios").select("asesor_id, municipio_id, fraccion_mercado").eq("asesor_id", asesor.id),
       leerPaginas<DatosBase["clientes"][number]>((d, h) =>
         sb.from("clientes").select("id, codigo, asesor_id, municipio_id, nombre, tipo, fecha_primera_compra, tamano_estimado_t, telefono, direccion").eq("asesor_id", asesor.id).order("id").range(d, h),
@@ -210,6 +214,7 @@ export async function cargarDatosAsesorCon(sb: SupabaseClient, codigo: string, o
       sb.from("niveles").select("orden, nombre, puntos_min, premio_simbolico").order("orden"),
       leerPaginas<EventoPuntos>((d, h) => sb.from("puntos_eventos").select("id, fecha, accion, puntos, tarea_item_id").eq("asesor_id", asesor.id).order("id").range(d, h)),
       leerTareaHoy(sb, asesor.id, hoy),
+      leerCanjesAsesor(sb, asesor.id),
     ]);
     for (const r of [asign, departamentos, nacional, niveles]) if (r.error) throw new Error(r.error.message);
     const asignaciones = (asign.data ?? []) as DatosBase["asesorMunicipios"];
@@ -264,6 +269,8 @@ export async function cargarDatosAsesorCon(sb: SupabaseClient, codigo: string, o
         niveles: (niveles.data ?? []) as Nivel[],
         puntos: puntos.map((p) => ({ ...p, puntos: Number(p.puntos) })),
         tareaHoy,
+        canjes: canjes.canjes,
+        canjesDisponibles: canjes.disponible,
         hoy,
       },
     };

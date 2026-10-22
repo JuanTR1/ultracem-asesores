@@ -3,6 +3,7 @@ import { AvisoComoSupervisor } from "@/components/Avisos";
 import { Encabezado } from "@/components/Encabezado";
 import { NavAsesor } from "@/components/NavAsesor";
 import { Pie } from "@/components/Pie";
+import { saldoCanjeable } from "@/lib/calculos/catalogo";
 import { totalPuntos } from "@/lib/calculos/gamificacion";
 import { cargarDatosAsesor } from "@/lib/datos/cargar";
 import { requerirAccesoAsesor } from "@/lib/supabase/sesion";
@@ -28,8 +29,9 @@ export default async function LayoutAsesor({ children, params }: LayoutProps<"/a
         subtitulo={asesor?.departamento ?? "Asesor comercial"}
         usuario={perfil.nombre}
         rol={perfil.rol === "admin" ? "Supervisor" : "Asesor comercial"}
-        // Puntos del asesor de esta vista (si el supervisor la abre, los de ese asesor).
-        puntos={carga?.estado === "ok" ? totalPuntos(carga.datos.puntos) : null}
+        // Saldo para canjear del asesor de esta vista (D-33); el título dice también los acumulados.
+        puntos={carga?.estado === "ok" ? saldoCanjeable(totalPuntos(carga.datos.puntos), carga.datos.canjes) : null}
+        acumulados={carga?.estado === "ok" ? totalPuntos(carga.datos.puntos) : null}
       />
       {asesor ? (
         <>
