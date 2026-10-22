@@ -265,3 +265,13 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
   - **#13:** solo en el contador de saldo del encabezado. Compara con el último valor mostrado en la sesión (`sessionStorage`, por asesor). Si subió, los dígitos ruedan y sale «+N»; si bajó (canje), salen «−N» en rojo suave. Un canje rechazado vuelve a subir la próxima vez que se vea el encabezado. Con distinta cantidad de dígitos solo sale el chip. El lector de pantalla lee el valor final.
   - **#20:** un casco se desliza a la sección activa en la barra inferior del asesor (móvil) y el contenido entra como una losa (`template.tsx`). En las pestañas del supervisor no se puso: ya son píldoras desplazables con fondo azul y el casco no aportaba.
 - **Fecha:** 2026-10-22
+
+## D-40 · Recuadro de celebración centrado y encabezado que se oculta al bajar
+- **Contexto:** en móvil el recuadro de misión o nivel salía arriba de la página: completando una misión más abajo casi no se veía. El encabezado ocupaba espacio fijo al leer.
+- **Elección y porqué:**
+  - **Recuadro:** se pinta con un portal en `<body>`, así ninguna tarjeta con `overflow` o `transform` rompe el `position: fixed`. Va centrado en la ventana visible (`100dvh`), empieza debajo del encabezado y, si no cabe, desplaza su contenido por dentro.
+  - **Fondo bloqueado:** mientras el recuadro está abierto se bloquea el scroll del fondo solo en `<html>` y se restaura al cerrar, sin saltar de posición. No se toca `<body>`: si se bloquea, pasa a ser contenedor de scroll y el encabezado sticky deja de verse.
+  - **Encabezado (asesor, y supervisor en móvil):** es `sticky` y se oculta al bajar más de 6 px y reaparece apenas se sube más de 4 px. Siempre se ve en los primeros 64 px de la página. Se desliza con una transición de 200 ms; con movimiento reducido el cambio es directo. Respeta el área segura superior.
+  - **Encabezado con el recuadro abierto:** con `body[data-celebracion]` el encabezado se muestra y queda por encima del overlay (z-70 frente a 60) para que se vea el odómetro del saldo. El foco sigue atrapado en el recuadro.
+  - **Anclas:** `[id] { scroll-margin-top }` evita que queden debajo del encabezado.
+- **Fecha:** 2026-10-22

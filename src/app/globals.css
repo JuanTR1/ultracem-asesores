@@ -169,8 +169,10 @@
 .an-draw { stroke-dasharray: 60; stroke-dashoffset: 0; animation: an-draw 0.35s 0.9s ease-out both; }
 
 /* ---- Modal de celebración (#1, #2) ---- */
-.an-modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(10, 20, 40, 0.55); }
-.an-modal-caja { position: relative; width: min(420px, 100%); max-height: calc(100vh - 32px); overflow: auto; border-radius: 20px; background: var(--superficie); color: var(--tinta); padding: 20px 18px 18px; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); animation: an-modal-in 0.28s cubic-bezier(0.3, 1.4, 0.6, 1) both; }
+/* Siempre centrado en la ventana visible (portal a body, D-40). Empieza debajo del encabezado,
+   que queda por encima (z-70) para que se vea el odómetro del saldo. */
+.an-modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; height: 100vh; height: 100dvh; padding: calc(env(safe-area-inset-top) + 72px) 16px calc(env(safe-area-inset-bottom) + 16px); background: rgba(10, 20, 40, 0.55); overscroll-behavior: contain; }
+.an-modal-caja { position: relative; width: min(420px, 100%); max-height: 100%; overflow: auto; border-radius: 20px; background: var(--superficie); color: var(--tinta); padding: 20px 18px 18px; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); animation: an-modal-in 0.28s cubic-bezier(0.3, 1.4, 0.6, 1) both; }
 @keyframes an-modal-in { from { transform: scale(0.9) translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
 .an-escena { margin: 6px auto; max-width: 320px; overflow: hidden; border-radius: 14px; background: var(--azul-100); }
 .an-escena svg { display: block; width: 100%; height: auto; }
@@ -356,3 +358,10 @@
 .an-chip-puntos.baja { background: #fce8e6; color: #b3261e; animation: an-chip-baja 1.2s ease-out both; }
 @keyframes an-chip-sube { 0% { transform: translateY(18px) scale(0.6); opacity: 0; } 25% { transform: translateY(0) scale(1.1); opacity: 1; } 70% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
 @keyframes an-chip-baja { 0% { transform: translateY(-10px) scale(0.6); opacity: 0; } 25% { transform: translateY(0) scale(1.1); opacity: 1; } 70% { opacity: 1; } 100% { transform: translateY(16px); opacity: 0; } }
+
+/* ---- Encabezado que se oculta al bajar (D-40) ---- */
+.encabezado-ocultable { transition: transform 0.2s ease; }
+.encabezado-ocultable[data-oculto="si"] { transform: translateY(-100%); }
+body[data-celebracion] .encabezado-ocultable { transform: none; }
+/* Anclas y desplazamiento programático: que no queden debajo del encabezado fijo. */
+[id] { scroll-margin-top: calc(env(safe-area-inset-top) + 84px); }

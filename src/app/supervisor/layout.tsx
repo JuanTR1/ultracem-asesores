@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { EncabezadoOcultable } from "@/components/EncabezadoOcultable";
 import { MenuPerfil } from "@/components/MenuPerfil";
 import { NavSupervisor } from "@/components/NavSupervisor";
 import { Pie } from "@/components/Pie";
@@ -32,7 +33,7 @@ export default async function LayoutSupervisor({ children }: LayoutProps<"/super
       </aside>
 
       {/* Móvil y tableta: encabezado + pestañas */}
-      <header className="border-b border-borde bg-superficie lg:hidden">
+      <EncabezadoOcultable className="border-b border-borde bg-superficie lg:hidden">
         <div className="flex items-center gap-3 px-4 py-3">
           <Link href="/supervisor" className="flex shrink-0 items-center gap-3 no-underline" aria-label="Ultracem Asesores, panel del equipo">
             <Image src="/logo-ultracem.png" alt="Ultracem" width={104} height={37} priority className="h-auto w-[104px]" />
@@ -47,7 +48,7 @@ export default async function LayoutSupervisor({ children }: LayoutProps<"/super
           </div>
         </div>
         <NavSupervisor variante="pestanas" />
-      </header>
+      </EncabezadoOcultable>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <main className="flex w-full max-w-[1200px] flex-1 flex-col gap-5 px-4 py-5 lg:px-8 lg:py-7">{children}</main>
