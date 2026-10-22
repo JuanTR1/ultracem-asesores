@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import { guardarPremio, type EstadoFormPremio } from "@/app/supervisor/premios/acciones";
+import { CargaCemi } from "@/components/CargaCemi";
 import { IMAGEN_MAX_BYTES, NOMBRE_TIPO, PERIODOS, TIPOS_PREMIO, type PremioCatalogo } from "@/lib/calculos/catalogo";
 import { ILUSTRACIONES, IlustracionPremio } from "./Ilustraciones";
 
@@ -179,8 +180,8 @@ export function FormularioPremio({ premio, niveles, imagenActual }: { premio?: P
       </fieldset>
 
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={pendiente} className="min-h-11 rounded-control bg-azul px-5 font-semibold text-white hover:bg-azul-hover disabled:opacity-60">
-          {pendiente ? "Guardando…" : premio ? "Guardar cambios" : "Crear premio"}
+        <button type="submit" disabled={pendiente} className="min-h-12 rounded-control bg-azul px-5 font-semibold text-white hover:bg-azul-hover disabled:cursor-wait">
+          {pendiente ? <CargaCemi variante={3} tamano="boton" sobre="azul" mensajes={["Guardando el premio…", "Subiendo la imagen…"]} /> : premio ? "Guardar cambios" : "Crear premio"}
         </button>
         <Link href="/supervisor/premios" className="inline-flex min-h-11 items-center rounded-control border border-borde-fuerte px-5 font-semibold text-tinta no-underline hover:text-tinta">
           Cancelar

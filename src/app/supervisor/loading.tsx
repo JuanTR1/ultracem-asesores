@@ -1,18 +1,6 @@
-import { Esqueleto } from "@/components/Avisos";
+import { CargaCemi } from "@/components/CargaCemi";
 
+/** Carga de las secciones del supervisor (Panel, Zonas, Metas, Ranking, Premios): carretilla en camino (D-38). */
 export default function Cargando() {
-  return (
-    <div aria-busy="true" className="flex flex-col gap-4">
-      <span className="sr-only">Cargando…</span>
-      <Esqueleto className="h-11 w-64" />
-      <Esqueleto className="h-9 w-full" />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Esqueleto className="h-24" />
-        <Esqueleto className="h-24" />
-        <Esqueleto className="h-24" />
-        <Esqueleto className="h-24" />
-      </div>
-      <Esqueleto className="h-80 w-full" />
-    </div>
-  );
+  return <CargaCemi variante={1} mensajes={["Llevando los datos del equipo…", "Cargando la información…", "Ya casi llegamos…"]} className="mt-6" />;
 }

@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { canjearPremio, type EstadoCanjeForm } from "@/app/asesor/[codigo]/canjear/acciones";
 import type { MotivoBloqueo } from "@/lib/calculos/catalogo";
+import { CargaCemi } from "@/components/CargaCemi";
 import { formatoNumero } from "@/lib/formato";
 import { IlustracionPremio } from "./Ilustraciones";
 
@@ -112,9 +113,9 @@ export function TarjetaPremio({ p, saldo, puedeCanjear }: { p: VistaPremio; sald
                 <button
                   type="submit"
                   disabled={pendiente}
-                  className="min-h-11 rounded-control bg-azul px-3 font-semibold text-white hover:bg-azul-hover disabled:opacity-60"
+                  className="min-h-12 rounded-control bg-azul px-3 font-semibold text-white hover:bg-azul-hover disabled:cursor-wait"
                 >
-                  {pendiente ? "Canjeando…" : "Sí, canjear"}
+                  {pendiente ? <CargaCemi variante={3} tamano="boton" sobre="azul" mensajes={["Canjeando…", "Apartando tu premio…"]} /> : "Sí, canjear"}
                 </button>
                 <button type="button" disabled={pendiente} onClick={() => setConfirmando(false)} className="min-h-11 rounded-control border border-borde-fuerte bg-superficie px-3 font-semibold">
                   Cancelar

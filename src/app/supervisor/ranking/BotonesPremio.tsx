@@ -1,5 +1,6 @@
 "use client";
 
+import { CargaCemi } from "@/components/CargaCemi";
 import { useActionState } from "react";
 import { asignarPremio, marcarPremioEntregado, type EstadoPremio } from "./acciones";
 
@@ -23,7 +24,7 @@ export function AsignarPremio({ semana, departamento, puesto, deshabilitado }: {
       <input type="hidden" name="departamento" value={departamento} />
       <input type="hidden" name="puesto" value={puesto} />
       <button type="submit" disabled={guardando || deshabilitado} className={`${boton} bg-azul text-white hover:bg-azul-hover`}>
-        {guardando ? "Asignando…" : "Asignar premio"}
+        {guardando ? <CargaCemi variante={3} tamano="boton" sobre="azul" mensajes={["Asignando…"]} /> : "Asignar premio"}
       </button>
       <Mensaje estado={estado} />
     </form>

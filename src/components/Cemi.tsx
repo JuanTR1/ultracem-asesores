@@ -174,6 +174,8 @@ export function Cemi({
   className,
   decorativo = false,
   marca,
+  x,
+  y,
 }: {
   estado?: EstadoCemi;
   /** Ancho en px (manual: 120 tarjeta principal, 64 mensajes, 32 avisos). */
@@ -183,6 +185,9 @@ export function Cemi({
   decorativo?: boolean;
   /** Logo completo en la franja. Por defecto desde 96 px; por debajo, solo el isotipo. */
   marca?: boolean;
+  /** Posición cuando Cemi va anidado dentro de otro SVG (escenas de carga, D-38). */
+  x?: number;
+  y?: number;
 }) {
   const cumplida = estado === "cumplida";
   const conMarca = marca ?? tamano >= 96;
@@ -196,6 +201,9 @@ export function Cemi({
       viewBox="0 0 200 230"
       width={tamano}
       height={Math.round((tamano * 230) / 200)}
+      x={x}
+      y={y}
+      overflow={x !== undefined ? "visible" : undefined}
       className={className}
       {...a11y}
     >
