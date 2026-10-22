@@ -286,3 +286,13 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
   - **Contador de puntos:** el color ámbar pasa a tokens (`puntos-*`).
   - **Ilustraciones:** Cemi y las ilustraciones de premios conservan sus colores. El logo PNG queda sobre su fondo blanco, como placa, hasta tener una versión clara del logo.
 - **Fecha:** 2026-10-22
+
+## D-42 · Mapa de Colombia completo con Natural Earth
+- **Contexto:** el mapa de Zonas solo dibujaba los 6 departamentos del Caribe con siluetas a mano.
+- **Elección y porqué:**
+  - **Fuente:** Natural Earth Admin 1 – States, Provinces 1:10m (dominio público), descargado solo de su CDN oficial (naciscdn.org) a una carpeta temporal fuera del repo y borrado al terminar.
+  - **Generación:** se filtra Colombia (32 departamentos + Bogotá D.C.) y se simplifica con mapshaper (devDependency, 12 %, conservando todas las formas). `scripts/geo/generar-colombia.mjs` lo proyecta (equirectangular, 40 px/°, corrección cos 4,5°) a paths SVG en `src/lib/geo/colombia.ts` (≈ 28 KB, sin librerías de mapas en el navegador). San Andrés y Providencia va en un recuadro arriba a la izquierda.
+  - **Colores:** los 6 departamentos con asesores conservan el semáforo D-14 (ícono, tooltip, clic a municipios). Los demás, incluidos Antioquia, Bogotá, Valle y Santander aunque tengan ventas nacionales, van en gris con el tooltip «Potenciales · aún sin asesores asignados».
+  - **Vistas:** la inicial se enfoca en el Caribe para que se lea a 375 px; «Ver todo el país» muestra los 33 con solo el ícono de estado en el Caribe.
+  - **Atribución:** «Mapa: Natural Earth» en el pie del mapa, en la leyenda y en el README.
+- **Fecha:** 2026-10-22

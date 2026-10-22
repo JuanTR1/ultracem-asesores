@@ -83,3 +83,6 @@ Los archivos `.env*` están en `.gitignore` (excepto `.env.example`, que va sin 
 5. Verifica `https://<tu-proyecto>.vercel.app/api/health`: `supabaseConfigurado` debe ser `true`.
 
 Flujo de trabajo (D-13): una rama por bloque (`bloque/bN-nombre`) → PR → merge a `main`; Vercel despliega cada push.
+
+## Créditos de datos
+- **Mapa: Natural Earth.** Los departamentos de Colombia del mapa de Zonas salen de Natural Earth Admin 1 – States, Provinces 1:10m (dominio público, naturalearthdata.com). El módulo `src/lib/geo/colombia.ts` se genera con `scripts/geo/generar-colombia.mjs` (allí están los pasos); la descarga no se guarda en el repositorio.
