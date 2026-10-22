@@ -46,7 +46,7 @@ Los archivos `.env*` están en `.gitignore` (excepto `.env.example`, que va sin 
 ## Base de datos en Supabase
 
 1. Crea un proyecto en [Supabase](https://supabase.com) (capa gratuita) y copia la URL, la `anon key` y la `service_role key` (Project Settings → API).
-2. Abre **SQL Editor → New query**, pega el contenido de `supabase/migrations/0001_esquema.sql` y pulsa **Run**; luego haz lo mismo con `0002_guardar_meta_atomica.sql` (cambio de meta e historial en una sola transacción). Crea las tablas, las funciones `es_admin()`, `mi_asesor_id()` y `resumen_nacional()`, y activa RLS en todas las tablas.
+2. Abre **SQL Editor → New query**, pega el contenido de `supabase/migrations/0001_esquema.sql` y pulsa **Run**; luego haz lo mismo con `0002_guardar_meta_atomica.sql` (cambio de meta e historial en una sola transacción) y con `0003_ranking.sql` (premios del ranking semanal, D-25). Crea las tablas, las funciones `es_admin()`, `mi_asesor_id()` y `resumen_nacional()`, y activa RLS en todas las tablas.
 3. En `.env.local` pon `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y `SEED_DEMO_PASSWORD` (contraseña común de los usuarios de demo, mínimo 8 caracteres).
 4. Corre la semilla:
 

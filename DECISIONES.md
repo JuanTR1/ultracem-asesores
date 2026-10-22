@@ -162,3 +162,16 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
   - **Verificado con la API real** (llave de `.env.local`): A12 y A14 obtuvieron su tarea del día con origen «ia» y modelo `gemini-3.5-flash-lite` (5 sugerencias cada una, en ~5–7 s). En otra llamada el primer modelo se colgó y, antes del límite por intento, la tarea cayó a reglas, lo que motivó el límite de 7 s por modelo.
 - **Fecha:** 2026-10-21
 
+## D-25 · Ranking semanal por departamento con premios propuestos (fuera del PRD)
+- **Contexto:** el usuario pidió un ranking semanal con premios. El PRD (§05, RNF-5) prohíbe comparar al vendedor con sus compañeros en su vista; no menciona rankings con premios. **Se aparta del PRD y queda pendiente de aprobación de Ultracem.**
+- **Opciones consideradas:** (a) no hacerlo; (b) ranking nacional visible para todos; (c) ranking por departamento, completo solo para el supervisor, y al asesor solo su propia posición.
+- **Elección y porqué:** **(c)**, aprobado por el usuario.
+  - **Semana:** lunes 00:00 a sábado 23:59:59, hora de America/Bogota (UTC−5). El domingo no cuenta.
+  - **Métrica:** tareas realizadas = sugerencias de la tarea del día con `estado = 'hecha'` y `hecha_en` dentro de la semana. El cálculo recibe una lista de «realizadas», así que las futuras «actividades extra» se sumarán como otra fuente.
+  - **Desempate:** puntos ganados en la semana (`puntos_eventos.fecha` de lunes a sábado); luego, quien completó antes su última tarea; por último, el nombre (orden estable).
+  - **Validez:** solo hay ranking en departamentos con 3 o más asesores (`asesores.departamento_id`). Con la semilla: Atlántico (6), Bolívar (4) y Córdoba (3). Cesar, Magdalena y Sucre no tienen ranking; sus asesores siguen ganando puntos. No hay mínimo de tareas por asesor.
+  - **Premios propuestos del top 3:** 1.º tarjeta de regalo Dollarcity de $60.000; 2.º bono de 50 % de descuento en gasolina (tope $80.000, válido 30 días); 3.º bono de 20 % de descuento en una boleta de cine. **La tarjeta Dollarcity es un premio monetario**, en tensión con el PRD §02 (los puntos no se convierten en dinero): por eso todo queda como propuesta, con el aviso «Premios propuestos · pendientes de aprobación de Ultracem» y sin pagos reales.
+  - **Privacidad (RNF-5):** el ranking se calcula al vuelo en el servidor con el cliente de servicio. El supervisor ve la tabla completa. Al asesor solo le llega su departamento, si hay ranking, su puesto y su número de tareas, más sus propios premios; ningún nombre ni cifra de compañeros (probado en la función y en el HTML de la página).
+  - **Premios:** solo el supervisor los asigna y entrega, y solo en semanas cerradas; el asesor premiado sale del recálculo del servidor, no del formulario. Se guardan en `premios_semanales` (migración 0003, únicos por semana, departamento y puesto, y por semana, departamento y asesor). Sin la tabla, el ranking se ve y «Asignar premio» queda deshabilitado con un aviso.
+- **Fecha:** 2026-10-21
+
