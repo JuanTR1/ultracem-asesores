@@ -10,7 +10,7 @@ export type ColumnaZona = { nombre: string; cumplimiento: number | null };
 
 const estado = (c: number | null) => (c === null ? "sin" : c >= 1 ? "ok" : c >= 0.8 ? "riesgo" : "critico");
 const COLOR = { ok: "#2E9E4F", riesgo: "#F29D0B", critico: "#D93025", sin: "#9AA1A9" } as const;
-const TEXTO = { ok: "#17663A", riesgo: "#8A4B00", critico: "#B3261E", sin: "#556070" } as const;
+const TEXTO = { ok: "var(--ok-texto)", riesgo: "var(--riesgo-texto)", critico: "var(--critico-texto)", sin: "var(--texto-2)" } as const;
 const ETIQUETA = { ok: "✓ Cumple", riesgo: "⚠ En riesgo", critico: "✕ Crítico", sin: "− Sin dato" } as const;
 
 /**
@@ -47,10 +47,10 @@ export function ColumnasZonas({ zonas }: { zonas: ColumnaZona[] }) {
               <rect x={x} y={y} width={ancho} height={h} fill="#A4ABB3" />
               <rect x={x} y={y} width={ancho} height="6" fill={COLOR[e]} />
             </g>
-            <text className="an-etiqueta" style={{ animationDelay: `${0.8 + i * 0.08}s` }} x={x + ancho / 2} y={y - 8} textAnchor="middle" fontWeight="800" fontSize="14" fill="#14213D">
+            <text className="an-etiqueta" style={{ animationDelay: `${0.8 + i * 0.08}s` }} x={x + ancho / 2} y={y - 8} textAnchor="middle" fontWeight="800" fontSize="14" fill="var(--tinta)">
               {formatoPorcentaje(z.cumplimiento, 0)}
             </text>
-            <text x={x + ancho / 2} y={base + 16} textAnchor="middle" fontWeight="700" fontSize="11" fill="#17202B">
+            <text x={x + ancho / 2} y={base + 16} textAnchor="middle" fontWeight="700" fontSize="11" fill="var(--tinta)">
               {z.nombre}
             </text>
             <text x={x + ancho / 2} y={base + 31} textAnchor="middle" fontWeight="600" fontSize="10" fill={TEXTO[e]}>

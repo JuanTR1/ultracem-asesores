@@ -102,7 +102,7 @@ export default async function Canjear({ params, searchParams }: PageProps<"/ases
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-[13px] font-semibold text-texto-2">Saldo para canjear</p>
-            <p className="cifra text-[40px] font-bold leading-none text-[#A65200] tabular-nums">
+            <p className="cifra text-[40px] font-bold leading-none text-puntos-texto tabular-nums">
               <span aria-hidden="true">★ </span>
               {formatoNumero(g.saldo)} <span className="text-lg">pts</span>
             </p>

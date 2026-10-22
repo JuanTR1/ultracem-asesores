@@ -275,3 +275,59 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
   - **Encabezado con el recuadro abierto:** con `body[data-celebracion]` el encabezado se muestra y queda por encima del overlay (z-70 frente a 60) para que se vea el odómetro del saldo. El foco sigue atrapado en el recuadro.
   - **Anclas:** `[id] { scroll-margin-top }` evita que queden debajo del encabezado.
 - **Fecha:** 2026-10-22
+
+## D-41 · Modo oscuro con selector en el menú de perfil
+- **Contexto:** el usuario pidió modo oscuro para asesor y supervisor.
+- **Elección y porqué:** el menú de perfil tiene «Tema: Claro · Oscuro · Automático». La elección se guarda en la cookie `tema`.
+  - **Sin parpadeo:** el layout raíz lee la cookie en el servidor y pone `data-theme` en `<html>`; «Automático» no pone nada y manda `prefers-color-scheme`.
+  - **Colores:** todo sale de los tokens de `globals.css`, con su versión oscura (fondo #0D1420, tarjeta #162030, texto #E7ECF3, semáforos con texto claro sobre fondos profundos, AA).
+  - **Azul de marca:** se aclara a #2F6FBF para fondos y botones con texto blanco; como texto usa #8DB8F0 (`.text-azul` y enlaces).
+  - **Amarillo:** sobre amarillo el texto siempre es oscuro.
+  - **Contador de puntos:** el color ámbar pasa a tokens (`puntos-*`).
+  - **Ilustraciones:** Cemi y las ilustraciones de premios conservan sus colores. El logo PNG queda sobre su fondo blanco, como placa, hasta tener una versión clara del logo.
+- **Fecha:** 2026-10-22
+
+## D-42 · Mapa de Colombia completo con Natural Earth
+- **Contexto:** el mapa de Zonas solo dibujaba los 6 departamentos del Caribe con siluetas a mano.
+- **Elección y porqué:**
+  - **Fuente:** Natural Earth Admin 1 – States, Provinces 1:10m (dominio público), descargado solo de su CDN oficial (naciscdn.org) a una carpeta temporal fuera del repo y borrado al terminar.
+  - **Generación:** se filtra Colombia (32 departamentos + Bogotá D.C.) y se simplifica con mapshaper (devDependency, 12 %, conservando todas las formas). `scripts/geo/generar-colombia.mjs` lo proyecta (equirectangular, 40 px/°, corrección cos 4,5°) a paths SVG en `src/lib/geo/colombia.ts` (≈ 28 KB, sin librerías de mapas en el navegador). San Andrés y Providencia va en un recuadro arriba a la izquierda.
+  - **Colores:** los 6 departamentos con asesores conservan el semáforo D-14 (ícono, tooltip, clic a municipios). Los demás, incluidos Antioquia, Bogotá, Valle y Santander aunque tengan ventas nacionales, van en gris con el tooltip «Potenciales · aún sin asesores asignados».
+  - **Vistas:** la inicial se enfoca en el Caribe para que se lea a 375 px; «Ver todo el país» muestra los 33 con solo el ícono de estado en el Caribe.
+  - **Atribución:** «Mapa: Natural Earth» en el pie del mapa, en la leyenda y en el README.
+- **Fecha:** 2026-10-22
+
+## D-43 · La barra de la misión diaria es el camión mixer
+- **Contexto:** el usuario pidió que el avance de la tarea del día se vea con el camión mixer de la animación #2.
+- **Elección y porqué:** la tarjeta azul de la tarea, en Inicio y en Tarea, usa `BarraMixer` a todo el ancho, debajo de Cemi.
+  - **Animación:** al cargar queda quieta en el valor actual. Cuando cambia, por ejemplo al completar una misión, el camión vierte cemento desde el % anterior hasta el nuevo y se detiene ahí.
+  - **Valor anterior:** el último valor mostrado se guarda al terminar la animación, no al empezar, para que el doble montaje de React en desarrollo no la anule.
+  - **Color de la cabina:** sobre la tarjeta azul la cabina del camión va clara para que se distinga.
+  - **Accesibilidad:** `role="progressbar"` con `aria-valuenow` final; con movimiento reducido el cambio es directo.
+- **Fecha:** 2026-10-22
+
+## D-44 · Borde de estado en las tarjetas de clientes
+- **Contexto:** que el estado de cada cliente se vea de un vistazo al recorrer la lista.
+- **Elección y porqué:** cada tarjeta de Clientes lleva un borde izquierdo de 4 px con el relleno del semáforo: rojo (riesgo crítico), ámbar (en seguimiento), verde (al día) y el azul de marca para los potenciales. Usa variables, así funciona igual en modo oscuro, y la insignia con ícono y texto sigue diciendo el estado.
+- **Fecha:** 2026-10-22
+
+## D-45 · Avisos de Cemi: campanita, Web Push y reloj en Supabase
+- **Contexto:** el usuario aprobó avisos de Cemi para asesores y supervisor (canal C).
+- **Elección y porqué:**
+  - **Canales:**
+    - **Campanita:** va en el encabezado, con contador e historial, y funciona siempre, incluso sin llaves.
+    - **Web Push:** usa un service worker (`public/sw.js`) y la librería `web-push` en el servidor, con llaves VAPID por variables de entorno (`npm run vapid` las genera; nunca en archivos de git).
+    - **App instalable:** `manifest.webmanifest` con íconos de Cemi generados del componente real (`npm run iconos`), necesario para recibir avisos en iPhone.
+    - **Permiso del navegador:** no se pide al cargar. Primero Cemi pregunta «¿Te aviso cuando tengas la tarea lista?» y solo con «Sí, avísame» se pide.
+  - **Tipos:**
+    - Asesor: 1 tarea lista (7:30), 3 racha en riesgo (16:00, si no hay misiones hoy), 4 a 100 puntos o menos del siguiente nivel (12:00), 5 premio desbloqueado no canjeado que alcanza con el saldo (12:00), 6 estado del canje y 8 premio semanal (inmediatos).
+    - Supervisor: 11 canjes por aprobar (12:00) y 12 asignar premios (lunes 8:00).
+  - **Reglas** (`src/lib/notificaciones/reglas.ts`, con pruebas):
+    - Máximo 3 por usuario y día. Los inmediatos cuentan pero siempre pasan.
+    - Push solo de 7:00 a 19:00 de lunes a sábado (Bogotá). Lo inmediato fuera de horario o silenciado queda en la campanita sin push.
+    - Sin repetir la misma clave el mismo día (único en la tabla).
+    - Se respetan «Pausar todo» y los tipos silenciados (página «Avisos de Cemi», desde el menú de perfil o la campanita).
+  - **Textos:** plantillas fijas con 3 o más variaciones por tipo, elegidas de forma estable por usuario y día (sin IA). Tono de Cemi, cercano y sin regaño. Una prueba vigila que no aparezcan palabras de regaño ni de comparación con compañeros. El premio semanal solo dice «Quedaste N.º en tu departamento».
+  - **Reloj:** `pg_cron` + `pg_net` en Supabase llaman a `/api/cron/notificaciones` con `Authorization: Bearer CRON_SECRET`. La URL y el secreto se leen de Vault (`app_url`, `cron_secret`), no van en la migración. Los trabajos van en UTC: 12:30, 17:00 y 21:00 de lunes a sábado, y 13:00 los lunes.
+  - **Base de datos:** migración 0005, idempotente. RLS: cada usuario lee lo suyo y solo el servidor escribe. Probada en PGlite sin pg_cron ni pg_net, que la migración omite donde no existen.
+- **Fecha:** 2026-10-22

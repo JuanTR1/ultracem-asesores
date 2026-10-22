@@ -94,7 +94,7 @@ export function TarjetaPremio({ p, saldo, puedeCanjear }: { p: VistaPremio; sald
           <h3 id={tituloId} className="font-texto text-[16px] font-bold leading-snug">
             {p.nombre}
           </h3>
-          <p className="inline-flex items-center gap-1 text-[17px] font-bold text-[#A65200] tabular-nums">
+          <p className="inline-flex items-center gap-1 text-[17px] font-bold text-puntos-texto tabular-nums">
             <span aria-hidden="true">★</span>
             {formatoNumero(p.puntos)} <span className="text-[13px] font-semibold">pts</span>
           </p>

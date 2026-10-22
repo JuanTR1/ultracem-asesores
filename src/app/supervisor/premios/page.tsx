@@ -63,7 +63,7 @@ export default async function Premios({ searchParams }: PageProps<"/supervisor/p
                     {p.aliado_por_confirmar && <Insignia tono="neutro" texto="Aliado por confirmar" />}
                   </div>
                   <p className="text-[14px] tabular-nums">
-                    <strong className="text-[#A65200]">★ {formatoNumero(p.puntos)} pts</strong> · {NOMBRE_TIPO[p.tipo]} · desde {nombreNivel(p.nivel_min)}
+                    <strong className="text-puntos-texto">★ {formatoNumero(p.puntos)} pts</strong> · {NOMBRE_TIPO[p.tipo]} · desde {nombreNivel(p.nivel_min)}
                   </p>
                   <p className="text-[13px] text-texto-2 tabular-nums">
                     Límite {textoLimite(p.limite_cantidad, p.limite_periodo)} por asesor

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { lunesValido, premioDePuesto, validarAsignacion } from "@/lib/calculos/ranking";
 import { cargarRankingSemana } from "@/lib/datos/ranking";
+import { notificar, usuarioDeAsesor } from "@/lib/notificaciones/servidor";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
 import { obtenerSesion } from "@/lib/supabase/sesion";
 
@@ -56,6 +57,16 @@ export async function asignarPremio(_prev: EstadoPremio, formData: FormData): Pr
     console.error("asignarPremio", errIns.message);
     return { ok: false, mensaje: "No pudimos asignar el premio. Intenta de nuevo." };
   }
+  // 8 · Aviso inmediato al asesor premiado (D-45): solo su puesto, sin compararlo con nadie.
+  const destino = await usuarioDeAsesor(db, fila.asesor_id);
+  if (destino)
+    await notificar(db, {
+      usuarioId: destino.id,
+      tipo: "premio_semanal",
+      clave: `premio:${lunes}:${departamentoId}`,
+      datos: { puesto, premio: premio.nombre },
+      url: destino.codigo ? `/asesor/${destino.codigo}/logros` : "/",
+    });
   revalidatePath("/supervisor/ranking");
   revalidatePath("/asesor", "layout");
   return { ok: true, mensaje: `Premio asignado a ${fila.nombre}.` };

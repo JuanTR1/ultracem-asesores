@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { CLAVES_ILUSTRACION } from "@/components/premios/Ilustraciones";
 import { errorPermisoAdmin, estadosDesde, siguienteEstado, validarImagen, validarMotivoRechazo, validarPremio, type AccionCanje, type ErroresPremio } from "@/lib/calculos/catalogo";
 import { AVISO_MIGRACION, esSinTabla } from "@/lib/datos/catalogo";
+import { notificar, usuarioDeAsesor } from "@/lib/notificaciones/servidor";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
 import { obtenerSesion } from "@/lib/supabase/sesion";
 
@@ -145,13 +146,23 @@ export async function gestionarCanje(_prev: EstadoAccion, formData: FormData): P
   const db = crearClienteAdmin();
   if (!db) return { ok: false, mensaje: "El servidor no tiene configurada la llave para guardar." };
   // Solo cambia si sigue en un estado de origen válido (dos supervisores a la vez no lo pisan).
-  const { data, error } = await db.from("canjes").update(cambios).eq("id", id).in("estado", estadosDesde(accion)).select("premio_nombre");
+  const { data, error } = await db.from("canjes").update(cambios).eq("id", id).in("estado", estadosDesde(accion)).select("premio_nombre, asesor_id");
   if (error) {
     if (esSinTabla(error)) return { ok: false, mensaje: AVISO_MIGRACION };
     console.error("gestionarCanje", error.message);
     return { ok: false, mensaje: "No pudimos guardar. Intenta de nuevo." };
   }
   if (!data?.length) return { ok: false, mensaje: "Este canje ya cambió de estado. Recarga la página." };
+  // 6 · Aviso inmediato al asesor (D-45). Si falla, el cambio de estado ya quedó guardado.
+  const destino = await usuarioDeAsesor(db, data[0].asesor_id as string);
+  if (destino)
+    await notificar(db, {
+      usuarioId: destino.id,
+      tipo: "canje_estado",
+      clave: `canje:${id}:${hacia}`,
+      datos: { premio: data[0].premio_nombre as string, estado: hacia as "aprobado" | "rechazado" | "entregado" },
+      url: destino.codigo ? `/asesor/${destino.codigo}/canjear` : "/",
+    });
   refrescar();
   const texto = { aprobar: "aprobado", rechazar: "rechazado: los puntos volvieron al saldo del asesor", entregar: "marcado como entregado" }[accion];
   return { ok: true, mensaje: `Canje de «${data[0].premio_nombre}» ${texto}.` };

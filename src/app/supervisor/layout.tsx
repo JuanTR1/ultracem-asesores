@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { EncabezadoOcultable } from "@/components/EncabezadoOcultable";
+import { Campanita } from "@/components/avisos/Campanita";
 import { MenuPerfil } from "@/components/MenuPerfil";
 import { NavSupervisor } from "@/components/NavSupervisor";
 import { Pie } from "@/components/Pie";
@@ -24,11 +25,14 @@ export default async function LayoutSupervisor({ children }: LayoutProps<"/super
         </Link>
         <NavSupervisor variante="lateral" />
         <div className="mt-auto flex items-center gap-2 px-1">
-          <MenuPerfil nombre={perfil.nombre} rol="Supervisor" abrirHacia="arriba" />
+          <MenuPerfil nombre={perfil.nombre} rol="Supervisor" abrirHacia="arriba" enlaceNotificaciones="/supervisor/avisos" />
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold">{perfil.nombre}</span>
             <span className="block text-[13px] text-texto-2">Supervisor</span>
           </span>
+          <div className="ml-auto">
+            <Campanita enlacePreferencias="/supervisor/avisos" abrirHacia="arriba" />
+          </div>
         </div>
       </aside>
 
@@ -43,8 +47,9 @@ export default async function LayoutSupervisor({ children }: LayoutProps<"/super
               <span className="text-xs text-texto-2">Supervisión</span>
             </span>
           </Link>
-          <div className="ml-auto">
-            <MenuPerfil nombre={perfil.nombre} rol="Supervisor" />
+          <div className="ml-auto flex items-center gap-1">
+            <Campanita enlacePreferencias="/supervisor/avisos" />
+            <MenuPerfil nombre={perfil.nombre} rol="Supervisor" enlaceNotificaciones="/supervisor/avisos" />
           </div>
         </div>
         <NavSupervisor variante="pestanas" />

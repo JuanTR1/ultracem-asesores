@@ -4,6 +4,23 @@ import { useEffect, useId, useRef, useState } from "react";
 import { cerrarSesion } from "@/app/acciones/sesion";
 import { Cemi } from "@/components/Cemi";
 
+type Tema = "claro" | "oscuro" | "auto";
+const TEMAS: { valor: Tema; etiqueta: string }[] = [
+  { valor: "claro", etiqueta: "Claro" },
+  { valor: "oscuro", etiqueta: "Oscuro" },
+  { valor: "auto", etiqueta: "Automático" },
+];
+const leerTema = (): Tema => {
+  const t = document.documentElement.dataset.theme;
+  return t === "claro" || t === "oscuro" ? t : "auto";
+};
+/** Guarda el tema en una cookie (la lee el servidor al pintar) y lo aplica ya, sin recargar (D-41). */
+function aplicarTema(t: Tema) {
+  if (t === "auto") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = t;
+  document.cookie = `tema=${t}; path=/; max-age=31536000; samesite=lax`;
+}
+
 /** Inicial del nombre para el ícono de perfil («Andrea Molina» → «A»). */
 export function inicialDe(nombre: string): string {
   const letra = nombre.trim().charAt(0);
@@ -16,8 +33,20 @@ export function inicialDe(nombre: string): string {
  * prefers-reduced-motion). Al tocarlo abre un menú con el nombre, el rol y «Cerrar sesión»
  * (misma acción de antes, solo este dispositivo). Se cierra con Esc, clic fuera o al elegir.
  */
-export function MenuPerfil({ nombre, rol, abrirHacia = "abajo" }: { nombre: string; rol: string; abrirHacia?: "abajo" | "arriba" }) {
+export function MenuPerfil({
+  nombre,
+  rol,
+  abrirHacia = "abajo",
+  enlaceNotificaciones,
+}: {
+  nombre: string;
+  rol: string;
+  abrirHacia?: "abajo" | "arriba";
+  /** Página de preferencias de avisos (D-45). */
+  enlaceNotificaciones?: string;
+}) {
   const [abierto, setAbierto] = useState(false);
+  const [tema, setTema] = useState<Tema>("auto");
   const contenedor = useRef<HTMLDivElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
   const primerItem = useRef<HTMLButtonElement>(null);
@@ -61,7 +90,10 @@ export function MenuPerfil({ nombre, rol, abrirHacia = "abajo" }: { nombre: stri
         aria-haspopup="menu"
         aria-expanded={abierto}
         aria-controls={idMenu}
-        onClick={() => setAbierto((a) => !a)}
+        onClick={() => {
+          setTema(leerTema());
+          setAbierto((a) => !a);
+        }}
         className="group flex size-12 items-center justify-center rounded-full outline-offset-2 hover:bg-fondo focus-visible:bg-fondo"
       >
         <span
@@ -91,6 +123,34 @@ export function MenuPerfil({ nombre, rol, abrirHacia = "abajo" }: { nombre: stri
               <span className="block text-sm text-texto-2">{rol}</span>
             </span>
           </div>
+          <div role="group" aria-label="Tema" className="border-t border-pista px-2 py-2">
+            <span className="mb-1.5 block text-sm font-semibold text-texto-2">Tema</span>
+            <div className="grid grid-cols-3 gap-1 rounded-control bg-fondo p-1">
+              {TEMAS.map((t) => (
+                <button
+                  key={t.valor}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={tema === t.valor}
+                  onClick={() => {
+                    aplicarTema(t.valor);
+                    setTema(t.valor);
+                  }}
+                  className={`min-h-10 rounded-[9px] px-1 text-[13px] font-semibold ${tema === t.valor ? "bg-superficie text-tinta shadow-sm" : "text-texto-2 hover:text-tinta"}`}
+                >
+                  {t.etiqueta}
+                </button>
+              ))}
+            </div>
+          </div>
+          {enlaceNotificaciones && (
+            <a role="menuitem" href={enlaceNotificaciones} className="flex min-h-11 items-center gap-2 rounded-control border-t border-pista px-2 text-[15px] font-semibold text-tinta no-underline hover:bg-fondo hover:text-tinta">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0" />
+              </svg>
+              Avisos de Cemi
+            </a>
+          )}
           <form action={cerrarSesion} role="none" className="border-t border-pista pt-1">
             <button
               ref={primerItem}

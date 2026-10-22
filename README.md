@@ -38,8 +38,11 @@ Estado del servicio: `GET /api/health` → `{ "ok": true, "version": "0.1.0", "s
 | `SUPABASE_SERVICE_ROLE_KEY` | Solo servidor y semilla. Salta RLS | **No**: nunca con prefijo `NEXT_PUBLIC_` |
 | `GEMINI_API_KEY` | Solo servidor (tarea del día). Sin ella, la tarea sale por reglas | **No** |
 | `GEMINI_MODEL` | Opcional: modelo de Gemini que se prueba primero. Si falla (404, 429, 5xx, > 7 s o respuesta inválida) se prueban en orden `gemini-3.5-flash-lite`, `gemini-flash-lite-latest` y `gemini-3.8-flash` (15 s en total); si ninguno sirve, la tarea sale por reglas. Los fallos se ven en los logs con el prefijo `[tarea-ia]` | No |
-| `CRON_SECRET` | Solo servidor: protege el cron diario `/api/cron/tareas` | **No** |
+| `CRON_SECRET` | Solo servidor: protege el cron diario `/api/cron/tareas` y el reloj de avisos `/api/cron/notificaciones` | **No** |
 | `SEED_DEMO_PASSWORD` | Solo la semilla, en local | **No** |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Navegador: suscripción a los avisos push de Cemi. Sin ella, solo campanita | Sí (es la llave pública) |
+| `VAPID_PRIVATE_KEY` | Solo servidor: firma los avisos push | **No** |
+| `VAPID_SUBJECT` | Solo servidor: contacto del remitente (`mailto:…`) | No |
 
 Los archivos `.env*` están en `.gitignore` (excepto `.env.example`, que va sin valores). Si una llave se filtra, rótala en Supabase o Google AI Studio de inmediato.
 
@@ -83,3 +86,20 @@ Los archivos `.env*` están en `.gitignore` (excepto `.env.example`, que va sin 
 5. Verifica `https://<tu-proyecto>.vercel.app/api/health`: `supabaseConfigurado` debe ser `true`.
 
 Flujo de trabajo (D-13): una rama por bloque (`bloque/bN-nombre`) → PR → merge a `main`; Vercel despliega cada push.
+
+## Créditos de datos
+- **Mapa: Natural Earth.** Los departamentos de Colombia del mapa de Zonas salen de Natural Earth Admin 1 – States, Provinces 1:10m (dominio público, naturalearthdata.com). El módulo `src/lib/geo/colombia.ts` se genera con `scripts/geo/generar-colombia.mjs` (allí están los pasos); la descarga no se guarda en el repositorio.
+
+## Avisos de Cemi (notificaciones)
+Campanita en el encabezado y, si el navegador lo permite, avisos push (Chrome, Edge y Firefox en Android y escritorio; en iPhone solo con la app agregada a la pantalla de inicio). Detalle en DECISIONES D-45.
+
+1. **Migración:** en Supabase → SQL Editor corre `supabase/migrations/0005_notificaciones.sql`. Crea las tablas, activa `pg_cron` y `pg_net` y programa 4 trabajos (hora de Bogotá: 7:30, 12:00 y 16:00 de lunes a sábado, y lunes 8:00).
+2. **Secretos en Vault** (SQL Editor). Usa la URL pública de la app, sin barra final, y el mismo valor de `CRON_SECRET` que tiene Vercel:
+   ```sql
+   select vault.create_secret('https://TU-APP.vercel.app', 'app_url');
+   select vault.create_secret('EL_MISMO_CRON_SECRET_DE_VERCEL', 'cron_secret');
+   ```
+   Para cambiarlos después: `select vault.update_secret((select id from vault.secrets where name = 'app_url'), 'https://nueva-url');`
+3. **Llaves VAPID:** `npm run vapid` imprime el par en pantalla; cópialo a `.env.local` y a Vercel (no lo guardes en archivos del repositorio).
+4. **Vercel → Settings → Environment Variables:** `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (pública), `VAPID_PRIVATE_KEY` (secreta, marcada como «Sensitive»), `VAPID_SUBJECT` (`mailto:…`). Luego **Redeploy**.
+5. **Probar:** menú de perfil → «Avisos de Cemi» → «Activar avisos en este dispositivo» → «Enviarme un aviso de prueba». Para probar el reloj a mano: `curl -X POST -H "Authorization: Bearer <CRON_SECRET>" "https://TU-APP.vercel.app/api/cron/notificaciones?tipo=mediodia"`, o en Supabase `select public.llamar_cron_notificaciones('mediodia');` y luego `select * from net._http_response order by created desc limit 5;`.
