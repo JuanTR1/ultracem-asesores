@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { desacelera, posicionCamion, siguienteVarianteMision } from "@/lib/animaciones";
 import { CamionMixer, EscenaMision, EscenaNivel, MENSAJE_NIVEL, VARIANTE_MISION } from "./Escenas";
 
@@ -105,14 +106,26 @@ export function Celebracion({ pasos, onCerrar }: { pasos: PasoCelebracion[]; onC
 
   useEffect(() => {
     previo.current ??= document.activeElement;
+    // Bloquea el scroll del fondo sin saltar de posición y avisa al encabezado que se muestre (D-40).
+    const html = document.documentElement;
+    // Solo en <html>: si también se bloquea <body>, este pasa a ser contenedor de scroll y el
+    // encabezado sticky deja de verse.
+    const antes = html.style.overflow;
+    html.style.overflow = "hidden";
+    document.body.dataset.celebracion = "1";
+    return () => {
+      html.style.overflow = antes;
+      delete document.body.dataset.celebracion;
+    };
   }, []);
   useEffect(() => {
     boton.current?.focus();
   }, [i]);
 
-  if (!paso) return null;
+  if (!paso || typeof document === "undefined") return null;
   const titulo = paso.tipo === "mision" ? VARIANTE_MISION[variante].titulo : paso.nombre;
-  return (
+  // Portal a <body>: fuera de tarjetas con overflow o transform que romperían el position: fixed.
+  return createPortal(
     <div
       className="an-modal"
       onMouseDown={(e) => {
@@ -185,6 +198,7 @@ export function Celebracion({ pasos, onCerrar }: { pasos: PasoCelebracion[]; onC
           {i + 1 < pasos.length ? "¡Hay más! Seguir" : paso.tipo === "nivel" ? "¡Vamos!" : "Seguir"}
         </button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

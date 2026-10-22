@@ -77,7 +77,7 @@ function Item({ it, puedeMarcar, hechas, total }: { it: ItemVista; puedeMarcar: 
             type="submit"
             disabled={guardando}
             // #7 Mientras guarda, el botón se llena de concreto y encima va la carga de bultos (B15).
-            className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-amarillo px-5 text-[16px] font-bold text-tinta hover:bg-amarillo-borde disabled:cursor-not-allowed disabled:bg-pista ${guardando ? "an-vaciado" : "disabled:text-texto-2"}`}
+            className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-azul px-5 text-[16px] font-bold text-white hover:bg-azul-hover disabled:cursor-not-allowed disabled:bg-pista ${guardando ? "an-vaciado" : "disabled:text-texto-2"}`}
           >
             {guardando ? <CargaCemi variante={3} tamano="boton" mensajes={["Sumando tus puntos…", "Guardando tu misión…"]} /> : `Misión completada · +${puntos} pts`}
           </button>

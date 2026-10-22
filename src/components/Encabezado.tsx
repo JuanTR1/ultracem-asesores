@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Odometro } from "@/components/animaciones/Odometro";
+import { EncabezadoOcultable } from "@/components/EncabezadoOcultable";
 import { MenuPerfil } from "@/components/MenuPerfil";
 import { formatoNumero } from "@/lib/formato";
 
@@ -50,7 +51,7 @@ export function Encabezado({
   claveContador?: string;
 }) {
   return (
-    <header className="border-b border-borde bg-superficie">
+    <EncabezadoOcultable className="border-b border-borde bg-superficie">
       <div className="mx-auto flex w-full max-w-5xl items-center gap-2 px-4 py-2 sm:gap-3">
         <Link href="/" className="flex min-w-0 shrink items-center gap-2 no-underline sm:gap-3" aria-label="Ultracem Asesores, inicio">
           <Image src="/logo-ultracem.png" alt="Ultracem" width={104} height={37} priority className="h-auto w-[84px] shrink-0 sm:w-[104px]" />
@@ -67,6 +68,6 @@ export function Encabezado({
           </div>
         )}
       </div>
-    </header>
+    </EncabezadoOcultable>
   );
 }
