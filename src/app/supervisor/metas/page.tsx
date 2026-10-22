@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AvisoMuestra, TarjetaError, TarjetaVacia } from "@/components/Avisos";
 import { DesplazarAAncla } from "@/components/DesplazarAAncla";
 import { SemaforoAsesor } from "@/components/Semaforo";
@@ -14,7 +15,8 @@ const valorCampo = (campo: string, v: number | null) =>
   v === null ? "—" : campo === "participacion_objetivo" ? formatoPorcentaje(v) : formatoNumero(v);
 
 /** RF-A5: definir las metas de cada asesor (participación objetivo y clientes objetivo) con recálculo. */
-export default async function Metas() {
+export default async function Metas({ searchParams }: PageProps<"/supervisor/metas">) {
+  const { dep } = await searchParams;
   const carga = await cargarDatosSupervisor();
   if (carga.estado === "error" || carga.estado === "sin-configurar")
     return <TarjetaError titulo="No pudimos cargar las metas" mensaje="Revisa tu conexión e intenta de nuevo." reintentarHref="/supervisor/metas" />;
@@ -22,7 +24,10 @@ export default async function Metas() {
 
   const d = carga.datos;
   const nombrePorId = new Map(d.resumen.asesores.map((a) => [a.id, a.nombre]));
-  const asesores = [...d.resumen.asesores].sort((a, b) => a.departamento.localeCompare(b.departamento, "es") || a.nombre.localeCompare(b.nombre, "es"));
+  // Filtro por departamento (D-31): se recuerda en la URL (?dep=BOL).
+  const deps = d.resumen.departamentos.filter((x) => d.resumen.asesores.some((a) => a.departamento_id === x.id)).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  const depSel = deps.find((x) => x.codigo === (typeof dep === "string" ? dep.toUpperCase() : "")) ?? null;
+  const asesores = [...d.resumen.asesores].filter((a) => !depSel || a.departamento_id === depSel.id).sort((a, b) => a.departamento.localeCompare(b.departamento, "es") || a.nombre.localeCompare(b.nombre, "es"));
   const metaTotal = asesores.reduce((s, a) => s + a.metaT, 0);
 
   return (
@@ -30,11 +35,28 @@ export default async function Metas() {
       <div>
         <h1 className="text-[34px] font-bold leading-[1.05] lg:text-[44px]">Metas</h1>
         <p className="mt-1 text-texto-2">
-          Define lo que se espera de cada asesor. Meta en toneladas = participación objetivo × mercado de su zona. Suma actual de metas: {formatoToneladas(metaTotal)} (referencia del PRD: 55.000 t al mes × 7 meses = 385.000 t).
+          Define lo que se espera de cada asesor. Meta en toneladas = participación objetivo × mercado de su zona. Suma de metas{depSel ? ` en ${depSel.nombre}` : ""}: {formatoToneladas(metaTotal)} (referencia del PRD: 55.000 t al mes × 7 meses = 385.000 t).
         </p>
       </div>
       <AvisoMuestra />
       <DesplazarAAncla />
+      <nav aria-label="Filtrar por departamento" className="-mx-1 flex flex-wrap gap-2 px-1">
+        {[{ codigo: null as string | null, nombre: "Todos" }, ...deps.map((x) => ({ codigo: x.codigo as string | null, nombre: x.nombre }))].map((x) => {
+          const activo = (depSel?.codigo ?? null) === x.codigo;
+          return (
+            <Link
+              key={x.codigo ?? "todos"}
+              href={x.codigo ? `/supervisor/metas?dep=${x.codigo}` : "/supervisor/metas"}
+              aria-current={activo ? "page" : undefined}
+              scroll={false}
+              className={`inline-flex min-h-11 items-center rounded-full border px-4 text-[15px] font-semibold no-underline ${activo ? "border-azul bg-azul text-white hover:text-white" : "border-borde-fuerte bg-superficie text-tinta hover:border-azul hover:text-tinta"}`}
+            >
+              {x.nombre}
+            </Link>
+          );
+        })}
+      </nav>
+      {typeof dep === "string" && dep !== "" && !depSel && <p role="status" className="text-sm text-texto-2">Ese departamento no existe; se muestran todos.</p>}
       <div className="grid gap-4 xl:grid-cols-2">
         {asesores.map((a) => (
           <Tarjeta key={a.id} id={a.codigo} aria-labelledby={`titulo-${a.codigo}`} className="scroll-mt-24 target:ring-[3px] target:ring-amarillo">
