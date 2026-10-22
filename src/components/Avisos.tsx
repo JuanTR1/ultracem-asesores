@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EscenaError, EscenaVacio } from "@/components/animaciones/Escenas";
 
 /** RF-0.2: los datos son de muestra (es_muestra). Discreto, siempre visible en vistas con datos. */
 export function AvisoMuestra() {
@@ -33,9 +34,11 @@ export function AvisoComoSupervisor({ nombre }: { nombre: string }) {
 /** Error amable con «Reintentar» (recarga la ruta actual). */
 export function TarjetaError({ titulo, mensaje, reintentarHref }: { titulo: string; mensaje: string; reintentarHref: string }) {
   return (
-    <section role="alert" className="rounded-tarjeta border border-critico-texto/30 bg-critico-fondo p-4">
-      <h2 className="text-xl font-bold text-critico-texto">{titulo}</h2>
-      <p className="mt-1">{mensaje}</p>
+    <section role="alert" className="flex flex-col items-center rounded-tarjeta border border-critico-texto/30 bg-critico-fondo p-4 text-center">
+      {/* #11 Error: cae un cono de obra junto a Cemi (D-39). */}
+      <EscenaError />
+      <h2 className="an-aparece text-xl font-bold text-critico-texto">{titulo}</h2>
+      <p className="an-aparece mt-1">{mensaje} Tus datos están a salvo.</p>
       <Link
         href={reintentarHref}
         className="mt-3 inline-flex min-h-11 items-center rounded-control bg-azul px-4 font-semibold text-white no-underline hover:bg-azul-hover hover:text-white"
@@ -49,14 +52,16 @@ export function TarjetaError({ titulo, mensaje, reintentarHref }: { titulo: stri
 /** Estado vacío con siguiente paso. */
 export function TarjetaVacia({ titulo, mensaje }: { titulo: string; mensaje: string }) {
   return (
-    <section className="rounded-tarjeta border border-dashed border-borde-fuerte bg-superficie p-6 text-center">
-      <h2 className="text-xl font-bold">{titulo}</h2>
-      <p className="mt-1 text-texto-2">{mensaje}</p>
+    <section className="flex flex-col items-center rounded-tarjeta border border-dashed border-borde-fuerte bg-superficie p-6 text-center">
+      {/* #11 Vacío: Cemi entra con la carretilla (D-39). */}
+      <EscenaVacio />
+      <h2 className="an-aparece text-xl font-bold">{titulo}</h2>
+      <p className="an-aparece mt-1 text-texto-2">{mensaje}</p>
     </section>
   );
 }
 
-/** Bloque gris para estados de carga (skeleton). */
+/** #18 Cemento fraguando: bloque de carga para partes de una página (D-39). */
 export function Esqueleto({ className = "" }: { className?: string }) {
-  return <div aria-hidden="true" className={`animate-pulse rounded-control bg-pista ${className}`} />;
+  return <div aria-hidden="true" className={`an-fraguando ${className}`} />;
 }

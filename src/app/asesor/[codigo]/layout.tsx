@@ -32,6 +32,7 @@ export default async function LayoutAsesor({ children, params }: LayoutProps<"/a
         // Saldo para canjear del asesor de esta vista (D-33); el título dice también los acumulados.
         puntos={carga?.estado === "ok" ? saldoCanjeable(totalPuntos(carga.datos.puntos), carga.datos.canjes) : null}
         acumulados={carga?.estado === "ok" ? totalPuntos(carga.datos.puntos) : null}
+        claveContador={codigo}
       />
       {asesor ? (
         <>

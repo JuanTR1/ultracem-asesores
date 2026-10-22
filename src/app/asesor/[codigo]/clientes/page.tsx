@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ESTADO_CLIENTE, IconoTono, SemaforoCliente, type Tono } from "@/components/Semaforo";
+import { EscenaVacio } from "@/components/animaciones/Escenas";
+import { IndicadorFiltro } from "@/components/animaciones/Widgets";
 import { EncabezadoSeccion, Tarjeta } from "@/components/ui";
 import type { ClienteCalculado } from "@/lib/calculos/agregados";
 import { cargarDatosAsesor, nombreMesCorto } from "@/lib/datos/cargar";
@@ -17,14 +19,25 @@ const FILTROS: { clave: Filtro; etiqueta: string; tono: Tono | null }[] = [
   { clave: "verde", etiqueta: ESTADO_CLIENTE.verde.plural, tono: ESTADO_CLIENTE.verde.tono },
   { clave: "potencial", etiqueta: ESTADO_CLIENTE.potencial.plural, tono: ESTADO_CLIENTE.potencial.tono },
 ];
-/** Filtro activo «iluminado» en su color: fondo suave + borde + texto (contraste AA). */
-const ACTIVO: Record<Tono | "todos", string> = {
-  todos: "border-azul bg-azul text-white hover:text-white",
-  critico: "border-critico-texto bg-critico-fondo text-critico-texto hover:text-critico-texto",
-  riesgo: "border-riesgo-texto bg-riesgo-fondo text-riesgo-texto hover:text-riesgo-texto",
-  ok: "border-ok-texto bg-ok-fondo text-ok-texto hover:text-ok-texto",
-  potencial: "border-azul bg-azul-100 text-azul hover:text-azul",
-  neutro: "border-borde-fuerte bg-pista text-tinta hover:text-tinta",
+/**
+ * Filtro activo «iluminado» en su color (contraste AA). El fondo y el borde los pone el indicador
+ * que se desliza (#9, D-39); el filtro activo solo cambia el color del texto.
+ */
+const INDICADOR: Record<Tono | "todos", string> = {
+  todos: "border-azul bg-azul",
+  critico: "border-critico-texto bg-critico-fondo",
+  riesgo: "border-riesgo-texto bg-riesgo-fondo",
+  ok: "border-ok-texto bg-ok-fondo",
+  potencial: "border-azul bg-azul-100",
+  neutro: "border-borde-fuerte bg-pista",
+};
+const TEXTO_ACTIVO: Record<Tono | "todos", string> = {
+  todos: "text-white hover:text-white",
+  critico: "text-critico-texto hover:text-critico-texto",
+  riesgo: "text-riesgo-texto hover:text-riesgo-texto",
+  ok: "text-ok-texto hover:text-ok-texto",
+  potencial: "text-azul hover:text-azul",
+  neutro: "text-tinta hover:text-tinta",
 };
 const COLOR_ICONO: Record<Tono, string> = {
   critico: "text-critico-texto",
@@ -71,7 +84,8 @@ export default async function ClientesAsesor({ params, searchParams }: PageProps
           titulo="Clientes por estado"
           ayuda={`Al día, en seguimiento o en riesgo crítico según lo que compró en ${nombreMesCorto(d.meses[d.meses.length - 1])} frente a su promedio de los 3 meses anteriores. Toca un cliente para ver su historial.`}
         />
-        <nav aria-label="Filtrar por estado" className="mb-3 flex flex-wrap gap-2">
+        <nav aria-label="Filtrar por estado" className="-mx-1 mb-3 overflow-x-auto rounded-full bg-fondo p-1">
+          <IndicadorFiltro activo={filtro} claseActiva={INDICADOR[FILTROS.find((f) => f.clave === filtro)?.tono ?? "todos"]}>
           {FILTROS.map((f) => {
             const n = d.clientes.filter((c) => coincide(c, f.clave)).length;
             const activo = f.clave === filtro;
@@ -81,8 +95,8 @@ export default async function ClientesAsesor({ params, searchParams }: PageProps
                 href={f.clave === "todos" ? base : `${base}?color=${f.clave}`}
                 scroll={false}
                 aria-current={activo ? "true" : undefined}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] px-3.5 text-sm font-semibold no-underline ${
-                  activo ? ACTIVO[f.tono ?? "todos"] : "border-borde bg-superficie text-tinta hover:text-tinta"
+                className={`relative z-[1] inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-[1.5px] border-transparent px-3.5 text-sm font-semibold no-underline ${
+                  activo ? TEXTO_ACTIVO[f.tono ?? "todos"] : "text-tinta hover:text-tinta"
                 }`}
               >
                 {f.tono && (
@@ -94,17 +108,26 @@ export default async function ClientesAsesor({ params, searchParams }: PageProps
               </Link>
             );
           })}
+          </IndicadorFiltro>
         </nav>
         {d.clientes.length === 0 ? (
-          <p className="rounded-control border border-dashed border-borde-fuerte p-4 text-center text-texto-2">Aún no tienes clientes asignados.</p>
+          <div className="flex flex-col items-center rounded-control border border-dashed border-borde-fuerte p-4 text-center">
+            <EscenaVacio />
+            <p className="an-aparece text-texto-2">Aún no tienes clientes asignados. Tu supervisor te los asigna.</p>
+          </div>
         ) : lista.length === 0 ? (
-          <p className="rounded-control border border-dashed border-borde-fuerte p-4 text-center text-texto-2">
-            {filtro === "rojo" ? "No tienes clientes en riesgo crítico. ¡Muy bien!" : "No hay clientes en este estado."}
-          </p>
+          <div className="flex flex-col items-center rounded-control border border-dashed border-borde-fuerte p-4 text-center">
+            <EscenaVacio />
+            <p className="an-aparece font-semibold">{filtro === "rojo" ? "No tienes clientes en riesgo crítico. ¡Muy bien!" : "No hay clientes en este estado."}</p>
+            <Link href={base} className="an-aparece mt-2 inline-flex min-h-11 items-center rounded-control bg-azul px-4 font-semibold text-white no-underline hover:bg-azul-hover hover:text-white">
+              Ver todos
+            </Link>
+          </div>
         ) : (
           <ul className="flex flex-col gap-2">
-            {lista.map((c) => (
-              <li key={c.id}>
+            {lista.map((c, i) => (
+              // Entran escalonados al cambiar de filtro (#9, D-39).
+              <li key={`${filtro}-${c.id}`} className="an-entra" style={{ animationDelay: `${Math.min(i, 10) * 40}ms` }}>
                 <details className="group rounded-control border border-borde bg-superficie open:border-azul">
                   <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-3 py-2.5 [&::-webkit-details-marker]:hidden">
                     <span className="min-w-0 flex-1">
