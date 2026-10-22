@@ -21,6 +21,8 @@ const barlowCondensed = Barlow_Condensed({
 export const metadata: Metadata = {
   title: { default: PRODUCTO.nombre, template: `%s · ${PRODUCTO.nombre}` },
   description: PRODUCTO.lema,
+  icons: { apple: "/iconos/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "Asesores", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

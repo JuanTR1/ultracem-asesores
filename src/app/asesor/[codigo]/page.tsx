@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CintaMeta } from "@/components/animaciones/Widgets";
+import { AvisoPrimerUso } from "@/components/avisos/AvisoPrimerUso";
 import Link from "next/link";
 import { AvisoMuestra } from "@/components/Avisos";
 import { CemiDice, HeroTarea, MiAvance, Mosaicos, Recordatorio } from "@/components/asesor/Piezas";
@@ -35,6 +36,7 @@ export default async function InicioAsesor({ params }: PageProps<"/asesor/[codig
         <h1 className="mt-0.5 text-[34px] font-bold leading-[1.05]">Tu meta de hoy</h1>
       </div>
       <HeroTarea cemi={g.cemi} hechas={g.hechas} total={g.total} />
+      <AvisoPrimerUso pregunta="¿Te aviso cuando tengas la tarea lista?" />
       <CemiDice cemi={g.cemi} animo={g.hechas === 0 ? tarea?.mensaje_animo : null} />
       {t.estado === "error" && (
         <section role="alert" className="rounded-tarjeta border border-critico-texto/30 bg-critico-fondo p-4">

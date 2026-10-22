@@ -124,6 +124,9 @@
   --color-riesgo-fondo: var(--riesgo-fondo);
   --color-critico-texto: var(--critico-texto);
   --color-critico-fondo: var(--critico-fondo);
+  --color-ok-relleno: var(--ok-relleno);
+  --color-riesgo-relleno: var(--riesgo-relleno);
+  --color-critico-relleno: var(--critico-relleno);
   --color-puntos-texto: var(--puntos-texto);
   --color-puntos-fondo: var(--puntos-fondo);
   --color-puntos-borde: var(--puntos-borde);

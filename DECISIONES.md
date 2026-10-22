@@ -310,3 +310,24 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
 - **Contexto:** que el estado de cada cliente se vea de un vistazo al recorrer la lista.
 - **Elección y porqué:** cada tarjeta de Clientes lleva un borde izquierdo de 4 px con el relleno del semáforo: rojo (riesgo crítico), ámbar (en seguimiento), verde (al día) y el azul de marca para los potenciales. Usa variables, así funciona igual en modo oscuro, y la insignia con ícono y texto sigue diciendo el estado.
 - **Fecha:** 2026-10-22
+
+## D-45 · Avisos de Cemi: campanita, Web Push y reloj en Supabase
+- **Contexto:** el usuario aprobó avisos de Cemi para asesores y supervisor (canal C).
+- **Elección y porqué:**
+  - **Canales:**
+    - **Campanita:** va en el encabezado, con contador e historial, y funciona siempre, incluso sin llaves.
+    - **Web Push:** usa un service worker (`public/sw.js`) y la librería `web-push` en el servidor, con llaves VAPID por variables de entorno (`npm run vapid` las genera; nunca en archivos de git).
+    - **App instalable:** `manifest.webmanifest` con íconos de Cemi generados del componente real (`npm run iconos`), necesario para recibir avisos en iPhone.
+    - **Permiso del navegador:** no se pide al cargar. Primero Cemi pregunta «¿Te aviso cuando tengas la tarea lista?» y solo con «Sí, avísame» se pide.
+  - **Tipos:**
+    - Asesor: 1 tarea lista (7:30), 3 racha en riesgo (16:00, si no hay misiones hoy), 4 a 100 puntos o menos del siguiente nivel (12:00), 5 premio desbloqueado no canjeado que alcanza con el saldo (12:00), 6 estado del canje y 8 premio semanal (inmediatos).
+    - Supervisor: 11 canjes por aprobar (12:00) y 12 asignar premios (lunes 8:00).
+  - **Reglas** (`src/lib/notificaciones/reglas.ts`, con pruebas):
+    - Máximo 3 por usuario y día. Los inmediatos cuentan pero siempre pasan.
+    - Push solo de 7:00 a 19:00 de lunes a sábado (Bogotá). Lo inmediato fuera de horario o silenciado queda en la campanita sin push.
+    - Sin repetir la misma clave el mismo día (único en la tabla).
+    - Se respetan «Pausar todo» y los tipos silenciados (página «Avisos de Cemi», desde el menú de perfil o la campanita).
+  - **Textos:** plantillas fijas con 3 o más variaciones por tipo, elegidas de forma estable por usuario y día (sin IA). Tono de Cemi, cercano y sin regaño. Una prueba vigila que no aparezcan palabras de regaño ni de comparación con compañeros. El premio semanal solo dice «Quedaste N.º en tu departamento».
+  - **Reloj:** `pg_cron` + `pg_net` en Supabase llaman a `/api/cron/notificaciones` con `Authorization: Bearer CRON_SECRET`. La URL y el secreto se leen de Vault (`app_url`, `cron_secret`), no van en la migración. Los trabajos van en UTC: 12:30, 17:00 y 21:00 de lunes a sábado, y 13:00 los lunes.
+  - **Base de datos:** migración 0005, idempotente. RLS: cada usuario lee lo suyo y solo el servidor escribe. Probada en PGlite sin pg_cron ni pg_net, que la migración omite donde no existen.
+- **Fecha:** 2026-10-22

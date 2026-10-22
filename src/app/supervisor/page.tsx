@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ColumnasZonas } from "@/components/animaciones/Supervisor";
+import { AvisoPrimerUso } from "@/components/avisos/AvisoPrimerUso";
 import { AvisoMuestra, TarjetaError, TarjetaVacia } from "@/components/Avisos";
 import { SemaforoAsesor, SemaforoParticipacion } from "@/components/Semaforo";
 import { BarraProgreso, Cifra, EncabezadoSeccion, Tarjeta } from "@/components/ui";
@@ -30,6 +31,7 @@ export default async function PanelEquipo({ searchParams }: PageProps<"/supervis
       ) : (
         <>
           <AvisoMuestra />
+          <AvisoPrimerUso pregunta="¿Te aviso cuando haya canjes por aprobar y premios por asignar?" />
           <OportunidadNacional d={carga.datos} />
           <CumplimientoPorZona d={carga.datos} />
           <AvanceAsesores d={carga.datos} porBrecha={porBrecha} />

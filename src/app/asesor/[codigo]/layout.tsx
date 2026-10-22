@@ -33,6 +33,7 @@ export default async function LayoutAsesor({ children, params }: LayoutProps<"/a
         puntos={carga?.estado === "ok" ? saldoCanjeable(totalPuntos(carga.datos.puntos), carga.datos.canjes) : null}
         acumulados={carga?.estado === "ok" ? totalPuntos(carga.datos.puntos) : null}
         claveContador={codigo}
+        enlaceAvisos={perfil.rol === "admin" ? "/supervisor/avisos" : `/asesor/${codigo}/avisos`}
       />
       {asesor ? (
         <>
