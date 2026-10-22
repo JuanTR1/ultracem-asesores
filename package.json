@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "seed": "node scripts/seed.mjs",
-    "seed:check": "node scripts/seed.mjs --dry-run"
+    "seed:check": "node scripts/seed.mjs --dry-run",
+    "seed:puntos": "node scripts/puntos-muestra.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -20,6 +21,7 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.3.16",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^24.19.2",
     "@types/react": "^19",

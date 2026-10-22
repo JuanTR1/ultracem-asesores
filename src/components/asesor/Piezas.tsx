@@ -64,7 +64,7 @@ export function Recordatorio({ mensaje, pendientes, href }: { mensaje: string; p
 }
 
 /** Racha, nivel y puntos (tres mosaicos como en el diseño). */
-export function Mosaicos({ racha, nivel, puntos }: { racha: number; nivel: PosicionNivel | null; puntos: number }) {
+export function Mosaicos({ racha, nivel, puntos, saldo }: { racha: number; nivel: PosicionNivel | null; puntos: number; saldo?: number }) {
   // Bordes por tipo (D-28): racha naranja, nivel gris azulado, puntos dorado (2 px, mismos radios).
   const caja = "flex min-w-0 flex-col gap-1 rounded-tarjeta border-2 bg-superficie p-3";
   return (
@@ -89,7 +89,10 @@ export function Mosaicos({ racha, nivel, puntos }: { racha: number; nivel: Posic
           <circle cx="12" cy="12" r="4" />
         </svg>
         <span className="cifra text-[26px] font-bold leading-none">{formatoNumero(puntos)}</span>
-        <span className="text-[13px] text-texto-2">Puntos</span>
+        <span className="text-[13px] leading-tight text-texto-2">Puntos acumulados</span>
+        {typeof saldo === "number" && saldo !== puntos && (
+          <span className="text-[13px] font-semibold leading-tight tabular-nums">{formatoNumero(saldo)} para canjear</span>
+        )}
       </div>
     </div>
   );
@@ -161,7 +164,7 @@ export function CaminoNiveles({ nivel, niveles, puntos }: { nivel: PosicionNivel
   const orden = [...niveles].sort((a, b) => a.puntos_min - b.puntos_min);
   return (
     <Tarjeta aria-labelledby="titulo-camino">
-      <EncabezadoSeccion id="titulo-camino" titulo="Camino de niveles" ayuda="Un nivel cada 200 puntos. Los premios son simbólicos." />
+      <EncabezadoSeccion id="titulo-camino" titulo="Camino de niveles" ayuda="Los niveles se ganan con los puntos acumulados: 1.000, 3.000, 6.000 y 10.000. Canjear premios no te baja de nivel." />
       <ol className="flex flex-col gap-3 md:flex-row md:gap-2">
         {orden.map((n, i) => {
           const superado = i < nivel.indice;

@@ -53,6 +53,7 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
 - **Opciones consideradas:** (a) puntos por acción, con la acción extra «municipio nuevo» y niveles cada 200 puntos; (b) lo mismo sin la acción extra; (c) puntos proporcionales a las toneladas.
 - **Elección y porqué:** **(a)**. Los puntos son: sugerencia hecha 10, cliente recuperado 30, cliente nuevo 50, subir el pedido promedio 20 y municipio nuevo con compra 40. Hay un nivel cada 200 puntos. A pedido del usuario, los nombres de nivel son **de carrera de asesor comercial**: Asesor en formación → Asesor junior → Asesor consolidado → Asesor senior → Asesor élite. Se usa «consolidado» en lugar de solo «Asesor», para que el nivel 3 también se lea como un logro. Los premios son simbólicos (insignias y una mención en el panel del administrador). Este reparto da más puntos a lo que más mueve la participación, y nada se convierte en dinero.
 - **Fecha:** 2026-10-20
+- **Actualización:** los niveles se recalibraron en D-32; el resultado ya no lo elige el asesor y «cliente recuperado» vale 50 desde D-37.
 
 ## D-09 · Racha de lunes a viernes; el sábado suma pero no rompe
 - **Contexto:** El PRD §07 deja abierta la racha: de lunes a viernes o de lunes a sábado.
@@ -204,4 +205,34 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
 ## D-31 · Filtro por departamento en Metas y barra lateral fija
 - **Contexto:** en Metas había que bajar mucho entre 18 asesores, y en Inicio el menú de perfil quedaba lejos al bajar.
 - **Elección y porqué:** chips «Todos» + departamentos con asesores, como enlaces a `?dep=COD` (se puede compartir y recordar; un código inválido muestra todos con aviso). La barra lateral del supervisor es `sticky` con la altura de la ventana en `lg`; en móvil no cambia.
+- **Fecha:** 2026-10-22
+
+## D-32 · Niveles recalibrados por puntos acumulados
+- **Contexto:** con el catálogo, los niveles de 200 en 200 se alcanzaban en días. El usuario aprobó nuevos umbrales.
+- **Elección y porqué:** Asesor en formación 0 · junior 1.000 · consolidado 3.000 · senior 6.000 · élite 10.000 puntos ACUMULADOS (nunca bajan). Se actualizan en la migración 0004 (upsert por `orden`) y en la semilla. El camino de niveles y los mensajes «te faltan N» salen de la tabla `niveles`.
+- **Fecha:** 2026-10-22
+
+## D-33 · Saldo canjeable separado del nivel
+- **Contexto:** canjear premios no debe castigar el nivel.
+- **Elección y porqué:** saldo = acumulados − puntos de canjes no rechazados (en revisión, aprobados y entregados restan; un rechazo devuelve el saldo). El nivel usa solo los acumulados. El contador del encabezado muestra el **saldo para canjear** (es lo que el asesor gasta y lo que mira antes de canjear); su título y el texto para lectores de pantalla dicen también los acumulados. En Inicio y Logros el mosaico «Puntos acumulados» muestra el total y, si difiere, «N para canjear». *Pendiente de aprobación de Ultracem.*
+- **Fecha:** 2026-10-22
+
+## D-34 · Catálogo de puntos editable, ilustraciones propias y fotos en Storage
+- **Contexto:** el supervisor necesita administrar los premios; las tarjetas deben verse bien sin depender de fotos.
+- **Elección y porqué:** tabla `premios_catalogo` (nombre, descripción, tipo merch/experiencia/descuento/donación, puntos, nivel mínimo, límite = cantidad + periodo mes/trimestre/semestre/año/total, cupo de equipo por mes opcional, ilustración o foto, «aliado por confirmar», estado activo/pausado/eliminado). Eliminar es lógico (`estado = eliminado`) para no perder el historial de canjes. Catálogo inicial de 26 premios sembrado en la migración con `on conflict do nothing` (volver a correrla no pisa ediciones). Imagen: galería interna de 26 ilustraciones SVG en la paleta de la app (Cemi donde encaja; sin logos de terceros: Olímpica, Jumbo, Éxito y Junior solo como texto) o foto subida al bucket público `premios` de Supabase Storage (JPG/PNG/WEBP ≤ 2 MB; el servidor valida tipo, tamaño y la firma real del archivo y sube con service_role; no hay políticas de escritura para clientes). `serverActions.bodySizeLimit = 3mb`. Los periodos se cuentan en calendario de Bogotá (UTC−5, como el ranking). *Catálogo pendiente de aprobación de Ultracem; los bonos no son dinero y los aliados están por confirmar.*
+- **Fecha:** 2026-10-22
+
+## D-35 · Canje atómico en la base de datos y flujo de revisión
+- **Contexto:** un canje debe validar nivel, saldo, límite del periodo, cupo del equipo y premio activo sin que dos clics (o dos pestañas) canjeen dos veces.
+- **Elección y porqué:** función `canjear_premio(asesor, premio)` (plpgsql, security definer, ejecutable solo por `service_role`) que toma `pg_advisory_xact_lock` por asesor y luego por premio (orden fijo, sin interbloqueos), revalida todo y registra el canje en la misma transacción. Orden de las reglas, igual en SQL y en `evaluarCanje` (TS): activo → nivel → límite → cupo → saldo. El asesor sale de la sesión, nunca del formulario; el supervisor que abre la vista de un asesor no puede canjear por él. Estados: en revisión → aprobado → entregado; rechazar (con motivo, desde revisión o aprobado) devuelve el saldo. Las transiciones se aplican con `update … where estado in (origen)` para que dos supervisores no se pisen. Confirmación en la propia tarjeta (no `confirm()`). La migración se prueba en PGlite dentro de `npm test` (`@electric-sql/pglite` como dependencia de desarrollo).
+- **Fecha:** 2026-10-22
+
+## D-36 · Puntos de muestra con un ajuste por asesor
+- **Contexto:** la demo necesita asesores en todos los niveles (1 élite, 3 senior, 5 consolidado, 5 junior, 4 en formación) y a Carlos A02 en 2.980 para subir a consolidado en vivo con una visita («cliente nuevo» = +60 → 3.040).
+- **Elección y porqué:** `npm run seed:puntos` (`scripts/puntos-muestra.mjs`) suma UN evento `ajuste_muestra` por asesor (id determinista, `es_muestra = true`, fecha 2026-07-31 para no tocar la racha, los puntos de hoy ni el ranking semanal) igual a objetivo − puntos reales. No borra ni cambia eventos reales; si un asesor ya supera su objetivo, solo se quita su propio ajuste. Idempotente; `--dry-run` muestra el plan sin escribir. Requiere 0004 (admite la acción `ajuste_muestra`). En Logros se lee «Puntos de muestra (demo)».
+- **Fecha:** 2026-10-22
+
+## D-37 · Antitrampa en la tarea y cliente recuperado vale 50 (actualiza D-08)
+- **Contexto:** al marcar una sugerencia, el asesor elegía el resultado (recuperado, nuevo, subir pedido, municipio nuevo), lo que incentivaba declarar el que más puntos daba.
+- **Elección y porqué:** un único botón «Misión completada · +N pts» por sugerencia. Los puntos los decide el SISTEMA según el tipo de misión que asignó (`tarea_items.tipo_accion`): 10 por misión completada + bono del tipo: recuperar → +50, nuevo → +50, municipio sin compra → +40, subir pedido → +20 (sin bono de sábado). En el servidor la acción solo acepta el id del ítem: si llega cualquier otro campo (resultado, tipo, puntos…) se rechaza; sigue siendo una sola vez por ítem (paso pendiente → hecha y única `(tarea_item_id, accion)`). `tarea_items.resultado` guarda el bono que asignó el sistema. **Cliente recuperado pasa de 30 a 50**, igual que nuevo, porque recuperar cuesta lo mismo o más que abrir uno nuevo. Los eventos ya guardados no se tocan. Textos: «+60 pts · cliente recuperado»; en Logros, «Misión completada» y «Bono · …».
 - **Fecha:** 2026-10-22

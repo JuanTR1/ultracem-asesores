@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CaminoNiveles, Mosaicos } from "@/components/asesor/Piezas";
 import { RankingTarjeta } from "@/components/asesor/RankingAsesor";
 import { Cemi } from "@/components/Cemi";
@@ -11,7 +12,11 @@ import { formatoNumero } from "@/lib/formato";
 
 export const metadata: Metadata = { title: "Logros" };
 
-const ACCION: Record<string, string> = { sugerencia_hecha: "Sugerencia hecha", ...ETIQUETA_RESULTADO };
+const ACCION: Record<string, string> = {
+  sugerencia_hecha: "Misión completada",
+  ...Object.fromEntries(Object.entries(ETIQUETA_RESULTADO).map(([k, v]) => [k, `Bono · ${v}`])),
+  ajuste_muestra: "Puntos de muestra (demo)",
+};
 
 /** RF-V4: puntos, racha y camino de niveles. Sin rankings ni comparaciones (RNF-5). */
 export default async function LogrosAsesor({ params }: PageProps<"/asesor/[codigo]/logros">) {
@@ -27,7 +32,16 @@ export default async function LogrosAsesor({ params }: PageProps<"/asesor/[codig
   return (
     <>
       <h1 className="text-[34px] font-bold leading-[1.05]">Logros</h1>
-      <Mosaicos racha={g.racha} nivel={g.nivel} puntos={g.puntos} />
+      <Mosaicos racha={g.racha} nivel={g.nivel} puntos={g.puntos} saldo={g.saldo} />
+      <Link
+        href={`/asesor/${d.asesor.codigo}/canjear`}
+        className="flex min-h-12 items-center justify-between gap-3 rounded-tarjeta border border-azul bg-azul-100 px-4 py-2.5 font-semibold text-tinta no-underline hover:text-tinta"
+      >
+        <span>
+          Tienes <strong className="tabular-nums">{formatoNumero(g.saldo)} puntos</strong> para canjear en el catálogo.
+        </span>
+        <span aria-hidden="true" className="text-azul">→</span>
+      </Link>
       <p className="flex items-center gap-2 rounded-tarjeta border border-amarillo bg-amarillo-100 px-4 py-2.5 text-[15px]">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C76A00" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z" />
@@ -43,12 +57,12 @@ export default async function LogrosAsesor({ params }: PageProps<"/asesor/[codig
         <EncabezadoSeccion
           id="titulo-puntos"
           titulo="Tus puntos recientes"
-          ayuda="Sugerencia hecha 10 · cliente recuperado 30 · cliente nuevo 50 · subir el pedido 20 · primer pedido en un municipio 40. Los puntos no se convierten en dinero."
+          ayuda="Misión completada 10 + bono según el tipo de misión: cliente recuperado 50 · cliente nuevo 50 · municipio sin compra 40 · subir el pedido 20. Los puntos no se convierten en dinero."
         />
         {recientes.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-3 text-center">
             <Cemi estado="atento" tamano={64} decorativo />
-            <p className="text-texto-2">Marca tu primera sugerencia para sumar 10 puntos.</p>
+            <p className="text-texto-2">Completa tu primera misión para sumar puntos.</p>
           </div>
         ) : (
           <ul className="divide-y divide-pista">

@@ -51,7 +51,7 @@ export default async function InicioAsesor({ params }: PageProps<"/asesor/[codig
           href={`${base}/tarea`}
         />
       )}
-      <Mosaicos racha={g.racha} nivel={g.nivel} puntos={g.puntos} />
+      <Mosaicos racha={g.racha} nivel={g.nivel} puntos={g.puntos} saldo={g.saldo} />
       <RankingResumen datos={ranking} href={`${base}/logros`} />
       <section aria-label="Siguiente paso" className="flex flex-col gap-2.5 rounded-tarjeta border border-borde bg-superficie p-4">
         <span className="text-xs font-bold tracking-[0.14em] text-texto-2">SIGUIENTE PASO</span>

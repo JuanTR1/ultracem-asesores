@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-type Icono = "inicio" | "clientes" | "tarea" | "logros";
+type Icono = "inicio" | "clientes" | "tarea" | "logros" | "canjear";
 const ITEMS: { sufijo: string; etiqueta: string; icono: Icono }[] = [
   { sufijo: "", etiqueta: "Inicio", icono: "inicio" },
   { sufijo: "/clientes", etiqueta: "Clientes", icono: "clientes" },
   { sufijo: "/tarea", etiqueta: "Tarea", icono: "tarea" },
   { sufijo: "/logros", etiqueta: "Logros", icono: "logros" },
+  { sufijo: "/canjear", etiqueta: "Canjear", icono: "canjear" },
 ];
 
 function Svg({ nombre }: { nombre: Icono }) {
@@ -16,6 +17,7 @@ function Svg({ nombre }: { nombre: Icono }) {
   if (nombre === "inicio") return <svg {...p}><path d="M3 11l9-8 9 8" /><path d="M5 10v10h14V10" /></svg>;
   if (nombre === "clientes") return <svg {...p}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5" /></svg>;
   if (nombre === "tarea") return <svg {...p}><path d="M9 4h6v3H9z" /><path d="M7 5H5v16h14V5h-2" /><path d="M8.5 13l2.5 2.5 4.5-5" /></svg>;
+  if (nombre === "canjear") return <svg {...p}><rect x="3" y="9" width="18" height="12" rx="1.5" /><path d="M2 9h20M12 9v12" /><path d="M12 9c-2.5-4-6.5-4-6.5-1.5S10 9 12 9c2 0 6.5 0 6.5-1.5S14.5 5 12 9z" /></svg>;
   return <svg {...p}><path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3" /><path d="M12 13v4M9 21h6M10 17h4v4" /></svg>;
 }
 
@@ -31,7 +33,7 @@ export function NavAsesor({ codigo }: { codigo: string }) {
       aria-label="Navegación principal"
       className="fixed inset-x-0 bottom-0 z-20 border-t border-borde bg-superficie pb-[env(safe-area-inset-bottom)] md:static md:border-b md:border-t-0 md:pb-0"
     >
-      <ul className="mx-auto grid max-w-3xl grid-cols-4 px-1 md:flex md:gap-2 md:px-4">
+      <ul className="mx-auto grid max-w-3xl grid-cols-5 px-1 md:flex md:gap-2 md:px-4">
         {ITEMS.map((it) => {
           const href = base + it.sufijo;
           const activo = it.sufijo === "" ? ruta === base : ruta.startsWith(href);

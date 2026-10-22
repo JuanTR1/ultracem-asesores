@@ -1,45 +1,55 @@
 import { describe, expect, it } from "vitest";
-import { estadoCemi, eventosAlMarcar, esResultadoValido, nivelDe, racha, totalPuntos } from "./gamificacion";
+import { esTipoMision, estadoCemi, eventosMision, nivelDe, puntosMision, racha, totalPuntos } from "./gamificacion";
 
 const NIVELES = [
   { orden: 1, nombre: "Asesor en formación", puntos_min: 0, premio_simbolico: "Insignia de bienvenida" },
-  { orden: 2, nombre: "Asesor junior", puntos_min: 200, premio_simbolico: "Insignia «Primeros pasos»" },
-  { orden: 3, nombre: "Asesor consolidado", puntos_min: 400, premio_simbolico: "Insignia «Ritmo constante»" },
-  { orden: 4, nombre: "Asesor senior", puntos_min: 600, premio_simbolico: "Insignia «Referente»" },
-  { orden: 5, nombre: "Asesor élite", puntos_min: 800, premio_simbolico: "Insignia «Élite»" },
+  { orden: 2, nombre: "Asesor junior", puntos_min: 1000, premio_simbolico: "Insignia «Primeros pasos»" },
+  { orden: 3, nombre: "Asesor consolidado", puntos_min: 3000, premio_simbolico: "Insignia «Ritmo constante»" },
+  { orden: 4, nombre: "Asesor senior", puntos_min: 6000, premio_simbolico: "Insignia «Referente»" },
+  { orden: 5, nombre: "Asesor élite", puntos_min: 10000, premio_simbolico: "Insignia «Élite»" },
 ];
 
 describe("puntos (D-08)", () => {
-  it("marcar hecha suma 10; con «cliente nuevo» suma 60", () => {
-    expect(totalPuntos(eventosAlMarcar(null))).toBe(10);
-    expect(totalPuntos(eventosAlMarcar("nuevo"))).toBe(60);
-    expect(totalPuntos(eventosAlMarcar("recuperado"))).toBe(40);
-    expect(totalPuntos(eventosAlMarcar("subir_pedido"))).toBe(30);
-    expect(totalPuntos(eventosAlMarcar("municipio_nuevo"))).toBe(50);
+  it("D-37: los puntos salen del tipo de misión (10 + bono), no del asesor", () => {
+    expect(puntosMision("recuperar")).toBe(60);
+    expect(puntosMision("nuevo")).toBe(60);
+    expect(puntosMision("municipio_sin_compra")).toBe(50);
+    expect(puntosMision("subir_pedido")).toBe(30);
+    expect(eventosMision("recuperar")).toEqual([
+      { accion: "sugerencia_hecha", puntos: 10 },
+      { accion: "recuperado", puntos: 50 },
+    ]);
   });
-  it("solo acepta resultados permitidos", () => {
-    expect(esResultadoValido("nuevo")).toBe(true);
-    expect(esResultadoValido("sugerencia_hecha")).toBe(false);
-    expect(esResultadoValido("dinero")).toBe(false);
-    expect(esResultadoValido(null)).toBe(false);
+  it("solo acepta tipos de misión conocidos", () => {
+    expect(esTipoMision("recuperar")).toBe(true);
+    expect(esTipoMision("recuperado")).toBe(false);
+    expect(esTipoMision("toString")).toBe(false);
+    expect(esTipoMision(null)).toBe(false);
   });
 });
 
-describe("niveles (CA-6.1)", () => {
-  it("190 puntos → Asesor en formación, faltan 10 para Asesor junior", () => {
-    const n = nivelDe(190, NIVELES)!;
+describe("niveles recalibrados por puntos acumulados (CA-6.1, B14)", () => {
+  it("950 puntos → Asesor en formación, faltan 50 para Asesor junior", () => {
+    const n = nivelDe(950, NIVELES)!;
     expect(n.actual.nombre).toBe("Asesor en formación");
     expect(n.siguiente?.nombre).toBe("Asesor junior");
-    expect(n.faltan).toBe(10);
+    expect(n.faltan).toBe(50);
   });
-  it("190 + 60 = 250 → Asesor junior con premio «Primeros pasos»", () => {
-    const n = nivelDe(250, NIVELES)!;
-    expect(n.actual.nombre).toBe("Asesor junior");
-    expect(n.actual.premio_simbolico).toContain("Primeros pasos");
-    expect(n.faltan).toBe(150);
+  it("demo: Carlos en 2.980 (junior, faltan 20) + misión «recuperar» o «nuevo» (60) = 3.040 → Asesor consolidado", () => {
+    const antes = nivelDe(2980, NIVELES)!;
+    expect(antes.actual.nombre).toBe("Asesor junior");
+    expect(antes.faltan).toBe(20);
+    expect(puntosMision("recuperar")).toBe(totalPuntos(eventosMision("nuevo")));
+    const n = nivelDe(2980 + puntosMision("recuperar"), NIVELES)!;
+    expect(n.actual.nombre).toBe("Asesor consolidado");
+    expect(n.actual.premio_simbolico).toContain("Ritmo constante");
+    expect(n.faltan).toBe(2960);
   });
-  it("800+ → Asesor élite, sin siguiente", () => {
-    const n = nivelDe(820, NIVELES)!;
+  it("umbrales exactos 1.000 · 3.000 · 6.000 · 10.000", () => {
+    expect([999, 1000, 2999, 3000, 5999, 6000, 9999, 10000].map((p) => nivelDe(p, NIVELES)!.actual.orden)).toEqual([1, 2, 2, 3, 3, 4, 4, 5]);
+  });
+  it("10.000+ → Asesor élite, sin siguiente", () => {
+    const n = nivelDe(10500, NIVELES)!;
     expect(n.actual.nombre).toBe("Asesor élite");
     expect(n.siguiente).toBeNull();
     expect(n.faltan).toBeNull();

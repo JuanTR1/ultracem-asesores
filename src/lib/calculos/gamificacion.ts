@@ -3,11 +3,12 @@
  * Funciones puras: las fechas entran como «AAAA-MM-DD» (día de Bogotá).
  */
 import type { EstadoCemi } from "@/components/Cemi";
+import type { TipoAccion } from "@/lib/tarea/reglas";
 
-/** Puntos por acción (D-08). */
+/** Puntos por acción (D-08, actualizado en D-37: cliente recuperado vale 50, igual que nuevo). */
 export const PUNTOS = {
   sugerencia_hecha: 10,
-  recuperado: 30,
+  recuperado: 50,
   nuevo: 50,
   subir_pedido: 20,
   municipio_nuevo: 40,
@@ -16,30 +17,51 @@ export type AccionPuntos = keyof typeof PUNTOS;
 export type ResultadoSugerencia = Exclude<AccionPuntos, "sugerencia_hecha">;
 export const RESULTADOS: readonly ResultadoSugerencia[] = ["recuperado", "nuevo", "subir_pedido", "municipio_nuevo"];
 
+/** Nombre corto del bono (para «+60 pts · cliente recuperado» y el historial de Logros). */
 export const ETIQUETA_RESULTADO: Record<ResultadoSugerencia, string> = {
-  recuperado: "Recuperé al cliente",
-  nuevo: "Cliente nuevo",
-  subir_pedido: "Subió el pedido",
-  municipio_nuevo: "Primer pedido en el municipio",
+  recuperado: "cliente recuperado",
+  nuevo: "cliente nuevo",
+  subir_pedido: "pedido más grande",
+  municipio_nuevo: "municipio nuevo",
 };
 
-export function esResultadoValido(x: unknown): x is ResultadoSugerencia {
-  return typeof x === "string" && (RESULTADOS as readonly string[]).includes(x);
+/**
+ * Antitrampa (D-37): el asesor ya no declara el resultado. El bono lo decide el SISTEMA según el
+ * tipo de misión que asignó (tarea_items.tipo_accion): recuperar → recuperado (+50), nuevo → nuevo
+ * (+50), municipio_sin_compra → municipio_nuevo (+40), subir_pedido → subir_pedido (+20).
+ */
+export const BONO_POR_MISION: Record<TipoAccion, ResultadoSugerencia> = {
+  recuperar: "recuperado",
+  nuevo: "nuevo",
+  municipio_sin_compra: "municipio_nuevo",
+  subir_pedido: "subir_pedido",
+};
+
+export function esTipoMision(x: unknown): x is TipoAccion {
+  return typeof x === "string" && Object.prototype.hasOwnProperty.call(BONO_POR_MISION, x);
 }
 
-/** Eventos de puntos que genera marcar una sugerencia como hecha: 10 + el extra del resultado. */
-export function eventosAlMarcar(resultado: ResultadoSugerencia | null): { accion: AccionPuntos; puntos: number }[] {
-  const ev: { accion: AccionPuntos; puntos: number }[] = [{ accion: "sugerencia_hecha", puntos: PUNTOS.sugerencia_hecha }];
-  if (resultado) ev.push({ accion: resultado, puntos: PUNTOS[resultado] });
-  return ev;
+/** Eventos de puntos al completar una misión: 10 por misión completada + el bono de su tipo. */
+export function eventosMision(tipo: TipoAccion): { accion: AccionPuntos; puntos: number }[] {
+  const bono = BONO_POR_MISION[tipo];
+  return [
+    { accion: "sugerencia_hecha", puntos: PUNTOS.sugerencia_hecha },
+    { accion: bono, puntos: PUNTOS[bono] },
+  ];
 }
+
+/** Puntos totales de una misión (lo que muestra el botón «Misión completada · +N pts»). */
+export const puntosMision = (tipo: TipoAccion) => totalPuntos(eventosMision(tipo));
 
 export const totalPuntos = (eventos: readonly { puntos: number }[]) => eventos.reduce((s, e) => s + Number(e.puntos || 0), 0);
 
 export type Nivel = { orden: number; nombre: string; puntos_min: number; premio_simbolico: string };
 export type PosicionNivel = { actual: Nivel; indice: number; siguiente: Nivel | null; faltan: number | null; avance: number };
 
-/** Nivel según los puntos (uno cada 200 en la semilla) y cuánto falta para el siguiente. */
+/**
+ * Nivel según los puntos ACUMULADOS (nunca bajan: canjear premios no los resta, D-32) y cuánto
+ * falta para el siguiente. Umbrales en la tabla niveles: 0 · 1.000 · 3.000 · 6.000 · 10.000.
+ */
 export function nivelDe(puntos: number, niveles: readonly Nivel[]): PosicionNivel | null {
   const orden = [...niveles].sort((a, b) => a.puntos_min - b.puntos_min);
   if (!orden.length) return null;
