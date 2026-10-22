@@ -20,7 +20,7 @@
 | B8 | Cierre: demo de 6 pasos, PR, `v0.1.0` | Hoy | pendiente | B7 | 30 min |
 | B9 | Etapa siguiente (importador, verificación de resultados, etc.) | Siguiente | pendiente | B8 | — |
 | B10 | Etapa siguiente: pantallas del diseño fuera del PRD (stock, producto, cotización, pedidos, venta cerrada) | Siguiente | pendiente | B8 | — |
-| B11 | Ranking semanal por departamento con premios propuestos (D-25, fuera del PRD) | Extra | listo para QA | B6 | — |
+| B11 | Ranking semanal por departamento con premios propuestos (D-25, fuera del PRD) | Extra | aprobado | B6 | — |
 
 Total estimado para hoy: ≈ 9 h 30 min de trabajo (B3 y B4–B6 pueden ir en paralelo entre los dos integrantes tras B2, lo que baja el tiempo real a ≈ 6 h).
 
@@ -374,7 +374,7 @@ Riesgos y notas: el diseño está en `docs/diseno/referencia-ultracem-asesores/p
 ---
 
 ## B11 · Ranking semanal por departamento (rama `bloque/b10-ranking`)
-Estado: listo para QA
+Estado: aprobado (QA 21-oct-2026, docs/qa/QA_B11-ranking.md; defectos menores D1–D3)
 Requisitos que cubre: petición del usuario fuera del PRD (D-25); respeta RNF-5 (la vista del asesor no lo compara con compañeros).
 Depende de: B6
 Objetivo: un ranking semanal por departamento (lunes a sábado, hora de Bogotá) por tareas realizadas, con premios propuestos para el top 3.
