@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { marcarSugerencia, type EstadoMarcar } from "@/app/asesor/[codigo]/acciones";
+import { CargaCemi } from "@/components/CargaCemi";
 import { BONO_POR_MISION, ETIQUETA_RESULTADO, puntosMision } from "@/lib/calculos/gamificacion";
 import { ETIQUETA_ACCION, type TipoAccion } from "@/lib/tarea/reglas";
 
@@ -54,8 +55,7 @@ function Item({ it, puedeMarcar }: { it: ItemVista; puedeMarcar: boolean }) {
             disabled={guardando}
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-amarillo px-5 text-[16px] font-bold text-tinta hover:bg-amarillo-borde disabled:cursor-not-allowed disabled:bg-pista disabled:text-texto-2"
           >
-            {guardando && <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-tinta/30 border-t-tinta" />}
-            {guardando ? "Guardando…" : `Misión completada · +${puntos} pts`}
+            {guardando ? <CargaCemi variante={3} tamano="boton" mensajes={["Sumando tus puntos…", "Guardando tu misión…"]} /> : `Misión completada · +${puntos} pts`}
           </button>
           {estado.ok === false && estado.mensaje && !guardando && (
             <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-control bg-critico-fondo px-3 py-2">

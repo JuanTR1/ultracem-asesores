@@ -1,5 +1,6 @@
 "use client";
 
+import { CargaCemi } from "@/components/CargaCemi";
 import { useActionState, useState } from "react";
 import { metaAsesorT } from "@/lib/calculos/asesor";
 import { formatoNumero, formatoPorcentaje } from "@/lib/formato";
@@ -111,8 +112,7 @@ export function FormularioMeta(p: Props) {
           disabled={guardando || !cambio}
           className="inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-azul px-5 font-bold text-white hover:bg-azul-hover disabled:cursor-not-allowed disabled:bg-pista disabled:text-texto-2"
         >
-          {guardando && <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
-          {guardando ? "Guardando…" : "Guardar y recalcular"}
+          {guardando ? <CargaCemi variante={3} tamano="boton" mensajes={["Guardando la meta…", "Recalculando…"]} /> : "Guardar y recalcular"}
         </button>
         {!cambio && !guardando && <span className="text-sm text-texto-2">Cambia un valor para guardar.</span>}
       </div>

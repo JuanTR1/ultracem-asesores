@@ -1,0 +1,242 @@
+<title>Cargas con Cemi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --azul:#0B4A94; --azul-900:#073266; --azul-100:#E6EEF8; --azul-texto:#0B4A94;
+  --amarillo:#FFC20E; --amarillo-borde:#E5A800; --amarillo-100:#FFF6D6;
+  --fondo:#F4F6F9; --superficie:#FFFFFF; --tinta:#14213D; --texto-2:#4B5563; --borde:#E5E7EB;
+  --suelo:#C9CED5; --sombra:0 1px 2px rgba(20,33,61,.06),0 2px 8px rgba(20,33,61,.08);
+  --f-texto:'Barlow',system-ui,sans-serif; --f-titulo:'Barlow Condensed','Barlow',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --azul-100:#183457; --azul-texto:#8DB8F0; --amarillo-100:#3A3115;
+    --fondo:#0D1420; --superficie:#162030; --tinta:#E7ECF3; --texto-2:#A7B2C1; --borde:#2B3850;
+    --suelo:#3A4352; --sombra:0 2px 10px rgba(0,0,0,.35); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --azul-100:#183457; --azul-texto:#8DB8F0; --amarillo-100:#3A3115;
+  --fondo:#0D1420; --superficie:#162030; --tinta:#E7ECF3; --texto-2:#A7B2C1; --borde:#2B3850;
+  --suelo:#3A4352; --sombra:0 2px 10px rgba(0,0,0,.35); color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.45 var(--f-texto);padding-bottom:96px;overflow-x:hidden}
+h1,h2,h3{font-family:var(--f-titulo);margin:0;line-height:1.1}
+:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.top{background:var(--azul);color:#fff;padding:22px 0 18px}
+.top h1{font-size:2rem;font-weight:800}
+.top p{margin:6px 0 0;max-width:760px;opacity:.92}
+.grid{display:grid;gap:16px;padding-top:20px}
+.card{background:var(--superficie);border:1px solid var(--borde);border-radius:16px;box-shadow:var(--sombra);padding:16px;display:grid;gap:12px;min-width:0}
+.card header{display:flex;gap:10px;align-items:flex-start}
+.num{flex:none;font:800 1rem var(--f-titulo);background:var(--amarillo);color:#14213D;border-radius:8px;padding:4px 8px}
+.card h2{font-size:1.4rem;font-weight:800}
+.card p.d{margin:0;color:var(--texto-2);font-size:.95rem}
+.lbl{font:700 .8rem var(--f-texto);text-transform:uppercase;letter-spacing:.06em;color:var(--texto-2);margin:0 0 6px}
+.demos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.panel{border-radius:14px;padding:16px;min-height:250px;display:grid;place-items:center;border:1px solid var(--borde)}
+.panel.claro{background:#F4F6F9;color:#14213D;--txt2:#4B5563;--suelo-p:#C9CED5}
+.panel.azul{background:#0B4A94;color:#fff;border-color:#0B4A94;--txt2:#DCE7F5;--suelo-p:rgba(255,255,255,.28)}
+.compactos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.cpanel{border-radius:14px;padding:14px;display:grid;gap:10px;border:1px solid var(--borde)}
+.cpanel.claro{background:#F4F6F9;color:#14213D;--txt2:#4B5563;--suelo-p:#C9CED5}
+.cpanel.azul{background:#0B4A94;color:#fff;border-color:#0B4A94;--txt2:#DCE7F5;--suelo-p:rgba(255,255,255,.28)}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid transparent;font:700 1rem var(--f-texto);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn-p{background:var(--azul);color:#fff}.btn-p:hover{background:var(--azul-900)}
+.btn-s{background:transparent;color:var(--azul-texto);border-color:currentColor}.btn-s:hover{background:var(--azul-100)}
+.want{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:12px;background:var(--amarillo-100);font-weight:700;cursor:pointer}
+.want input{width:22px;height:22px;accent-color:var(--azul)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--superficie);border-top:1px solid var(--borde);box-shadow:0 -4px 16px rgba(20,33,61,.12);z-index:40}
+.bar .wrap{display:flex;gap:10px;align-items:center;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+#selTxt{flex:1;min-width:0;font-size:.9rem;color:var(--texto-2)}
+#selFallback{width:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--borde);background:var(--fondo);color:var(--tinta)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- Cargador: versión completa ---- */
+.loader{display:grid;justify-items:center;gap:6px;text-align:center;max-width:300px}
+.loader svg.esc{width:160px;height:auto;display:block;overflow:visible}
+.loader .msg{font:700 1.15rem var(--f-titulo);min-height:1.4em}
+.loader .extra{margin:0;font-size:.9rem;color:var(--txt2);max-width:260px}
+.loader .extra[hidden]{display:none}
+.msg span{display:inline-block;animation:msgin .4s ease-out both}
+@keyframes msgin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* ---- Cargador: versión compacta ---- */
+.mini{display:flex;align-items:center;gap:10px;min-height:56px}
+.mini svg.esc{width:76px;height:auto;flex:none;overflow:visible}
+.mini .msg{font:700 1rem var(--f-texto)}
+.mini .extra{margin:2px 0 0;font-size:.82rem;color:var(--txt2)}
+.mini .extra[hidden]{display:none}
+.boton-carga{min-height:56px;width:100%;border-radius:14px;border:0;background:#0B4A94;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;font:700 1rem var(--f-texto);--txt2:#DCE7F5;--suelo-p:rgba(255,255,255,.28)}
+.cpanel.azul .boton-carga{background:#fff;color:#0B4A94;--txt2:#4B5563;--suelo-p:#C9CED5}
+.boton-carga svg.esc{width:60px;height:auto;overflow:visible}
+.suelo{fill:var(--suelo-p)}
+
+/* #1 Carretilla en camino */
+.tb{transform-box:fill-box;transform-origin:center}
+.c1-paso{animation:paso .6s ease-in-out infinite}
+@keyframes paso{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.c1-rueda{animation:gira .7s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.c1-rayas{animation:rayas .7s linear infinite}
+@keyframes rayas{from{transform:translateX(0)}to{transform:translateX(-24px)}}
+.c1-polvo{animation:polvo 1.4s ease-out infinite;opacity:0}
+.c1-polvo.b{animation-delay:.7s}
+@keyframes polvo{0%{transform:translate(0,0) scale(.4);opacity:.7}100%{transform:translate(-26px,-6px) scale(1.4);opacity:0}}
+/* #2 Trompo mezclando */
+.c2-trompo{animation:gira 1.6s linear infinite}
+.c2-cemi{transform-box:fill-box;transform-origin:50% 100%;animation:balanceo 1.6s ease-in-out infinite}
+@keyframes balanceo{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.c2-gota{animation:gota 1.6s ease-in infinite;opacity:0}
+.c2-gota.b{animation-delay:.8s}
+@keyframes gota{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(22px);opacity:0}}
+/* #3 Pila de bultos */
+.c3-b{animation:apila 2.4s cubic-bezier(.3,1.3,.6,1) infinite both}
+.c3-b.b2{animation-name:apila2}.c3-b.b3{animation-name:apila3}
+@keyframes apila{0%{transform:translateY(-90px);opacity:0}12%{transform:translateY(0);opacity:1}85%{transform:translateY(0);opacity:1}100%{transform:translateY(0);opacity:0}}
+@keyframes apila2{0%,18%{transform:translateY(-90px);opacity:0}30%{transform:translateY(0);opacity:1}85%{transform:translateY(0);opacity:1}100%{opacity:0}}
+@keyframes apila3{0%,36%{transform:translateY(-90px);opacity:0}48%{transform:translateY(0);opacity:1}85%{transform:translateY(0);opacity:1}100%{opacity:0}}
+.c3-cemi{animation:salta 2.4s ease-in-out infinite}
+@keyframes salta{0%,10%,28%,46%,100%{transform:translateY(0)}14%,32%,50%{transform:translateY(-6px)}}
+
+/* Movimiento reducido: Cemi quieto + texto (la pila se ve completa) */
+@media (prefers-reduced-motion:reduce){
+  .loader *,.mini *,.boton-carga *{animation:none!important}
+  .c1-polvo,.c2-gota{display:none}
+}
+html.rm .loader *,html.rm .mini *,html.rm .boton-carga *{animation:none!important}
+html.rm .c1-polvo,html.rm .c2-gota{display:none}
+</style>
+
+<header class="top"><div class="wrap">
+  <h1>Cargas con Cemi · 3 propuestas</h1>
+  <p>Animaciones en bucle para cuando la app se demora (carga de página o sección y acciones lentas, como cuando la IA prepara la tarea del día, que tarda de 5 a 10 s). Cada una tiene una versión completa (160 px) y una compacta (44–56 px), sobre el fondo claro y sobre la tarjeta azul. El texto cambia cada 2,5 s y, si la espera pasa de 8 s, aparece un mensaje tranquilizador.</p>
+  <div class="ctrls" style="margin-top:12px">
+    <button class="btn" id="rmBtn" aria-pressed="false" style="border-color:rgba(255,255,255,.6);color:#fff;background:transparent">Ver versión sin movimiento</button>
+  </div>
+</div></header>
+<main class="wrap"><div class="grid" id="grid"></div></main>
+<div class="bar" role="region" aria-label="Tu selección"><div class="wrap">
+  <button class="btn btn-p" id="copyBtn">Copiar mi selección</button>
+  <span id="selTxt" aria-live="polite">Aún no has elegido ninguna.</span>
+</div></div>
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+let UID=0; const uid=()=>'c'+(++UID);
+/* ---------- Cemi (variante B, copia de src/components/Cemi.tsx) ---------- */
+const AZ="#0B4A94",TI="#17202B",AM="#FFC20E",AMB="#E5A800",BL="#FFFFFF",MJ="#FF8C98";
+const CUERPO="M42,70 Q42,60 56,58 L144,58 Q158,60 158,70 L167,186 Q168,203 150,205 L50,205 Q32,203 33,186 Z";
+const CASCO="M50,64 Q50,16 100,16 Q150,16 150,64 Z";
+const ISO="M64.2,35.0 67.0,34.6 67.7,35.0 67.6,36.0 51.8,59.0 48.9,64.0 47.7,67.0 46.7,73.0 47.6,78.0 49.5,82.0 53.0,86.5 59.0,91.4 66.0,95.2 70.0,96.3 74.0,96.6 77.0,96.5 81.0,95.3 85.0,92.7 89.0,88.7 106.8,63.0 108.0,62.1 109.3,65.0 110.3,73.0 109.3,82.0 108.0,86.4 105.5,92.0 103.1,96.0 98.0,101.9 91.0,107.2 84.0,110.4 80.0,111.5 73.0,112.5 69.0,112.5 62.0,111.4 58.0,110.3 52.0,107.5 48.1,105.0 44.0,101.6 40.7,98.0 35.7,90.0 33.7,85.0 32.6,80.0 32.0,73.0 32.6,67.0 34.8,59.0 36.6,55.0 40.6,49.0 47.0,42.7 55.0,37.8 60.0,36.0ZM84.6,35.0 86.0,34.5 89.0,34.6 97.0,39.8 99.8,42.0 101.0,43.5 101.6,47.0 100.3,50.0 81.2,78.0 77.0,83.9 75.5,85.0 73.0,85.7 70.0,85.1 61.0,79.0 59.8,78.0 58.6,76.0 58.4,73.0 59.7,70.0 80.0,40.4 83.0,36.2Z";
+const PAL="M258.3,67.0 265.0,67.0 266.5,68.0 280.1,100.0 280.2,101.0 279.0,101.5 271.0,101.4 270.0,100.7 267.7,96.0 265.0,95.5 255.0,95.9 252.0,101.4 244.0,101.5 242.6,101.0 242.6,100.0 255.8,69.0 257.0,67.3ZM291.1,67.0 298.0,66.5 303.0,67.7 308.0,70.8 309.9,73.0 310.0,74.0 304.0,78.8 303.0,78.9 300.0,76.6 297.0,75.6 294.0,75.6 291.2,77.0 288.7,80.0 287.8,83.0 287.8,86.0 288.8,89.0 290.0,90.7 292.0,92.3 295.0,93.3 299.0,92.7 303.0,89.8 304.0,89.7 306.0,91.0 310.1,94.0 310.2,95.0 309.5,96.0 307.0,98.6 304.0,100.5 298.0,102.2 292.0,102.1 287.0,100.3 284.0,98.4 280.0,93.7 277.7,87.0 277.7,82.0 278.7,78.0 280.8,74.0 283.4,71.0 287.0,68.5ZM124.5,68.0 125.0,67.5 127.0,67.3 132.0,67.3 133.7,68.0 134.0,86.0 134.5,89.0 136.0,91.8 139.0,93.3 142.0,93.2 144.0,92.2 145.2,91.0 146.0,89.0 146.5,68.0 148.0,67.3 154.0,67.3 156.0,67.8 156.3,76.0 156.3,87.0 155.9,90.0 154.4,95.0 152.4,98.0 149.0,100.4 144.0,102.0 139.0,102.3 134.0,101.5 131.0,100.3 128.0,98.1 125.9,95.0 124.7,92.0 124.3,87.0ZM159.9,68.0 161.0,67.4 167.0,67.3 169.3,68.0 169.6,92.0 171.0,93.0 180.0,93.2 180.7,95.0 180.5,101.0 178.0,101.5 162.0,101.5 160.0,101.0ZM177.9,68.0 180.0,67.3 189.0,67.3 206.0,67.3 207.8,68.0 208.1,73.0 207.8,75.0 206.0,75.7 199.0,75.8 198.0,76.5 197.7,90.0 197.4,101.0 196.0,101.5 191.0,101.5 188.3,101.0 188.0,99.0 187.9,77.0 187.0,75.9 179.0,75.7 178.0,75.2 177.6,74.0ZM209.8,68.0 212.0,67.3 231.0,67.5 236.0,69.8 238.4,72.0 240.1,76.0 240.1,82.0 238.3,86.0 234.1,90.0 240.6,100.0 240.8,101.0 240.0,101.4 237.0,101.5 231.0,101.4 230.0,101.0 224.0,92.2 222.0,91.3 219.7,92.0 219.5,100.0 219.0,101.3 212.0,101.5 209.9,101.0 209.5,73.0ZM313.5,68.0 315.0,67.3 332.0,67.3 339.0,67.3 340.8,68.0 341.0,74.0 340.7,75.0 340.0,75.4 325.0,75.5 323.4,76.0 323.0,77.0 323.1,79.0 324.0,80.3 337.0,80.4 339.0,81.0 339.3,84.0 339.0,87.3 337.0,88.0 326.0,88.0 324.0,88.2 323.2,89.0 323.1,92.0 324.0,93.1 339.0,93.3 341.0,93.8 341.3,97.0 341.0,101.0 340.0,101.5 332.0,101.5 315.0,101.5 313.6,101.0 313.3,95.0ZM344.6,68.0 346.0,67.3 353.0,67.3 355.0,67.8 361.4,78.0 362.0,78.8 363.0,79.1 369.6,69.0 371.0,67.5 379.0,67.3 380.8,68.0 381.0,100.0 380.0,101.4 372.0,101.3 371.3,100.0 371.3,96.0 371.0,84.4 369.7,85.0 363.0,94.7 362.0,94.6 361.5,94.0 355.0,84.5 354.2,85.0 354.0,86.0 354.0,100.0 353.7,101.0 352.0,101.5 348.0,101.5 346.0,101.5 344.7,101.0ZM220.0,75.8 219.5,78.0 219.5,82.0 220.0,83.2 227.0,83.4 229.0,82.6 230.2,81.0 230.4,80.0 230.2,78.0 229.0,76.6 226.0,75.6ZM261.0,80.3 258.8,85.0 258.4,87.0 259.0,87.8 262.0,88.0 264.0,87.5 264.2,86.0 262.1,81.0Z";
+const POSES={
+  descansando:{izq:"M36,124 Q18,140 20,158",mi:[20,162],der:"M164,124 Q182,140 180,158",md:[180,162]},
+  atento:{izq:"M36,124 Q18,140 20,158",mi:[20,162],der:"M164,122 Q190,114 184,92",md:[184,86]},
+  contento:{izq:"M36,122 Q16,128 16,112",mi:[16,106],der:"M164,122 Q184,128 184,112",md:[184,106]},
+  feliz:{izq:"M36,118 Q16,110 16,90",mi:[16,84],der:"M164,118 Q184,110 184,90",md:[184,84]},
+  cumplida:{izq:"M38,116 Q18,98 20,66",mi:[20,60],der:"M162,116 Q182,98 180,66",md:[180,60]}
+};
+const ZETAS="M150,38 H162 L150,52 H162 M168,18 H176 L168,28 H176";
+function cara(e){
+  const L=`fill="none" stroke="${TI}" stroke-width="5" stroke-linecap="round"`;
+  const mej=`<ellipse cx="60" cy="119" rx="9" ry="6.5" fill="${MJ}" fill-opacity="0.6"/><ellipse cx="140" cy="119" rx="9" ry="6.5" fill="${MJ}" fill-opacity="0.6"/>`;
+  const ojos=r=>`<circle cx="77" cy="100" r="${r}" fill="${TI}"/><circle cx="123" cy="100" r="${r}" fill="${TI}"/><circle cx="80" cy="96.5" r="2.8" fill="${BL}"/><circle cx="126" cy="96.5" r="2.8" fill="${BL}"/>`;
+  const of=`<path d="M67,104 Q77,90 87,104" ${L}/><path d="M113,104 Q123,90 133,104" ${L}/>`;
+  switch(e){
+    case 'descansando': return `<path d="M67,101 Q77,110 87,101" ${L}/><path d="M113,101 Q123,110 133,101" ${L}/><path d="M93,126 Q100,131 107,126" ${L}/>`;
+    case 'atento': return ojos(8)+`<path d="M87,122 Q100,132 113,122" ${L}/>`;
+    case 'contento': return mej+ojos(8.5)+`<path d="M80,118 Q100,144 120,118" ${L}/>`;
+    case 'feliz': return mej+of+`<path d="M78,117 Q100,154 122,117 Z" fill="${TI}" stroke="${TI}" stroke-width="4" stroke-linejoin="round"/><path d="M89,134 Q100,127 111,134 Q100,147 89,134 Z" fill="#FF6B7A"/>`;
+    default: return mej+of+`<path d="M74,115 Q100,162 126,115 Z" fill="${TI}" stroke="${TI}" stroke-width="4" stroke-linejoin="round"/><path d="M87,137 Q100,128 113,137 Q100,152 87,137 Z" fill="#FF6B7A"/>`;
+  }
+}
+const CONFETI=`<g class="cemi-confeti" stroke="${BL}" stroke-width="2" paint-order="stroke"><rect x="22" y="22" width="12" height="6" rx="2" fill="${AM}" transform="rotate(-20 28 25)"/><rect x="168" y="20" width="12" height="6" rx="2" fill="${AZ}" transform="rotate(30 174 23)"/><rect x="6" y="104" width="12" height="6" rx="2" fill="${AZ}" transform="rotate(45 12 107)"/><rect x="182" y="104" width="12" height="6" rx="2" fill="${AM}" transform="rotate(-25 188 107)"/><rect x="40" y="2" width="12" height="6" rx="2" fill="${AZ}" transform="rotate(60 46 5)"/><rect x="148" y="2" width="12" height="6" rx="2" fill="${AM}" transform="rotate(-10 154 5)"/><circle cx="34" cy="138" r="4" fill="${AM}"/><circle cx="168" cy="140" r="4" fill="${AZ}"/></g>`;
+function cemiInner(e,o={}){
+  const p=POSES[e],cum=e==='cumplida',marca=o.marca!==false;
+  const halo=`<g fill="${BL}" stroke="${BL}" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="72" cy="208" rx="21.5" ry="12.5"/><ellipse cx="128" cy="208" rx="21.5" ry="12.5"/><path d="${CUERPO}" stroke-width="14"/><path d="${p.izq}" fill="none" stroke-width="17"/><path d="${p.der}" fill="none" stroke-width="17"/><circle cx="${p.mi[0]}" cy="${p.mi[1]}" r="8" stroke-width="12.5"/><circle cx="${p.md[0]}" cy="${p.md[1]}" r="8" stroke-width="12.5"/><path d="${CASCO}" stroke-width="12.5"/><rect x="38" y="58" width="124" height="13" rx="6.5" stroke-width="12.5"/></g>`;
+  const brazos=`<g fill="none" stroke="${AZ}" stroke-width="8" stroke-linecap="round"><path d="${p.izq}"/><path d="${p.der}"/></g><g fill="${BL}" stroke="${AZ}" stroke-width="3.5"><circle cx="${p.mi[0]}" cy="${p.mi[1]}" r="8"/><circle cx="${p.md[0]}" cy="${p.md[1]}" r="8"/></g>`;
+  const logo=marca?`<path d="${ISO+PAL}" fill="${BL}" fill-rule="evenodd" transform="translate(31.4 137.6) scale(0.3324)"/>`:`<path d="${ISO}" fill="${BL}" fill-rule="evenodd" transform="translate(74.5 135.6) scale(0.359)"/>`;
+  const estrella=cum?`<path d="M100,25 L104,34.5 L114,35.3 L106.4,41.8 L108.8,51.6 L100,46.3 L91.2,51.6 L93.6,41.8 L86,35.3 L96,34.5 Z" fill="${BL}" stroke="${AMB}" stroke-width="2.5" stroke-linejoin="round"/>`:'';
+  const zz=e==='descansando'?`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${ZETAS}" stroke="${BL}" stroke-width="9"/><path d="${ZETAS}" stroke="${AZ}" stroke-width="3.5"/></g>`:'';
+  return `<ellipse cx="100" cy="222" rx="${cum?40:58}" ry="5" fill="${TI}" fill-opacity="0.14"/>${cum?CONFETI:''}<g ${cum?'transform="translate(0,-10)"':''}><g class="${cum?'cemi-salta':''}"><g ${e==='descansando'?'transform="rotate(-6 100 120)"':''}>${halo}<ellipse cx="72" cy="208" rx="17" ry="8" fill="${TI}"/><ellipse cx="128" cy="208" rx="17" ry="8" fill="${TI}"/><path d="${CUERPO}" fill="${BL}"/><polygon points="35,144 165,144 167,180 33,180" fill="${AZ}"/>${logo}<path d="${CUERPO}" fill="none" stroke="${AZ}" stroke-width="5" stroke-linejoin="round"/><path d="M42,70 L56,58 L60,74 Z" fill="#E8F0FA"/><path d="M158,70 L144,58 L140,74 Z" fill="#E8F0FA"/>${brazos}${cara(e)}<path d="${CASCO}" fill="${AM}" stroke="${AMB}" stroke-width="3.5" stroke-linejoin="round"/><rect x="93" y="17" width="14" height="44" fill="${AMB}"/><rect x="38" y="58" width="124" height="13" rx="6.5" fill="${AM}" stroke="${AMB}" stroke-width="3.5"/>${estrella}${o.extra||''}</g>${zz}</g></g>`;
+}
+const cemi=(e,w=120,o={})=>`<svg viewBox="0 0 200 230" width="${w}" height="${Math.round(w*1.15)}" aria-hidden="true" style="overflow:visible">${cemiInner(e,o)}</svg>`;
+const cemiAt=(e,x,y,w,o={})=>`<svg x="${x}" y="${y}" width="${w}" height="${Math.round(w*1.15)}" viewBox="0 0 200 230" overflow="visible">${cemiInner(e,o)}</svg>`;
+
+/* ---------- Escenas ---------- */
+const bulto=(x,y,cls)=>`<g class="${cls}"><g transform="translate(${x} ${y})"><rect width="52" height="26" rx="7" fill="#fff" stroke="${AZ}" stroke-width="2.5"/><rect x="1.5" y="9" width="49" height="8" fill="${AZ}"/></g></g>`;
+function escena(n,compacta){
+  const o={marca:!compacta}; const id=uid();
+  const P0=compacta?'<g transform="translate(100 98) scale(.62) translate(-110 -60)">':'', P1=compacta?'</g>':'';
+  if(n===1){
+    let r='';for(let x=0;x<264;x+=24){r+=`<rect x="${x}" y="161" width="12" height="3" rx="1.5" class="suelo"/>`}
+    return {vb:compacta?'0 58 172 104':'0 30 220 140',s:`<rect x="0" y="156" width="220" height="4" rx="2" class="suelo"/><clipPath id="${id}"><rect x="0" y="150" width="220" height="20"/></clipPath><g clip-path="url(#${id})"><g class="c1-rayas">${r}</g></g>
+      <ellipse class="c1-polvo tb" cx="150" cy="152" rx="6" ry="4" fill="#C9CED5"/><ellipse class="c1-polvo b tb" cx="150" cy="152" rx="6" ry="4" fill="#C9CED5"/>
+      <g class="c1-paso">${cemiAt('contento',6,66,100,o)}<path d="M100,121 L${compacta?108:122},${compacta?125:126}" stroke="#6B7178" stroke-width="4" stroke-linecap="round"/>${P0}<g transform="translate(116 112)"><path d="M0,0 L66,0 L56,26 L10,26 Z" fill="${AM}" stroke="${AMB}" stroke-width="2"/><path d="M4,2 Q33,-8 62,2" fill="#9AA1A9"/><path d="M30,26 L44,34" stroke="#6B7178" stroke-width="3"/><path d="M22,26 L18,44" stroke="#6B7178" stroke-width="3"/></g><g class="c1-rueda tb"><circle cx="160" cy="146" r="10" fill="#1F2630"/><circle cx="160" cy="146" r="3.5" fill="#D5D9DE"/><path d="M160,137 V141" stroke="#D5D9DE" stroke-width="2"/></g>${P1}</g>`};
+  }
+  if(n===2){
+    let sp=`M160,104 a4,4 0 0 1 8,0 a8,8 0 0 1 -16,0 a12,12 0 0 1 24,0 a16,16 0 0 1 -32,0 a20,20 0 0 1 40,0 a24,24 0 0 1 -48,0`;
+    return {vb:compacta?'0 58 172 104':'0 20 220 145',s:`<rect x="0" y="156" width="220" height="4" rx="2" class="suelo"/>
+      ${P0}<rect x="150" y="142" width="20" height="14" fill="#6B7178"/><path d="M118,130 L106,142" stroke="#6B7178" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="104" cy="146" r="3" fill="#9AA1A9" class="c2-gota"/><circle cx="104" cy="146" r="2.4" fill="#9AA1A9" class="c2-gota b"/>
+      <circle cx="160" cy="104" r="44" fill="${AM}" stroke="${AMB}" stroke-width="4"/><g class="c2-trompo tb"><path d="${sp}" fill="none" stroke="${AZ}" stroke-width="5" stroke-linecap="round"/></g><circle cx="160" cy="104" r="44" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>${P1}
+      <g class="c2-cemi">${cemiAt('atento',0,64,100,o)}</g>`};
+  }
+  return {vb:compacta?'0 58 172 104':'0 20 220 145',s:`<rect x="0" y="156" width="220" height="4" rx="2" class="suelo"/>
+    ${P0}${bulto(114,130,'c3-b b1')}${bulto(168,130,'c3-b b2')}${bulto(141,104,'c3-b b3')}${P1}
+    <g class="c3-cemi">${cemiAt('feliz',2,64,100,o)}</g>`};
+}
+const svgEsc=(n,c)=>{const e=escena(n,c);return `<svg class="esc" viewBox="${e.vb}" aria-hidden="true" focusable="false">${e.s}</svg>`;};
+
+/* ---------- Datos ---------- */
+const EXTRA='Está tardando un poco más de lo normal. Seguimos en eso; no hace falta que recargues.';
+const L=[
+  {n:1,nombre:'Carretilla en camino',donde:'Carga de páginas y secciones (loading.tsx de Inicio, Clientes, Logros, supervisor). Comunica «tus datos vienen en camino».',
+   msgs:['Llevando tus datos…','Cargando tus clientes…','Ya casi llegamos…']},
+  {n:2,nombre:'Mezcla en el trompo',donde:'Acciones lentas, sobre todo cuando la IA prepara la tarea del día (5–10 s): el trompo gira mientras Cemi espera atento.',
+   msgs:['Mezclando tus datos…','Preparando tu tarea del día…','Revisando a qué clientes ir hoy…']},
+  {n:3,nombre:'Pila de bultos',donde:'Cálculos de puntos, metas y ranking (Logros, KPI del supervisor) y al guardar resultados: los bultos se apilan y la pila se reinicia.',
+   msgs:['Apilando tus números…','Sumando tus puntos…','Organizando tu meta del mes…']}
+];
+const completa=(d)=>`<div class="loader" role="status" aria-live="polite" aria-busy="true" data-n="${d.n}">${svgEsc(d.n,false)}<p class="msg" aria-hidden="true"><span>${d.msgs[0]}</span></p><span class="sr">Cargando, un momento.</span><p class="extra" hidden>${EXTRA}</p></div>`;
+const compacta=(d)=>`<div class="mini" role="status" aria-live="polite" aria-busy="true" data-n="${d.n}">${svgEsc(d.n,true)}<div><p class="msg" aria-hidden="true" style="margin:0"><span>${d.msgs[0]}</span></p><span class="sr">Cargando, un momento.</span><p class="extra" hidden>Tarda un poco más de lo normal. Seguimos en eso.</p></div></div>`;
+const boton=(d)=>`<div class="boton-carga" role="status" aria-live="polite" aria-busy="true" data-n="${d.n}">${svgEsc(d.n,true)}<span class="msg" aria-hidden="true"><span>${d.msgs[0]}</span></span><span class="sr">Cargando, un momento.</span></div>`;
+
+$('#grid').innerHTML=L.map(d=>`<article class="card" id="L${d.n}">
+  <header><span class="num">#${d.n}</span><div><h2>${d.nombre}</h2><p class="d"><b>Dónde iría:</b> ${d.donde}</p></div></header>
+  <div><p class="lbl">Versión completa (160 px)</p><div class="demos"><div class="panel claro">${completa(d)}</div><div class="panel azul">${completa(d)}</div></div></div>
+  <div><p class="lbl">Versión compacta (≈ 46 px de alto en tarjeta · 36 px en botón)</p><div class="compactos">
+    <div class="cpanel claro">${compacta(d)}${boton(d)}</div><div class="cpanel azul">${compacta(d)}${boton(d)}</div></div></div>
+  <div class="ctrls"><button class="btn btn-s" data-largo="${d.n}">Simular espera larga</button><button class="btn btn-s" data-reset="${d.n}">Reiniciar</button></div>
+  <label class="want"><input type="checkbox" data-n="${d.n}"> La quiero</label></article>`).join('');
+
+/* ---------- Texto que rota y aviso >8 s ---------- */
+const inicio={1:Date.now(),2:Date.now(),3:Date.now()}, idx={1:0,2:0,3:0};
+function tick(rotar){ L.forEach(d=>{ if(rotar) idx[d.n]=(idx[d.n]+1)%d.msgs.length; const largo=Date.now()-inicio[d.n]>=8000;
+  $$(`[data-n="${d.n}"][role="status"]`).forEach(el=>{ if(rotar) $('.msg',el).innerHTML=`<span>${d.msgs[idx[d.n]]}</span>`; const ex=$('.extra',el); if(ex&&ex.hidden===largo) ex.hidden=!largo; }); }); }
+setInterval(()=>tick(true),2500); setInterval(()=>tick(false),500);
+document.addEventListener('click',e=>{ const a=e.target.closest('[data-largo]'),r=e.target.closest('[data-reset]');
+  if(a){ inicio[a.dataset.largo]=Date.now()-8000; tick(false); } if(r){ inicio[r.dataset.reset]=Date.now(); idx[r.dataset.reset]=-1; tick(true); } });
+
+/* ---------- Movimiento reducido (simulado) ---------- */
+const rm=$('#rmBtn'); rm.addEventListener('click',()=>{ const on=!document.documentElement.classList.contains('rm'); document.documentElement.classList.toggle('rm',on); rm.setAttribute('aria-pressed',on); });
+
+/* ---------- Selección ---------- */
+const selTxt=$('#selTxt');
+const selText=()=>{ const ns=$$('input[data-n]:checked').map(i=>'#'+i.dataset.n); return ns.length?'Cargas elegidas: '+ns.join(', '):''; };
+document.addEventListener('change',e=>{ if(e.target.matches('input[data-n]')){ selTxt.textContent=selText()||'Aún no has elegido ninguna.'; const fb=$('#selFallback'); if(fb) fb.remove(); } });
+$('#copyBtn').addEventListener('click',()=>{ const t=selText(); if(!t){ selTxt.textContent='Marca «La quiero» en al menos una.'; return; }
+  const fallback=()=>{ let ta=$('#selFallback'); if(!ta){ ta=document.createElement('textarea'); ta.id='selFallback'; ta.rows=2; ta.readOnly=true; ta.setAttribute('aria-label','Tu selección para copiar'); $('.bar .wrap').appendChild(ta); }
+    ta.value=t; ta.focus(); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(_){}
+    selTxt.textContent=ok?'Copiado: '+t:'Selecciona el texto de abajo y cópialo (Ctrl+C).'; };
+  if(navigator.clipboard&&window.isSecureContext!==false){ navigator.clipboard.writeText(t).then(()=>{ selTxt.textContent='Copiado: '+t; }).catch(fallback); } else fallback(); });
+})();
+</script>
