@@ -46,7 +46,14 @@ export function MenuPerfil({ nombre, rol, abrirHacia = "abajo" }: { nombre: stri
   }, [abierto]);
 
   return (
-    <div ref={contenedor} className="relative">
+    <div
+      ref={contenedor}
+      className="relative"
+      // Si el foco sale del menú (p. ej. con Tab), se cierra (D1 de QA_B12).
+      onBlur={(e) => {
+        if (abierto && !contenedor.current?.contains(e.relatedTarget as Node | null)) setAbierto(false);
+      }}
+    >
       <button
         ref={boton}
         type="button"

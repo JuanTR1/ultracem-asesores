@@ -13,7 +13,7 @@ export default async function LayoutSupervisor({ children }: LayoutProps<"/super
   return (
     <div className="flex min-h-full flex-1 flex-col lg:flex-row">
       {/* Escritorio: barra lateral */}
-      <aside className="hidden w-[260px] shrink-0 flex-col gap-6 border-r border-borde bg-superficie px-4 py-6 lg:flex">
+      <aside className="hidden w-[260px] shrink-0 flex-col gap-6 border-r border-borde bg-superficie px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-screen lg:overflow-y-auto">
         <Link href="/supervisor" className="flex flex-col gap-2.5 px-2 no-underline" aria-label="Ultracem Asesores, panel del equipo">
           <Image src="/logo-ultracem.png" alt="Ultracem" width={140} height={50} priority className="h-auto w-[140px]" />
           <span className="flex flex-col leading-tight">

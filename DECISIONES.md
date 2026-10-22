@@ -191,3 +191,17 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
 - **Elección y porqué:** borde de 2 px con los mismos radios: **Racha** naranja `#E07B00` (como la llama), **Nivel** gris azulado `#8A9BB3` y **Puntos** dorado `#E5A800` (borde del amarillo Cemi). Son colores decorativos de borde, no de semáforo, y el texto sigue siendo tinta sobre blanco.
 - **Fecha:** 2026-10-21
 
+## D-29 · Mapa de calor de zonas en SVG propio
+- **Contexto:** el supervisor pidió ver de un vistazo dónde va mejor y peor cada departamento.
+- **Elección y porqué:** SVG en línea con siluetas simplificadas de los 6 departamentos con datos (posición relativa real, sin librería de mapas ni GeoJSON, que pesarían y pedirían otra dependencia). Color = semáforo D-14 de la tabla; la intensidad (opacidad 0,45–1, `src/lib/calculos/mapa.ts`, con pruebas) crece con la distancia al objetivo: verde de 100 % a 130 % del objetivo, ámbar de 100 % a 80 %, rojo de 80 % a 40 %. No se dibuja el resto del país. Cada departamento lleva ícono ✓ ⚠ ✕, nombre, %, `aria-label` completo y es enfocable; la tabla debajo es la alternativa en texto. En táctil el primer toque muestra el detalle y el segundo abre la zona.
+- **Fecha:** 2026-10-22
+
+## D-30 · Ranking: solo semanas del selector y sin premio con 0 tareas
+- **Contexto:** QA_B11 D1 y D2: una semana futura salía como «Provisional · semana en curso» y se podía premiar a quien no hizo tareas o cualquier semana antigua.
+- **Elección y porqué:** `SEMANAS_SELECCIONABLES = 8`: solo se consultan y premian la semana actual y las 8 anteriores; otra semana en la URL muestra la actual con un aviso. `validarAsignacion` rechaza el premio si el asesor del puesto tiene 0 tareas («no aplica premio» en la tabla); la regla se valida en el servidor.
+- **Fecha:** 2026-10-22
+
+## D-31 · Filtro por departamento en Metas y barra lateral fija
+- **Contexto:** en Metas había que bajar mucho entre 18 asesores, y en Inicio el menú de perfil quedaba lejos al bajar.
+- **Elección y porqué:** chips «Todos» + departamentos con asesores, como enlaces a `?dep=COD` (se puede compartir y recordar; un código inválido muestra todos con aviso). La barra lateral del supervisor es `sticky` con la altura de la ventana en `lg`; en móvil no cambia.
+- **Fecha:** 2026-10-22

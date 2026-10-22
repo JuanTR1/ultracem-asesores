@@ -156,6 +156,12 @@ describe("asignar premio", () => {
     expect(validarAsignacion({ rol: "admin", lunes: "2026-10-19", ahora: enCurso, puesto: 1, valido: true })).toMatch(/provisional/);
     expect(validarAsignacion({ rol: "admin", lunes: "2026-10-19", ahora: cerrada, puesto: 1, valido: true })).toBeNull();
   });
+  it("sin tareas en la semana no hay premio; semanas fuera del selector no se premian (D-30)", () => {
+    expect(validarAsignacion({ rol: "admin", lunes: "2026-10-19", ahora: cerrada, puesto: 1, valido: true, tareas: 0 })).toMatch(/no tuvo tareas/);
+    expect(validarAsignacion({ rol: "admin", lunes: "2026-10-19", ahora: cerrada, puesto: 1, valido: true, tareas: 3 })).toBeNull();
+    expect(validarAsignacion({ rol: "admin", lunes: "1999-01-04", ahora: cerrada, puesto: 1, valido: true, tareas: 3 })).toMatch(/Semana no válida/);
+    expect(validarAsignacion({ rol: "admin", lunes: "2030-01-07", ahora: cerrada, puesto: 1, valido: true, tareas: 3 })).toMatch(/Semana no válida/);
+  });
   it("solo top 3 de un departamento con ranking", () => {
     expect(validarAsignacion({ rol: "admin", lunes: "2026-10-19", ahora: cerrada, puesto: 4, valido: true })).toMatch(/top 3/);
     expect(validarAsignacion({ rol: "admin", lunes: "2026-10-19", ahora: cerrada, puesto: 1, valido: false })).toMatch(/menos de 3/);

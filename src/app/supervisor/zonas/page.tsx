@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AvisoMuestra, TarjetaError, TarjetaVacia } from "@/components/Avisos";
+import { MapaZonas } from "@/components/MapaZonas";
 import { SemaforoParticipacion } from "@/components/Semaforo";
 import { EncabezadoSeccion, InsigniaZona, PorConfirmar, Tarjeta } from "@/components/ui";
 import { ordenarPorOportunidad, type DepartamentoCalculado } from "@/lib/calculos/agregados";
@@ -29,6 +30,24 @@ export default async function Zonas() {
         <p className="mt-1 text-texto-2">Dónde está la oportunidad · {etiquetaPeriodo(d.meses)}</p>
       </div>
       <AvisoMuestra />
+      <Tarjeta aria-labelledby="titulo-mapa">
+        <EncabezadoSeccion
+          id="titulo-mapa"
+          titulo="Mapa de rendimiento"
+          ayuda="Cada departamento se colorea con el semáforo de la tabla (participación frente a su objetivo). Pasa el mouse o toca un departamento para ver el detalle; ábrelo para ver sus municipios."
+        />
+        <MapaZonas
+          zonas={zonas.map((z) => ({
+            codigo: z.codigo,
+            nombre: z.nombre,
+            participacion: z.participacion,
+            objetivo: z.participacionObjetivo,
+            oportunidadT: z.oportunidadT,
+            estado: z.estado,
+            semaforo: z.semaforo,
+          }))}
+        />
+      </Tarjeta>
       <Tarjeta aria-labelledby="titulo-zonas" className="!p-0">
         <div className="px-4 pt-4 lg:px-5">
           <EncabezadoSeccion

@@ -13,6 +13,7 @@ export type ItemVista = {
   estado: "pendiente" | "hecha";
   resultado: string | null;
   cliente: string;
+  codigoCliente: string | null;
   municipio: string;
   telefono: string | null;
 };
@@ -31,8 +32,9 @@ function Item({ it, puedeMarcar }: { it: ItemVista; puedeMarcar: boolean }) {
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <span className="text-[17px] font-bold">{it.cliente}</span>
+          {it.codigoCliente && <span className="block text-sm font-bold tabular-nums">N.º {it.codigoCliente}</span>}
           <span className="block text-sm text-texto-2">
-            {it.municipio} · {it.telefono ? <>Tel. <strong className="tabular-nums text-tinta">{it.telefono}</strong></> : "Teléfono: Sin dato"}
+            {it.municipio} · {it.telefono ? <>Tel. <strong className="whitespace-nowrap tabular-nums text-tinta">{it.telefono}</strong></> : "Teléfono: Sin dato"}
           </span>
         </div>
         <span className="shrink-0 rounded-full bg-pista px-2.5 py-0.5 text-[13px] font-semibold">{ETIQUETA_ACCION[it.tipo_accion]}</span>

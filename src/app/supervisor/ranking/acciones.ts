@@ -32,7 +32,8 @@ export async function asignarPremio(_prev: EstadoPremio, formData: FormData): Pr
   const carga = lunes ? await cargarRankingSemana(lunes) : null;
   if (carga && carga.estado !== "ok") return { ok: false, mensaje: "No pudimos calcular el ranking. Intenta de nuevo." };
   const dep = carga?.estado === "ok" ? carga.datos.ranking.find((r) => r.departamento.id === departamentoId) : undefined;
-  const error = validarAsignacion({ rol: perfil.rol, lunes, ahora: new Date(), puesto, valido: Boolean(dep?.valido) });
+  const filaPuesto = dep?.filas.find((f) => f.puesto === puesto);
+  const error = validarAsignacion({ rol: perfil.rol, lunes, ahora: new Date(), puesto, valido: Boolean(dep?.valido), tareas: filaPuesto?.tareas ?? 0 });
   if (error) return { ok: false, mensaje: error };
   if (carga?.estado === "ok" && !carga.datos.premiosDisponibles) return { ok: false, mensaje: SIN_TABLA };
   const fila = dep!.filas.find((f) => f.puesto === puesto);

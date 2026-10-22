@@ -21,7 +21,8 @@
 | B9 | Etapa siguiente (importador, verificación de resultados, etc.) | Siguiente | pendiente | B8 | — |
 | B10 | Etapa siguiente: pantallas del diseño fuera del PRD (stock, producto, cotización, pedidos, venta cerrada) | Siguiente | pendiente | B8 | — |
 | B11 | Ranking semanal por departamento con premios propuestos (D-25, fuera del PRD) | Extra | aprobado | B6 | — |
-| B12 | Interfaz: menú de perfil con Cemi, contador de puntos, estados de cliente con nombre e ícono, bordes de mosaicos (D-26 a D-28) | Extra | listo para QA | B11 | — |
+| B12 | Interfaz: menú de perfil con Cemi, contador de puntos, estados de cliente con nombre e ícono, bordes de mosaicos (D-26 a D-28) | Extra | aprobado | B11 | — |
+| B13 | Supervisor: barra lateral fija, mapa de calor en Zonas, filtro por departamento en Metas y defectos menores de QA B11/B12 (D-29 a D-31) | Extra | listo para QA | B12 | — |
 
 Total estimado para hoy: ≈ 9 h 30 min de trabajo (B3 y B4–B6 pueden ir en paralelo entre los dos integrantes tras B2, lo que baja el tiempo real a ≈ 6 h).
 
@@ -425,6 +426,31 @@ Criterios de aceptación (verificables):
 3. **Logros**: Racha con borde naranja, Nivel gris azulado y Puntos dorado.
 4. Entrar como `admin@ultracem.com` a 375 px → pestañas «Equipo · Zonas · Metas · Ranking» completas; abrir `/asesor/A05`: el contador muestra los puntos de A05. A 1280 px, el menú de la barra lateral se abre hacia arriba.
 - Verificado en local contra el Supabase real (Andrea A01 y supervisor; Carlos A02 no se usó): 375 y 1280 px sin desplazamiento horizontal, menú con `aria-expanded`, foco y Esc, inclinación −8° y escala 1,1 al pasar el mouse.
+
+## B13 · Supervisor: barra lateral fija, mapa de calor y filtro de metas (rama `bloque/b13-supervisor`)
+Estado: listo para QA
+
+Tareas
+- [x] Barra lateral del supervisor fija a la altura de la ventana en escritorio (D2 de QA_B12); en móvil sin cambios.
+- [x] Mapa de calor SVG de las 6 zonas en «Zonas» (D-29): semáforo D-14 con intensidad, etiqueta con ícono ✓ ⚠ ✕ y %, leyenda, tooltip (participación, objetivo, faltante, Atacar/Defender), clic → `/supervisor/zonas/[id]`; la tabla sigue debajo.
+- [x] Filtro por departamento en «Metas» con chips y `?dep=COD` (D-31).
+- [x] QA_B12: D1 (el menú de perfil se cierra al salir con Tab), D3 (N.º de cliente en la Tarea), D4 (teléfono sin partirse).
+- [x] QA_B11: D1 (semana futura o fuera del selector → semana en curso con aviso), D2 (sin premio con 0 tareas; solo semanas del selector), observación del texto de carga genérico (D-30).
+
+Criterios de aceptación
+- [ ] CA-13.1 A 1280 px, con la tabla de Inicio larga, «Supervisor comercial» y su menú siguen visibles al bajar.
+- [ ] CA-13.2 Zonas muestra el mapa con los 6 departamentos coloreados como la tabla; cada uno tiene nombre, %, ícono y `aria-label`; tooltip al pasar el mouse/foco/toque; clic abre sus municipios; a 375 px el mapa escala sin desplazamiento horizontal.
+- [ ] CA-13.3 Metas con `?dep=BOL` muestra solo los asesores de Bolívar y el chip activo; «Todos» quita el filtro; un código inválido muestra todos con aviso.
+- [ ] CA-13.4 `/supervisor/ranking?semana=` con una semana futura o anterior a las 8 del selector muestra la semana en curso con un aviso; en semanas cerradas, un puesto del top 3 con 0 tareas dice «no aplica premio» y el servidor rechaza asignarlo.
+- [ ] CA-13.5 En la Tarea del asesor se ve «N.º …» del cliente y el teléfono no se parte a 375 px; Tab fuera del menú de perfil lo cierra.
+
+**Cómo probarlo (B13)**
+1. `npm run dev`, entrar como `admin@ultracem.com`. **Zonas**: mapa arriba (Bolívar y Córdoba en rojo, Atlántico en ámbar, Magdalena, Cesar y Sucre en verde); pasar el mouse por Bolívar → tooltip; clic → municipios de Bolívar. A 375 px: un toque muestra el detalle, el segundo abre la zona.
+2. **Metas** → chip «Bolívar» (URL `?dep=BOL`, 4 asesores); «Todos» → 18.
+3. **Ranking** → `/supervisor/ranking?semana=2030-01-07`: aviso y semana en curso.
+4. A 1280 px en **Equipo**, bajar hasta el final: la barra lateral y «Supervisor comercial» siguen visibles.
+5. Como un asesor que no sea Carlos (p. ej. `andrea.molina@ultracem.com`) → Tarea: N.º del cliente en negrita.
+- Verificado en local contra el Supabase real con el supervisor (sin modificar datos): Zonas y Metas a 375 y 1280 px sin desplazamiento horizontal y sin errores de consola; barra lateral `sticky` a 1280 px. `npm test` (250), tsc, eslint y build en verde.
 
 ## Preguntas abiertas (suposiciones del analista sin aprobar por el usuario)
 
