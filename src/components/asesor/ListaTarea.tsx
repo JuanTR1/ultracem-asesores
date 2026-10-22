@@ -30,9 +30,9 @@ function Item({ it, puedeMarcar }: { it: ItemVista; puedeMarcar: boolean }) {
     <li className={`rounded-tarjeta border p-3.5 ${hecha ? "border-transparent bg-azul-100" : "border-borde bg-superficie"}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <span className="text-[17px] font-semibold">{it.cliente}</span>
+          <span className="text-[17px] font-bold">{it.cliente}</span>
           <span className="block text-sm text-texto-2">
-            {it.municipio} · {it.telefono ? `Tel. ${it.telefono}` : "Teléfono: Sin dato"}
+            {it.municipio} · {it.telefono ? <>Tel. <strong className="tabular-nums text-tinta">{it.telefono}</strong></> : "Teléfono: Sin dato"}
           </span>
         </div>
         <span className="shrink-0 rounded-full bg-pista px-2.5 py-0.5 text-[13px] font-semibold">{ETIQUETA_ACCION[it.tipo_accion]}</span>

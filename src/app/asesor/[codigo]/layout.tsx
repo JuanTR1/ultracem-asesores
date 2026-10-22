@@ -3,6 +3,7 @@ import { AvisoComoSupervisor } from "@/components/Avisos";
 import { Encabezado } from "@/components/Encabezado";
 import { NavAsesor } from "@/components/NavAsesor";
 import { Pie } from "@/components/Pie";
+import { totalPuntos } from "@/lib/calculos/gamificacion";
 import { cargarDatosAsesor } from "@/lib/datos/cargar";
 import { requerirAccesoAsesor } from "@/lib/supabase/sesion";
 
@@ -23,7 +24,13 @@ export default async function LayoutAsesor({ children, params }: LayoutProps<"/a
 
   return (
     <>
-      <Encabezado subtitulo={asesor?.departamento ?? "Asesor comercial"} usuario={perfil.nombre} />
+      <Encabezado
+        subtitulo={asesor?.departamento ?? "Asesor comercial"}
+        usuario={perfil.nombre}
+        rol={perfil.rol === "admin" ? "Supervisor" : "Asesor comercial"}
+        // Puntos del asesor de esta vista (si el supervisor la abre, los de ese asesor).
+        puntos={carga?.estado === "ok" ? totalPuntos(carga.datos.puntos) : null}
+      />
       {asesor ? (
         <>
           <NavAsesor codigo={asesor.codigo} />

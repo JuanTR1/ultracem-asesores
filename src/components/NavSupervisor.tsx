@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 export const ITEMS_SUPERVISOR = [
-  { href: "/supervisor", etiqueta: "Panel del equipo", icono: "equipo" },
-  { href: "/supervisor/zonas", etiqueta: "Zonas", icono: "mapa" },
-  { href: "/supervisor/metas", etiqueta: "Metas", icono: "meta" },
-  { href: "/supervisor/ranking", etiqueta: "Ranking", icono: "trofeo" },
+  { href: "/supervisor", etiqueta: "Panel del equipo", corta: "Equipo", icono: "equipo" },
+  { href: "/supervisor/zonas", etiqueta: "Zonas", corta: "Zonas", icono: "mapa" },
+  { href: "/supervisor/metas", etiqueta: "Metas", corta: "Metas", icono: "meta" },
+  { href: "/supervisor/ranking", etiqueta: "Ranking", corta: "Ranking", icono: "trofeo" },
 ] as const;
 
 function Icono({ nombre }: { nombre: (typeof ITEMS_SUPERVISOR)[number]["icono"] }) {
@@ -48,19 +49,24 @@ function Icono({ nombre }: { nombre: (typeof ITEMS_SUPERVISOR)[number]["icono"] 
 export function NavSupervisor({ variante }: { variante: "lateral" | "pestanas" }) {
   const ruta = usePathname();
   const activo = (href: string) => (href === "/supervisor" ? ruta === href : ruta.startsWith(href));
+  const barra = useRef<HTMLElement>(null);
+  // Móvil: la pestaña activa siempre a la vista (D3 de QA_B11), aunque la barra se desplace.
+  useEffect(() => {
+    barra.current?.querySelector<HTMLElement>("[aria-current=page]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [ruta]);
   if (variante === "pestanas") {
     return (
-      <nav aria-label="Secciones del supervisor" className="flex gap-2 overflow-x-auto px-4 pb-3">
+      <nav ref={barra} aria-label="Secciones del supervisor" className="flex gap-1.5 overflow-x-auto px-4 pb-3">
         {ITEMS_SUPERVISOR.map((it) => (
           <Link
             key={it.href}
             href={it.href}
             aria-current={activo(it.href) ? "page" : undefined}
-            className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[15px] font-semibold no-underline ${
+            className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-3 text-[14px] font-semibold no-underline ${
               activo(it.href) ? "border-azul bg-azul text-white hover:text-white" : "border-borde bg-superficie text-tinta hover:text-tinta"
             }`}
           >
-            {it.etiqueta}
+            {it.corta}
           </Link>
         ))}
       </nav>

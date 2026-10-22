@@ -20,7 +20,8 @@
 | B8 | Cierre: demo de 6 pasos, PR, `v0.1.0` | Hoy | pendiente | B7 | 30 min |
 | B9 | Etapa siguiente (importador, verificación de resultados, etc.) | Siguiente | pendiente | B8 | — |
 | B10 | Etapa siguiente: pantallas del diseño fuera del PRD (stock, producto, cotización, pedidos, venta cerrada) | Siguiente | pendiente | B8 | — |
-| B11 | Ranking semanal por departamento con premios propuestos (D-25, fuera del PRD) | Extra | listo para QA | B6 | — |
+| B11 | Ranking semanal por departamento con premios propuestos (D-25, fuera del PRD) | Extra | aprobado | B6 | — |
+| B12 | Interfaz: menú de perfil con Cemi, contador de puntos, estados de cliente con nombre e ícono, bordes de mosaicos (D-26 a D-28) | Extra | listo para QA | B11 | — |
 
 Total estimado para hoy: ≈ 9 h 30 min de trabajo (B3 y B4–B6 pueden ir en paralelo entre los dos integrantes tras B2, lo que baja el tiempo real a ≈ 6 h).
 
@@ -374,7 +375,7 @@ Riesgos y notas: el diseño está en `docs/diseno/referencia-ultracem-asesores/p
 ---
 
 ## B11 · Ranking semanal por departamento (rama `bloque/b10-ranking`)
-Estado: listo para QA
+Estado: aprobado (QA 21-oct-2026, docs/qa/QA_B11-ranking.md; defectos menores D1–D3)
 Requisitos que cubre: petición del usuario fuera del PRD (D-25); respeta RNF-5 (la vista del asesor no lo compara con compañeros).
 Depende de: B6
 Objetivo: un ranking semanal por departamento (lunes a sábado, hora de Bogotá) por tareas realizadas, con premios propuestos para el top 3.
@@ -399,6 +400,31 @@ Criterios de aceptación (verificables):
 3. Entrar como un asesor del departamento premiado → **Logros**: «Ranking semanal · …: vas n.º · k tareas esta semana» y, si ganó, «¡Ganaste un premio!».
 4. Entrar como un asesor de Cesar, Magdalena o Sucre → «Tu departamento no tiene ranking semanal…».
 - Verificado en local contra el Supabase real (sin la migración 0003): ranking de la semana en curso y de la anterior, botones deshabilitados con el aviso, 375 y 1024 px sin desplazamiento horizontal, HTML del asesor sin nombres de compañeros, y la acción de asignar invocada directo (semana en curso, semana que no es lunes, puesto 4, asesor y semana cerrada sin tabla) responde con su mensaje sin tocar la BD.
+
+## B12 · Ajustes de interfaz pedidos por el usuario (rama `bloque/b12-interfaz`)
+Estado: aprobado (QA 22-oct-2026, docs/qa/QA_B12-interfaz.md; 4 defectos menores D1–D4)
+Requisitos que cubre: pedidos del usuario (D-26, D-27, D-28) y D3 de QA_B11.
+Depende de: B11
+Tareas:
+- [x] Menú de perfil con Cemi sosteniendo la inicial del usuario (`src/components/MenuPerfil.tsx`) en el encabezado del asesor y del supervisor (móvil y barra lateral): se inclina y crece al pasar el mouse o con foco (200 ms, respeta `prefers-reduced-motion`); menú con nombre, rol y «Cerrar sesión»; Esc, clic fuera, foco al primer ítem, 48 px.
+- [x] Contador de puntos en el encabezado de Inicio, Clientes, Tarea y Logros (puntos del asesor de la vista, también cuando la abre el supervisor), ámbar AA.
+- [x] Clientes: nombre, código («N.º A01-C002») y teléfono en negrita en la lista, el detalle y la tarea del día.
+- [x] Filtros y insignias: Riesgo crítico ✕ · En seguimiento ⚠ · Al día ✓ · Potenciales −, iluminados en su color cuando están activos.
+- [x] Bordes de 2 px: Racha naranja, Nivel gris azulado, Puntos dorado (Inicio y Logros).
+- [x] D3 de QA_B11: pestañas del supervisor con etiquetas cortas y la activa siempre visible a 375 px.
+Criterios de aceptación (verificables):
+- [ ] CA-12.1 A 375 px y 1280 px, en Inicio, Clientes, Tarea y Logros del asesor: contador de puntos y Cemi-perfil en el encabezado, sin desplazamiento horizontal.
+- [ ] CA-12.2 Menú de perfil: con mouse (inclina y crece), con teclado (Tab → Enter abre, foco en «Cerrar sesión», Esc cierra y devuelve el foco), con toque en móvil; «Cerrar sesión» lleva a `/login`.
+- [ ] CA-12.3 Supervisor que abre `/asesor/A05`: el contador muestra los puntos de A05 y el menú, la inicial y el rol del supervisor.
+- [ ] CA-12.4 Clientes: los cinco filtros con su nombre, ícono y conteo; el activo se ilumina en su color; las insignias usan los mismos nombres e íconos; nombre, N.º y teléfono en negrita.
+- [ ] CA-12.5 A 375 px la pestaña «Ranking» del supervisor se ve entera.
+
+**Cómo probarlo (B12)**
+1. `npm run dev`, entrar como un asesor que no sea Carlos (p. ej. `andrea.molina@ultracem.com`) a 375 px: arriba a la derecha, «★ 350» y Cemi con la «A». Pasar el mouse o tabular hasta Cemi: se inclina; Enter abre el menú (Andrea Molina · Asesor comercial · Cerrar sesión); Esc lo cierra.
+2. **Clientes** → «En seguimiento» se ilumina en ámbar con ⚠; las tarjetas muestran el nombre y «N.º A01-C0xx» en negrita y la insignia «En seguimiento»; abrir una: nombre, N.º y teléfono en negrita.
+3. **Logros**: Racha con borde naranja, Nivel gris azulado y Puntos dorado.
+4. Entrar como `admin@ultracem.com` a 375 px → pestañas «Equipo · Zonas · Metas · Ranking» completas; abrir `/asesor/A05`: el contador muestra los puntos de A05. A 1280 px, el menú de la barra lateral se abre hacia arriba.
+- Verificado en local contra el Supabase real (Andrea A01 y supervisor; Carlos A02 no se usó): 375 y 1280 px sin desplazamiento horizontal, menú con `aria-expanded`, foco y Esc, inclinación −8° y escala 1,1 al pasar el mouse.
 
 ## Preguntas abiertas (suposiciones del analista sin aprobar por el usuario)
 

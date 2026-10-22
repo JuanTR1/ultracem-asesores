@@ -6,16 +6,18 @@ import type { EstadoAsesor } from "@/lib/calculos/asesor";
 import type { ColorCliente } from "@/lib/calculos/cliente";
 import type { ColorSemaforo } from "@/lib/calculos/participacion";
 
-export type Tono = "ok" | "riesgo" | "critico" | "neutro";
+export type Tono = "ok" | "riesgo" | "critico" | "neutro" | "potencial";
 
 const ESTILO: Record<Tono, string> = {
   ok: "bg-ok-fondo text-ok-texto",
   riesgo: "bg-riesgo-fondo text-riesgo-texto",
   critico: "bg-critico-fondo text-critico-texto",
   neutro: "bg-pista text-texto-2",
+  potencial: "bg-azul-100 text-azul",
 };
 
-function Icono({ tono }: { tono: Tono }) {
+/** Ícono del estado: ✓ al día · ⚠ seguimiento · ✕ crítico · − potencial / sin dato. */
+export function IconoTono({ tono }: { tono: Tono }) {
   const p = { width: 14, height: 14, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
   if (tono === "ok") return <svg {...p}><path d="M3 8.5l3 3 7-7" /></svg>;
   if (tono === "riesgo") return <svg {...p}><path d="M8 2.5l6 11H2z" /><path d="M8 7v2.5M8 11.5v.01" /></svg>;
@@ -29,7 +31,7 @@ export function Insignia({ tono, texto, titulo }: { tono: Tono; texto: string; t
       title={titulo}
       className={`inline-flex min-h-7 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${ESTILO[tono]}`}
     >
-      <Icono tono={tono} />
+      <IconoTono tono={tono} />
       {texto}
     </span>
   );
@@ -59,9 +61,19 @@ export function SemaforoAsesor({ estado }: { estado: EstadoAsesor }) {
   return <Insignia tono={tono} texto={texto} />;
 }
 
-/** Color del cliente; los potenciales no tienen color. */
+/**
+ * Estado de cada cliente (D-27): mismos nombres e íconos en los filtros y en las insignias.
+ * Al día (verde, ✓) · En seguimiento (ámbar, ⚠) · Riesgo crítico (rojo, ✕) · Potencial (azul, −).
+ */
+export const ESTADO_CLIENTE: Record<ColorCliente | "potencial", { tono: Tono; texto: string; plural: string }> = {
+  verde: { tono: "ok", texto: "Al día", plural: "Al día" },
+  amarillo: { tono: "riesgo", texto: "En seguimiento", plural: "En seguimiento" },
+  rojo: { tono: "critico", texto: "Riesgo crítico", plural: "Riesgo crítico" },
+  potencial: { tono: "potencial", texto: "Potencial", plural: "Potenciales" },
+};
+
+/** Insignia del cliente; los potenciales no tienen color de compra. */
 export function SemaforoCliente({ color }: { color: ColorCliente | null }) {
-  if (color === null) return <Insignia tono="neutro" texto="Potencial" />;
-  const [tono, texto] = PARTICIPACION[color];
-  return <Insignia tono={tono} texto={texto} />;
+  const e = ESTADO_CLIENTE[color ?? "potencial"];
+  return <Insignia tono={e.tono} texto={e.texto} />;
 }

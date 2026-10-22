@@ -23,7 +23,7 @@ export type FilaAsesor = {
 };
 export type FilaAsesorMunicipio = { asesor_id: string; municipio_id: string; fraccion_mercado: number };
 export type FilaCliente = {
-  id: string; asesor_id: string | null; municipio_id: string; nombre: string; tipo: TipoCliente;
+  id: string; codigo?: string; asesor_id: string | null; municipio_id: string; nombre: string; tipo: TipoCliente;
   fecha_primera_compra: string | null; tamano_estimado_t: number | null; telefono: string | null; direccion: string | null;
 };
 export type FilaVenta = { cliente_id: string; periodo: string; toneladas: number; num_pedidos: number };
