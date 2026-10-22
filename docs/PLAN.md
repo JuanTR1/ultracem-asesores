@@ -23,7 +23,7 @@
 | B11 | Ranking semanal por departamento con premios propuestos (D-25, fuera del PRD) | Extra | aprobado | B6 | — |
 | B12 | Interfaz: menú de perfil con Cemi, contador de puntos, estados de cliente con nombre e ícono, bordes de mosaicos (D-26 a D-28) | Extra | aprobado | B11 | — |
 | B13 | Supervisor: barra lateral fija, mapa de calor en Zonas, filtro por departamento en Metas y defectos menores de QA B11/B12 (D-29 a D-31) | Extra | listo para QA | B12 | — |
-| B14 | Catálogo de puntos: niveles recalibrados, saldo canjeable, canjes del asesor y gestión de premios del supervisor (D-32 a D-36) | Extra | listo para QA | B13 | — |
+| B14 | Catálogo de puntos: niveles recalibrados, saldo canjeable, canjes del asesor y gestión de premios del supervisor (D-32 a D-36) | Extra | aprobado | B13 | — |
 
 Total estimado para hoy: ≈ 9 h 30 min de trabajo (B3 y B4–B6 pueden ir en paralelo entre los dos integrantes tras B2, lo que baja el tiempo real a ≈ 6 h).
 
@@ -454,7 +454,7 @@ Criterios de aceptación
 - Verificado en local contra el Supabase real con el supervisor (sin modificar datos): Zonas y Metas a 375 y 1280 px sin desplazamiento horizontal y sin errores de consola; barra lateral `sticky` a 1280 px. `npm test` (250), tsc, eslint y build en verde.
 
 ## B14 · Catálogo de puntos (rama `bloque/b14-catalogo`)
-Estado: listo para QA
+Estado: aprobado (QA: docs/qa/QA_B14-catalogo.md; 2 defectos menores)
 
 Tareas
 - [x] Niveles recalibrados 0 · 1.000 · 3.000 · 6.000 · 10.000 por puntos acumulados (D-32): migración, semilla, Logros, camino de niveles, pruebas.
