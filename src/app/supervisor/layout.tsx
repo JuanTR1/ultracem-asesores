@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { cerrarSesion } from "@/app/acciones/sesion";
+import { MenuPerfil } from "@/components/MenuPerfil";
 import { NavSupervisor } from "@/components/NavSupervisor";
 import { Pie } from "@/components/Pie";
 import { requerirAdmin } from "@/lib/supabase/sesion";
@@ -22,12 +22,13 @@ export default async function LayoutSupervisor({ children }: LayoutProps<"/super
           </span>
         </Link>
         <NavSupervisor variante="lateral" />
-        <form action={cerrarSesion} className="mt-auto flex flex-col gap-2 px-2">
-          <span className="truncate text-sm font-semibold">{perfil.nombre}</span>
-          <button type="submit" className="min-h-11 rounded-control bg-fondo px-3 text-left text-sm font-semibold hover:bg-pista">
-            Cerrar sesión
-          </button>
-        </form>
+        <div className="mt-auto flex items-center gap-2 px-1">
+          <MenuPerfil nombre={perfil.nombre} rol="Supervisor" abrirHacia="arriba" />
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-semibold">{perfil.nombre}</span>
+            <span className="block text-[13px] text-texto-2">Supervisor</span>
+          </span>
+        </div>
       </aside>
 
       {/* Móvil y tableta: encabezado + pestañas */}
@@ -41,11 +42,9 @@ export default async function LayoutSupervisor({ children }: LayoutProps<"/super
               <span className="text-xs text-texto-2">Supervisión</span>
             </span>
           </Link>
-          <form action={cerrarSesion} className="ml-auto">
-            <button type="submit" className="min-h-11 rounded-control bg-fondo px-3 text-sm font-semibold hover:bg-pista">
-              Salir
-            </button>
-          </form>
+          <div className="ml-auto">
+            <MenuPerfil nombre={perfil.nombre} rol="Supervisor" />
+          </div>
         </div>
         <NavSupervisor variante="pestanas" />
       </header>

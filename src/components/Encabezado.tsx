@@ -1,30 +1,60 @@
 import Image from "next/image";
 import Link from "next/link";
-import { cerrarSesion } from "@/app/acciones/sesion";
+import { MenuPerfil } from "@/components/MenuPerfil";
+import { formatoNumero } from "@/lib/formato";
 
-/** Encabezado blanco con logo + «ASESORES» (diseño Ultracem Asesores). */
-export function Encabezado({ subtitulo, usuario }: { subtitulo?: string; usuario?: string | null }) {
+/**
+ * Contador de puntos del asesor (D-26): estrella + puntos en ámbar (texto #A65200 sobre #FFF0D6,
+ * contraste 4,9:1, AA). Cuando el supervisor abre la vista de un asesor, muestra los de ese asesor.
+ */
+export function ContadorPuntos({ puntos }: { puntos: number }) {
+  return (
+    <span
+      className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border border-[#F5C77E] bg-[#FFF0D6] px-2.5 text-[15px] font-bold text-[#A65200] tabular-nums"
+      title="Puntos acumulados"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFC20E" stroke="#A65200" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 3l2.8 6 6.2.8-4.6 4.2 1.4 6.5L12 17.2 6.2 20.5l1.4-6.5L3 9.8 9.2 9z" />
+      </svg>
+      {formatoNumero(puntos)}
+      <span className="sr-only"> puntos</span>
+      <span aria-hidden="true" className="hidden text-[13px] font-semibold sm:inline">
+        pts
+      </span>
+    </span>
+  );
+}
+
+/** Encabezado blanco con logo + «ASESORES» (diseño Ultracem Asesores), contador de puntos y menú de perfil. */
+export function Encabezado({
+  subtitulo,
+  usuario,
+  rol,
+  puntos,
+}: {
+  subtitulo?: string;
+  usuario?: string | null;
+  /** Rol que se muestra en el menú de perfil («Asesor comercial», «Supervisor»). */
+  rol?: string;
+  /** Si viene, se muestra el contador de puntos (vista del asesor). */
+  puntos?: number | null;
+}) {
   return (
     <header className="border-b border-borde bg-superficie">
-      <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-3">
-        <Link href="/" className="flex shrink-0 items-center gap-3 no-underline" aria-label="Ultracem Asesores, inicio">
-          <Image src="/logo-ultracem.png" alt="Ultracem" width={104} height={37} priority className="h-auto w-[104px]" />
-          <span aria-hidden="true" className="h-7 w-px bg-borde" />
-          <span className="flex flex-col leading-tight">
+      <div className="mx-auto flex w-full max-w-5xl items-center gap-2 px-4 py-2 sm:gap-3">
+        <Link href="/" className="flex min-w-0 shrink items-center gap-2 no-underline sm:gap-3" aria-label="Ultracem Asesores, inicio">
+          <Image src="/logo-ultracem.png" alt="Ultracem" width={104} height={37} priority className="h-auto w-[84px] shrink-0 sm:w-[104px]" />
+          <span aria-hidden="true" className="h-7 w-px shrink-0 bg-borde" />
+          <span className="flex min-w-0 flex-col leading-tight">
             <span className="text-[13px] font-bold tracking-[0.14em] text-azul">ASESORES</span>
-            {subtitulo && <span className="text-xs text-texto-2">{subtitulo}</span>}
+            {subtitulo && <span className="truncate text-xs text-texto-2">{subtitulo}</span>}
           </span>
         </Link>
-        {usuario && (
-          <form action={cerrarSesion} className="ml-auto flex items-center gap-3">
-            <span className="hidden max-w-[16ch] truncate text-sm font-semibold sm:inline">{usuario}</span>
-            <button
-              type="submit"
-              className="min-h-11 rounded-control bg-fondo px-3 text-sm font-semibold text-tinta hover:bg-pista"
-            >
-              Cerrar sesión
-            </button>
-          </form>
+        {(usuario || typeof puntos === "number") && (
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
+            {typeof puntos === "number" && <ContadorPuntos puntos={puntos} />}
+            {usuario && <MenuPerfil nombre={usuario} rol={rol ?? ""} />}
+          </div>
         )}
       </div>
     </header>
