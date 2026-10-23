@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CemiAsoma } from "@/components/animaciones/CemiAsoma";
 import Link from "next/link";
 import { ESTADO_CLIENTE, IconoTono, SemaforoCliente, type Tono } from "@/components/Semaforo";
 import { EscenaVacio } from "@/components/animaciones/Escenas";
@@ -79,7 +80,8 @@ export default async function ClientesAsesor({ params, searchParams }: PageProps
   return (
     <>
       <h1 className="text-[34px] font-bold leading-[1.05]">Mis clientes</h1>
-      <Tarjeta aria-labelledby="titulo-clientes">
+      <Tarjeta aria-labelledby="titulo-clientes" className="relative">
+        <CemiAsoma estado="atento" />
         <EncabezadoSeccion
           id="titulo-clientes"
           titulo="Clientes por estado"

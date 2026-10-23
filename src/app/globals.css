@@ -22,6 +22,11 @@
   --borde: #dde3ea;
   --borde-fuerte: #c4ced9;
   --pista: #e9edf2;
+  /* Nubes del fondo y sombra de tarjetas (D-53) */
+  --nube: #ffffff;
+  --nube-sombra: #dfe7f1;
+  --cielo: #e9f1fb;
+  --sombra-tarjeta: 0 1px 2px rgba(11, 74, 148, 0.06), 0 10px 26px -12px rgba(11, 74, 148, 0.25);
 
   /* Semáforos: texto / fondo / relleno (solo para estados) */
   --ok-texto: #17663a;
@@ -64,6 +69,10 @@
     --borde: #2b3850;
     --borde-fuerte: #3d4c66;
     --pista: #223047;
+    --nube: #2a3446;
+    --nube-sombra: #1c2434;
+    --cielo: #111a2a;
+    --sombra-tarjeta: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 28px -12px rgba(0, 0, 0, 0.75);
     --ok-texto: #7fd99b;
     --ok-fondo: #12351f;
     --riesgo-texto: #ffc46b;
@@ -90,6 +99,10 @@
   --borde: #2b3850;
   --borde-fuerte: #3d4c66;
   --pista: #223047;
+  --nube: #2a3446;
+  --nube-sombra: #1c2434;
+  --cielo: #111a2a;
+  --sombra-tarjeta: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 28px -12px rgba(0, 0, 0, 0.75);
   --ok-texto: #7fd99b;
   --ok-fondo: #12351f;
   --riesgo-texto: #ffc46b;
@@ -138,9 +151,12 @@
 
 /* Estilos base en @layer base para que las utilidades de Tailwind puedan sobrescribirlos. */
 @layer base {
+  /* El fondo va en <html>; <body> queda transparente para que se vean las nubes (z negativo, D-53). */
+  html {
+    background: var(--fondo);
+  }
   html,
   body {
-    background: var(--fondo);
     color: var(--tinta);
   }
 
@@ -492,3 +508,80 @@ body[data-celebracion] .encabezado-ocultable { transform: none; }
   .chat-traza { stroke-dashoffset: 0; }
   .chat-cursor { display: none; }
 }
+
+/* =============================================================================
+   D-53 · Vida en la interfaz: nubes, sombras, barra inferior, pie con Cemi, Cemi asomando,
+   confeti y cierre del día.
+   ============================================================================= */
+
+/* Nubes de fondo: capa fija detrás del contenido (z negativo; <body> va transparente). */
+.nubes { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.nube { position: absolute; left: -30vw; animation: nube-cruza linear infinite; will-change: transform; }
+@keyframes nube-cruza { from { transform: translateX(0); } to { transform: translateX(160vw); } }
+
+/* Sombra en todas las tarjetas (las que tienen fondo de superficie y esquinas de tarjeta). */
+.rounded-tarjeta.bg-superficie, .rounded-tarjeta.bg-amarillo-100 { box-shadow: var(--sombra-tarjeta); }
+
+/* Barra inferior del asesor */
+.nav-ico { display: grid; transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1); }
+a:hover .nav-ico { transform: translateY(-2px); }
+a:active .nav-ico { transform: scale(0.82); transition-duration: 0.08s; }
+.nav-ico-activo { animation: nav-pop 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+@keyframes nav-pop { 0% { transform: scale(0.6) rotate(-10deg); } 60% { transform: scale(1.18) rotate(4deg); } 100% { transform: none; } }
+.nav-etq { transition: transform 0.25s; }
+.nav-etq-activa { animation: an-fadeup 0.35s both; }
+
+/* Pie: banda de cielo con parallax y Cemi trabajando */
+.pie-banda { position: relative; height: 170px; overflow: hidden; border-radius: var(--radio-tarjeta); border: 1px solid var(--borde); background: var(--cielo); box-shadow: var(--sombra-tarjeta); }
+.pie-banda::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(ellipse 90px 34px at 18% 32%, var(--nube) 60%, transparent 62%), radial-gradient(ellipse 120px 42px at 62% 22%, var(--nube) 60%, transparent 62%), radial-gradient(ellipse 70px 28px at 88% 48%, var(--nube) 60%, transparent 62%), radial-gradient(ellipse 100px 36px at 40% 60%, var(--nube-sombra) 60%, transparent 62%); background-size: 1100px 170px; background-repeat: repeat-x; animation: pie-nubes 60s linear infinite; }
+@media (min-width: 768px) and (hover: hover) { .pie-banda::before { background-attachment: fixed; } }
+@keyframes pie-nubes { to { background-position: -1100px 0; } }
+.pie-suelo { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: linear-gradient(var(--concreto-claro), var(--borde-fuerte)); }
+.pie-suelo::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: repeating-linear-gradient(90deg, var(--amarillo) 0 18px, #14213d 18px 36px); opacity: 0.85; }
+.pie-cemi { position: absolute; left: 44%; bottom: 20px; z-index: 2; width: 84px; height: 97px; transform: translateX(-50%); animation: pie-trabaja 1.1s ease-in-out infinite; }
+.pie-cemi > svg { position: absolute; inset: 0; }
+.pie-traje { pointer-events: none; }
+.pie-gafas, .pie-corbatin, .pie-trofeo { opacity: 0; animation: pie-traje 9s infinite; }
+.pie-corbatin { animation-delay: -3s; }
+.pie-trofeo { animation-delay: -6s; }
+@keyframes pie-traje { 0%, 2% { opacity: 0; } 6%, 30% { opacity: 1; } 34%, 100% { opacity: 0; } }
+@keyframes pie-trabaja { 0%, 100% { transform: translateX(-50%) translateY(0) rotate(0); } 50% { transform: translateX(-50%) translateY(-3px) rotate(-2deg); } }
+.pie-llana { position: absolute; right: -26px; bottom: 4px; transform-origin: 10% 90%; animation: pie-llana 1.1s ease-in-out infinite; }
+@keyframes pie-llana { 0%, 100% { transform: rotate(-14deg) translateY(0); } 50% { transform: rotate(10deg) translateY(4px); } }
+
+/* Cemi asomando por detrás de una tarjeta */
+/* Se ve el casco y los ojos (≈ la mitad superior de Cemi); el resto queda «detrás» de la tarjeta. */
+.cemi-asoma { position: absolute; bottom: 100%; right: 22px; width: 76px; height: 54px; overflow: hidden; pointer-events: none; }
+.cemi-asoma-izq { right: auto; left: 22px; }
+.cemi-asoma > svg { display: block; animation: cemi-asoma 1s 0.35s cubic-bezier(0.3, 1.35, 0.5, 1) both, cemi-flota 3.2s 1.4s ease-in-out infinite alternate; }
+@keyframes cemi-asoma { from { transform: translateY(100%); } to { transform: translateY(6%); } }
+@keyframes cemi-flota { from { transform: translateY(6%); } to { transform: translateY(2%) rotate(-2deg); } }
+
+/* Confeti */
+.confeti { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.confeti i { position: absolute; top: -20px; display: block; border-radius: 2px; opacity: 0.95; animation: confeti-cae ease-in both; }
+@keyframes confeti-cae { 0% { transform: translateY(0) rotate(0); } 100% { transform: translateY(110vh) rotate(720deg); opacity: 0.2; } }
+
+/* Cierre del día: Cemi celebra con estrellas */
+.an-dia { position: relative; display: grid; place-items: center; padding: 8px 0 2px; }
+.an-dia > svg:first-child { animation: an-dia-salta 1.1s cubic-bezier(0.3, 1.5, 0.5, 1) infinite alternate; }
+@keyframes an-dia-salta { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-14px) rotate(3deg); } }
+.an-dia .estrella { position: absolute; font-size: 22px; animation: an-pop 0.5s both, an-dia-brilla 1.6s 0.5s ease-in-out infinite alternate; }
+@keyframes an-dia-brilla { from { opacity: 0.45; transform: scale(0.85); } to { opacity: 1; transform: scale(1.15); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .nube { animation: none; left: auto; }
+  .cemi-asoma > svg { animation: none; transform: translateY(6%); }
+  .confeti { display: none; }
+}
+
+/* Pie: grúa, bultos, cono y camión mixer (D-53) */
+.pie-grua { position: absolute; right: 6px; bottom: 20px; opacity: 0.95; }
+.pie-gancho { animation: pie-gancho 7s ease-in-out infinite; }
+@keyframes pie-gancho { 0%, 100% { transform: translateY(0); } 45%, 55% { transform: translateY(26px); } }
+.pie-bultos { position: absolute; left: 14px; bottom: 22px; }
+.pie-cono { position: absolute; left: calc(44% + 54px); bottom: 20px; }
+.pie-camion { position: absolute; left: 0; bottom: 18px; z-index: 1; animation: pie-camion 16s linear infinite; }
+@keyframes pie-camion { from { transform: translateX(-110px); } to { transform: translateX(calc(100vw + 10px)); } }
+@media (min-width: 1024px) { @keyframes pie-camion { from { transform: translateX(-110px); } to { transform: translateX(1100px); } } }
+@media (prefers-reduced-motion: reduce) { .pie-camion { animation: none; left: 30%; } .pie-gancho { animation: none; } }

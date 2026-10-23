@@ -34,6 +34,8 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+import { Nubes } from "@/components/Nubes";
+
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Tema elegido en el menú de perfil (D-41). «auto» no pone atributo: manda prefers-color-scheme.
   // Se lee en el servidor para pintar con el tema correcto desde el primer byte (sin parpadeo).
@@ -44,7 +46,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       data-theme={tema === "claro" || tema === "oscuro" ? tema : undefined}
       className={`${barlow.variable} ${barlowCondensed.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <Nubes />
+        {children}
+      </body>
     </html>
   );
 }

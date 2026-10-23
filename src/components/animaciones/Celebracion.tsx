@@ -3,11 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { desacelera, posicionCamion, siguienteVarianteMision } from "@/lib/animaciones";
+import { Cemi } from "@/components/Cemi";
+import { Confeti } from "./Confeti";
 import { CamionMixer, EscenaMision, EscenaNivel, MENSAJE_NIVEL, VARIANTE_MISION } from "./Escenas";
 
 export type PasoCelebracion =
   | { tipo: "mision"; desde: number; hasta: number; puntos: number; bono: string }
-  | { tipo: "nivel"; orden: number; nombre: string; premio: string | null };
+  | { tipo: "nivel"; orden: number; nombre: string; premio: string | null }
+  /** Última misión del día (D-53): Cemi celebra que la tarea quedó completa. */
+  | { tipo: "dia" };
 
 const reducido = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const CLAVE_VARIANTE = "ultracem:variante-mision";
@@ -143,7 +147,7 @@ export function Celebracion({ pasos, onCerrar, encima = false }: { pasos: PasoCe
   }, [i]);
 
   if (!paso || typeof document === "undefined") return null;
-  const titulo = paso.tipo === "mision" ? VARIANTE_MISION[variante].titulo : paso.nombre;
+  const titulo = paso.tipo === "mision" ? VARIANTE_MISION[variante].titulo : paso.tipo === "dia" ? "¡Tareas del día completadas!" : paso.nombre;
   // Portal a <body>: fuera de tarjetas con overflow o transform que romperían el position: fixed.
   return createPortal(
     <div
@@ -152,6 +156,8 @@ export function Celebracion({ pasos, onCerrar, encima = false }: { pasos: PasoCe
         if (e.target === e.currentTarget) avanzar();
       }}
     >
+      {/* D-53: confeti desde arriba al completar una misión y al cerrar el día (se repite por paso). */}
+      {(paso.tipo === "mision" || paso.tipo === "dia") && <Confeti key={`confeti-${i}`} />}
       <div
         key={i}
         ref={caja}
@@ -195,6 +201,27 @@ export function Celebracion({ pasos, onCerrar, encima = false }: { pasos: PasoCe
               +{paso.puntos} pts · {paso.bono}
             </span>
             <BarraMixer desde={paso.desde} hasta={paso.hasta} />
+          </>
+        ) : paso.tipo === "dia" ? (
+          <>
+            <div className="an-dia" aria-hidden="true">
+              <Cemi estado="cumplida" tamano={150} decorativo />
+              {[
+                [8, 12],
+                [84, 4],
+                [16, 72],
+                [86, 64],
+              ].map(([x, y], k) => (
+                <span key={k} className="estrella" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${0.2 + k * 0.15}s, ${0.5 + k * 0.2}s` }}>
+                  ✦
+                </span>
+              ))}
+            </div>
+            <h2 id="celebracion-titulo" className="mt-1 text-[28px] font-bold">
+              {titulo}
+            </h2>
+            <p className="my-1.5 text-[17px] font-semibold">Has completado tus tareas del día.</p>
+            <p className="text-[15px] text-texto-2">Cemi está feliz: la obra de hoy quedó terminada. Mañana seguimos.</p>
           </>
         ) : (
           <>

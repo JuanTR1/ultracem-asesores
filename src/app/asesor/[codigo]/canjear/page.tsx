@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { CemiAsoma } from "@/components/animaciones/CemiAsoma";
+import { FiltroCatalogo } from "@/components/premios/FiltroCatalogo";
 import Link from "next/link";
 import { TarjetaError } from "@/components/Avisos";
 import { Insignia, type Tono } from "@/components/Semaforo";
@@ -83,10 +85,6 @@ export default async function Canjear({ params, searchParams }: PageProps<"/ases
   ]
     .filter(Boolean)
     .join(" ");
-  const chip = (activo: boolean) =>
-    `inline-flex min-h-10 shrink-0 items-center rounded-full border px-3.5 text-[14px] font-semibold no-underline ${
-      activo ? "border-azul bg-azul text-white hover:text-white" : "border-borde-fuerte bg-superficie text-tinta hover:border-azul hover:text-tinta"
-    }`;
 
   return (
     <>
@@ -95,7 +93,8 @@ export default async function Canjear({ params, searchParams }: PageProps<"/ases
         <p className="mt-1 text-texto-2">Cambia tus puntos por premios. Canjear no te baja de nivel.</p>
       </div>
 
-      <Tarjeta aria-labelledby="titulo-saldo" className="border-amarillo-borde bg-amarillo-100">
+      <Tarjeta aria-labelledby="titulo-saldo" className="relative border-amarillo-borde bg-amarillo-100">
+        <CemiAsoma estado="contento" />
         <h2 id="titulo-saldo" className="sr-only">
           Tu saldo
         </h2>
@@ -132,32 +131,16 @@ export default async function Canjear({ params, searchParams }: PageProps<"/ases
           <h2 id="titulo-catalogo" className="font-texto text-xl font-bold">
             Catálogo
           </h2>
-          <nav aria-label="Filtrar por nivel" className="flex flex-wrap gap-2">
-            <Link href={url(null, tipoSel)} className={chip(!nivelSel)} aria-current={!nivelSel ? "page" : undefined} scroll={false}>
-              Todos los niveles
-            </Link>
-            {niveles.map((n) => (
-              <Link key={n.orden} href={url(n.orden, tipoSel)} className={chip(nivelSel === n.orden)} aria-current={nivelSel === n.orden ? "page" : undefined} scroll={false}>
-                {n.orden > nivelOrden && (
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" className="mr-1" role="img" aria-label="bloqueado">
-                    <rect x="3.5" y="7" width="9" height="7" rx="1.5" />
-                    <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
-                  </svg>
-                )}
-                Nivel {n.orden}
-              </Link>
-            ))}
-          </nav>
-          <nav aria-label="Filtrar por tipo" className="flex flex-wrap gap-2">
-            <Link href={url(nivelSel, null)} className={chip(!tipoSel)} aria-current={!tipoSel ? "page" : undefined} scroll={false}>
-              Todos
-            </Link>
-            {TIPOS_PREMIO.map((t) => (
-              <Link key={t} href={url(nivelSel, t)} className={chip(tipoSel === t)} aria-current={tipoSel === t ? "page" : undefined} scroll={false}>
-                {TIPO_PLURAL[t]}
-              </Link>
-            ))}
-          </nav>
+          {/* D-53: un solo botón «Filtrar» con las secciones Niveles y Categoría; los filtros siguen en la URL. */}
+          <FiltroCatalogo
+            niveles={[
+              { href: url(null, tipoSel), etiqueta: "Todos los niveles", activo: !nivelSel },
+              ...niveles.map((n) => ({ href: url(n.orden, tipoSel), etiqueta: `Nivel ${n.orden}`, activo: nivelSel === n.orden, bloqueado: n.orden > nivelOrden })),
+            ]}
+            tipos={[{ href: url(nivelSel, null), etiqueta: "Todos", activo: !tipoSel }, ...TIPOS_PREMIO.map((t) => ({ href: url(nivelSel, t), etiqueta: TIPO_PLURAL[t], activo: tipoSel === t }))]}
+            activos={[nivelSel ? `Nivel ${nivelSel}` : "", tipoSel ? TIPO_PLURAL[tipoSel] : ""].filter(Boolean)}
+            limpiarHref={base}
+          />
           {filtradas.length === 0 ? (
             <Tarjeta>
               <p className="text-texto-2">No hay premios con estos filtros.</p>

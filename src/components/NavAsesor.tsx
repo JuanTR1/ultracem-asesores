@@ -55,8 +55,11 @@ export function NavAsesor({ codigo }: { codigo: string }) {
                 }`}
               >
                 <span aria-hidden="true" className="mb-1.5 h-[3px] w-7 md:hidden" />
-                <Svg nombre={it.icono} />
-                <span className={activo ? "md:border-b-[3px] md:border-amarillo md:pb-0.5" : ""}>{it.etiqueta}</span>
+                {/* D-53: el ícono salta al activarse, se encoge al tocar y se eleva al pasar el mouse. */}
+                <span className={`nav-ico ${activo ? "nav-ico-activo" : ""}`}>
+                  <Svg nombre={it.icono} />
+                </span>
+                <span className={`nav-etq ${activo ? "nav-etq-activa md:border-b-[3px] md:border-amarillo md:pb-0.5" : ""}`}>{it.etiqueta}</span>
               </Link>
             </li>
           );

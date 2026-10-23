@@ -7,7 +7,17 @@ import { formatoNumero } from "@/lib/formato";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
 import { obtenerSesion } from "@/lib/supabase/sesion";
 
-export type EstadoMarcar = { ok?: boolean; mensaje?: string; puntos?: number; nivelNuevo?: string | null; nivelOrden?: number | null; premio?: string | null; bono?: string };
+export type EstadoMarcar = {
+  ok?: boolean;
+  mensaje?: string;
+  puntos?: number;
+  nivelNuevo?: string | null;
+  nivelOrden?: number | null;
+  premio?: string | null;
+  bono?: string;
+  /** Misiones que quedan pendientes en la tarea de hoy tras marcar (0 = día completo, D-53). */
+  pendientes?: number | null;
+};
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -39,7 +49,7 @@ export async function marcarSugerencia(_prev: EstadoMarcar, formData: FormData):
   try {
     const { data: item, error: errItem } = await db
       .from("tarea_items")
-      .select("id, estado, tipo_accion, tareas_dia!inner(asesor_id, fecha)")
+      .select("id, tarea_id, estado, tipo_accion, tareas_dia!inner(asesor_id, fecha)")
       .eq("id", itemId)
       .maybeSingle();
     if (errItem) throw new Error(errItem.message);
@@ -76,6 +86,8 @@ export async function marcarSugerencia(_prev: EstadoMarcar, formData: FormData):
       throw new Error(`puntos_eventos: ${errPts.message}`);
     }
 
+    // Cuántas misiones quedan hoy, contadas en la base (no en el navegador): con 0 se celebra el día (D-53).
+    const { count: pendientes } = await db.from("tarea_items").select("id", { count: "exact", head: true }).eq("tarea_id", item.tarea_id).eq("estado", "pendiente");
     const ganados = totalPuntos(eventos);
     const totalAntes = totalPuntos((antes.data ?? []) as { puntos: number }[]);
     const lista = (niveles.data ?? []) as Nivel[];
@@ -91,6 +103,7 @@ export async function marcarSugerencia(_prev: EstadoMarcar, formData: FormData):
       nivelOrden: subio?.orden ?? null,
       bono: ETIQUETA_RESULTADO[resultado],
       premio: subio?.premio_simbolico ?? null,
+      pendientes: pendientes ?? null,
       mensaje: subio
         ? `+${formatoNumero(ganados)} pts · ${ETIQUETA_RESULTADO[resultado]}. ¡Subiste a ${subio.nombre}! Ganaste: ${subio.premio_simbolico}.`
         : `+${formatoNumero(ganados)} pts · ${ETIQUETA_RESULTADO[resultado]}. ¡Misión completada!`,

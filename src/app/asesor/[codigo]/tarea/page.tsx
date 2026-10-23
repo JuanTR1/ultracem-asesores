@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CemiAsoma } from "@/components/animaciones/CemiAsoma";
 import Link from "next/link";
 import { CemiDice, HeroTarea } from "@/components/asesor/Piezas";
 import { ListaTarea, type ItemVista } from "@/components/asesor/ListaTarea";
@@ -62,7 +63,8 @@ export default async function TareaAsesor({ params }: PageProps<"/asesor/[codigo
           </Link>
         </section>
       ) : (
-        <Tarjeta aria-labelledby="titulo-tarea">
+        <Tarjeta aria-labelledby="titulo-tarea" className="relative">
+          <CemiAsoma estado="contento" />
           <EncabezadoSeccion
             id="titulo-tarea"
             titulo="Clientes sugeridos para hoy"
