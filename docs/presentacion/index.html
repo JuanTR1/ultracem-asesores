@@ -1,0 +1,679 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ultracem Asesores</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --azul:#0B4A94; --azul-900:#073266; --azul-950:#04234A; --azul-100:#E6EEF8; --azul-texto:#0B4A94;
+  --amarillo:#FFC20E; --amarillo-borde:#E5A800; --amarillo-100:#FFF6D6;
+  --fondo:#F4F6F9; --superficie:#FFFFFF; --superficie-2:#EEF1F5; --tinta:#14213D; --texto-2:#4B5563; --borde:#E5E7EB;
+  --concreto:#9AA1A9; --concreto-claro:#D5D9DE; --silueta:#DCE2EA;
+  --ok-t:#1B6B34; --ok-f:#E3F4E8; --ok-r:#2E9E4F; --ri-t:#8A4B00; --ri-f:#FFF1D6; --ri-r:#F29D0B; --cr-t:#B3261E; --cr-f:#FCE8E6; --cr-r:#D93025;
+  --sombra:0 1px 2px rgba(20,33,61,.06),0 8px 24px rgba(20,33,61,.08);
+  --gutter:max(16px,env(safe-area-inset-left),env(safe-area-inset-right));
+  --f-texto:'Barlow',system-ui,sans-serif; --f-titulo:'Barlow Condensed','Barlow',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --azul-100:#183457; --azul-texto:#8DB8F0; --amarillo-100:#3A3115;
+    --fondo:#0D1420; --superficie:#162030; --superficie-2:#1C283A; --tinta:#E7ECF3; --texto-2:#A7B2C1; --borde:#2B3850;
+    --concreto-claro:#3A4352; --silueta:#253042;
+    --ok-t:#7FD49A; --ok-f:#173524; --ri-t:#F5C26B; --ri-f:#3A2A10; --cr-t:#F59A93; --cr-f:#3D1A18;
+    --sombra:0 8px 24px rgba(0,0,0,.35); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --azul-100:#183457; --azul-texto:#8DB8F0; --amarillo-100:#3A3115;
+  --fondo:#0D1420; --superficie:#162030; --superficie-2:#1C283A; --tinta:#E7ECF3; --texto-2:#A7B2C1; --borde:#2B3850;
+  --concreto-claro:#3A4352; --silueta:#253042;
+  --ok-t:#7FD49A; --ok-f:#173524; --ri-t:#F5C26B; --ri-f:#3A2A10; --cr-t:#F59A93; --cr-f:#3D1A18;
+  --sombra:0 8px 24px rgba(0,0,0,.35); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.5 var(--f-texto);overflow-x:clip}
+h1,h2,h3,h4{font-family:var(--f-titulo);line-height:1.02;margin:0;letter-spacing:-.005em}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--amarillo);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1200px;margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter)}
+.mask{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.06em;margin-bottom:-.06em}
+.mask>span{display:inline-block}
+.kicker{font:700 .85rem var(--f-texto);letter-spacing:.12em;text-transform:uppercase;color:var(--azul-texto);display:inline-flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:28px;height:8px;border-radius:4px;background:repeating-linear-gradient(45deg,var(--amarillo) 0 6px,#14213D 6px 12px)}
+.h2{font-size:clamp(2.2rem,6vw,4.4rem);font-weight:800;margin-top:10px}
+.lead{font-size:clamp(1.05rem,1.8vw,1.3rem);color:var(--texto-2);max-width:640px;margin-top:14px}
+section{position:relative}
+.sec{padding:clamp(72px,12vw,140px) 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:14px;font:700 1.05rem var(--f-texto);text-decoration:none;border:2px solid transparent;cursor:pointer;position:relative;overflow:hidden;transition:transform .15s ease-out,box-shadow .15s,background-color .2s}
+.btn-p{background:var(--azul);color:#fff;box-shadow:0 4px 0 var(--azul-950)}
+.btn-p::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(-45deg,#FFC20E 0 8px,#14213D 8px 16px);transform:scaleX(0);transform-origin:left;transition:transform .3s ease-out}
+.btn-p:hover{background:var(--azul-900)} .btn-p:hover::after{transform:scaleX(1)}
+.btn-p:active{transform:translateY(4px);box-shadow:0 0 0 var(--azul-950)}
+.btn-s{background:transparent;color:var(--azul-texto);border-color:currentColor}
+.btn-s:hover{background:var(--azul-100)}
+.btn-y{background:var(--amarillo);color:#14213D;box-shadow:0 4px 0 #B88600}
+.btn-y:hover{background:#FFD24D}.btn-y:active{transform:translateY(4px);box-shadow:none}
+.btn .arr{transition:transform .2s}.btn:hover .arr{transform:translateX(4px)}
+
+/* Nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:background-color .25s,box-shadow .25s}
+.nav.solid{background:color-mix(in srgb,var(--fondo) 88%,transparent);backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--borde)}
+.nav .wrap{display:flex;align-items:center;gap:16px;min-height:68px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--azul-texto);min-height:44px}
+.logo svg{height:26px;width:auto;display:block}
+.logo span{font:700 1.05rem var(--f-titulo);color:var(--tinta);border-left:2px solid var(--borde);padding-left:10px}
+.nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0}
+.nav ul a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;font-weight:600;color:var(--texto-2)}
+.nav ul a:hover{color:var(--tinta);background:var(--superficie-2)}
+.nav .btn{min-height:44px;padding:0 16px;font-size:.95rem}
+@media (max-width:820px){.nav ul{display:none}.nav .btn{margin-left:auto}.logo span{display:none}}
+
+/* Hero */
+.hero{min-height:100svh;display:flex;align-items:center;padding:110px 0 40px;overflow:hidden;background:radial-gradient(120% 80% at 80% 10%,var(--azul-100),transparent 60%),var(--fondo)}
+.hero .wrap{display:grid;gap:28px;align-items:center;grid-template-columns:1fr}
+@media (min-width:900px){.hero .wrap{grid-template-columns:1.05fr 1fr}}
+.hero h1{font-size:clamp(3rem,10vw,7rem);font-weight:800;line-height:.92;text-transform:uppercase}
+.hero h1 .y{color:var(--azul-texto)}
+.hero h1 .u{position:relative;display:inline-block;isolation:isolate}
+.hero h1 .u::after{content:"";position:absolute;left:0;right:0;bottom:.04em;height:.14em;background:var(--amarillo);z-index:-1;transform-origin:left}
+.hero-sub{font-size:clamp(1.1rem,2vw,1.35rem);color:var(--texto-2);max-width:560px;margin-top:20px}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hero-art{position:relative;width:100%;max-width:620px;justify-self:center}
+.hero-art svg{display:block;width:100%;height:auto;overflow:visible}
+.scroll-hint{display:flex;align-items:center;gap:8px;margin-top:28px;font-weight:600;color:var(--texto-2);font-size:.9rem}
+.scroll-hint i{width:22px;height:34px;border:2px solid currentColor;border-radius:12px;position:relative}
+.scroll-hint i::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;margin-left:-2px;border-radius:2px;background:currentColor;animation:rueda 1.6s ease-in-out infinite}
+@keyframes rueda{0%{transform:translateY(0);opacity:1}70%{transform:translateY(10px);opacity:0}100%{opacity:0}}
+
+/* Hero con video de fondo (Cemi en la obra) */
+.hero{position:relative;background:#0B1F3A;color:#fff}
+.hero-bg{position:absolute;inset:0;z-index:0;background:#0B1F3A url(media/cemi-hero-poster.webp) 68% center/cover no-repeat}
+.hero-bg video{width:100%;height:100%;object-fit:cover;object-position:68% center;display:block;transition:opacity .5s ease}
+.hero-veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,20,45,.92) 0%,rgba(4,20,45,.78) 36%,rgba(4,20,45,.3) 68%,rgba(4,20,45,.12) 100%),linear-gradient(0deg,rgba(4,20,45,.55),transparent 32%)}
+/* Celular: texto arriba sobre azul sólido; el video ocupa la mitad inferior, encuadrado en Cemi */
+@media (max-width:899px){
+  .hero{align-items:flex-start;padding:92px 0 0}
+  .hero-bg{top:auto;bottom:0;height:50svh;background-position:90% center}
+  .hero-bg video{object-position:90% center}
+  .hero-veil{background:linear-gradient(180deg,#0B1F3A 0%,rgba(11,31,58,.6) 22%,rgba(11,31,58,0) 50%)}
+  .hero .scroll-hint{display:none}
+  .hero-ctas .btn{flex:1 1 auto;justify-content:center}
+}
+@media (max-width:520px){.guia .dice{display:none}}
+.hero .wrap{position:relative;z-index:1}
+.hero .hero-art{display:none}
+.hero h1{color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.35);text-transform:none;font-size:clamp(2.8rem,8.5vw,6rem);line-height:.95;letter-spacing:-.01em}
+.hero h1 .caja{display:inline-block;margin-top:.08em;background:var(--amarillo);color:#14213D;text-shadow:none;padding:0 .18em;border-radius:.12em;transform:rotate(-1.5deg);min-width:4.2em;text-align:center}
+.hero h1 .caja span{display:inline-block}
+.hero h1 .caja span.in{animation:caja-sube .5s cubic-bezier(.3,1.3,.6,1) both}
+@keyframes caja-sube{from{transform:translateY(.6em);opacity:0}to{transform:none;opacity:1}}
+.hero h1 .y{color:var(--amarillo)}
+.hero h1 .u::after{opacity:.9}
+.hero .kicker{color:var(--amarillo)}
+.hero-sub{color:#E6EEF8}
+.hero .btn-s{color:#fff;border-color:rgba(255,255,255,.8)}
+.hero .btn-s:hover{background:rgba(255,255,255,.14)}
+.hero .scroll-hint{color:#DCE7F5}
+.nav:not(.solid) .logo{color:#fff}
+.nav:not(.solid) .logo span{color:#fff;border-color:rgba(255,255,255,.35)}
+.nav:not(.solid) ul a{color:#E6EEF8}
+.nav:not(.solid) ul a:hover{color:#fff;background:rgba(255,255,255,.12)}
+@media (prefers-reduced-motion:reduce){.hero-bg video{display:none}}
+
+.marq-wrap{overflow:hidden;margin-top:-18px;padding:18px 0;position:relative;z-index:2}
+/* Marquesina */
+.marquee{background:var(--amarillo);color:#14213D;overflow:hidden;border-block:3px solid #14213D;transform:rotate(-1.5deg);margin:0 -20px;position:relative}
+.marquee .track{display:flex;width:max-content;animation:marq 32s linear infinite}
+.marquee span{font:800 clamp(1.3rem,3vw,2rem)/1 var(--f-titulo);text-transform:uppercase;padding:14px 0;white-space:nowrap;display:flex;align-items:center}
+.marquee span::after{content:"";width:12px;height:12px;margin:0 24px;border-radius:50%;background:#0B4A94}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* Problema */
+.problema{background:var(--azul);color:#fff;overflow:hidden}
+.problema .kicker{color:var(--amarillo)}
+.problema .lead{color:#DCE7F5}
+.problema .h2 em{font-style:normal;color:var(--amarillo)}
+.wipe{display:none}
+html.anim .wipe{display:block;position:absolute;inset:0;background:var(--fondo);transform-origin:top;z-index:0;pointer-events:none}
+.problema .wrap{position:relative;z-index:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:48px}
+.stat{border-top:3px solid rgba(255,255,255,.25);padding-top:16px}
+.stat b{display:block;font:800 clamp(3rem,8vw,5.2rem)/1 var(--f-titulo);color:#fff;font-variant-numeric:tabular-nums}
+.stat b small{font-size:.45em;color:var(--amarillo);margin-left:6px}
+.stat p{color:#DCE7F5;margin-top:8px;max-width:320px}
+.antes{margin-top:56px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.antes div{border-radius:16px;padding:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+.antes h3{font-size:1.5rem;color:#fff}
+.antes p{color:#DCE7F5;margin-top:6px}
+.antes .tag{display:inline-block;font:700 .8rem var(--f-texto);letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+.antes .a .tag{background:rgba(255,255,255,.15);color:#fff}
+.antes .d .tag{background:var(--amarillo);color:#14213D}
+
+/* KPI sticky */
+.kpi{background:var(--superficie)}
+.kpi-scroll{position:relative}
+.kpi-sticky{padding:clamp(72px,10vw,120px) 0}
+html.anim .kpi-scroll{height:340vh}
+html.anim .kpi-sticky{position:sticky;top:0;height:100svh;display:flex;align-items:center;padding:80px 0 24px;overflow:hidden}
+.kpi-sticky .wrap{width:100%}
+html.anim .kpi .h2{font-size:clamp(1.9rem,4.6vw,3.4rem)}
+html.anim .kpi .medidor{margin-top:16px}
+html.anim .kpi .frames{margin-top:18px}
+.medidor{margin-top:28px}
+.med-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.med-num{font:800 clamp(3.4rem,11vw,7.5rem)/.9 var(--f-titulo);color:var(--azul-texto);font-variant-numeric:tabular-nums}
+.med-num small{font-size:.4em;margin-left:4px}
+.med-meta{text-align:right;font-weight:700;color:var(--texto-2)}
+.med-meta b{display:block;font:800 clamp(2rem,5vw,3rem)/1 var(--f-titulo);color:var(--tinta)}
+.track{position:relative;height:34px;border-radius:17px;background:var(--superficie-2);border:2px solid var(--borde);margin-top:16px;overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:left;transform:scaleX(.783);
+  background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.3) 1px,transparent 1.6px) 0 0/8px 8px,radial-gradient(circle at 70% 60%,rgba(0,0,0,.18) 1px,transparent 1.6px) 0 0/10px 10px,linear-gradient(#0E59B0,#0B4A94)}
+.ghost{position:absolute;top:0;bottom:0;left:78.3%;width:21.7%;transform-origin:left;background:repeating-linear-gradient(-45deg,#FFC20E 0 10px,#FFD96B 10px 20px)}
+.marks{display:flex;justify-content:space-between;font-size:.85rem;font-weight:600;color:var(--texto-2);margin-top:6px}
+.frames{display:grid;gap:16px;margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+html.anim .frames{display:block;position:relative;height:min(42svh,320px)}
+html.anim .frame{position:absolute;inset:0}
+.frame{border-radius:20px;background:var(--fondo);border:1px solid var(--borde);padding:clamp(18px,3vw,28px);display:grid;gap:14px;align-content:start;overflow:hidden}
+.frame .big{font:800 clamp(2.6rem,8vw,5rem)/1 var(--f-titulo);font-variant-numeric:tabular-nums}
+.frame .big small{font-size:.45em;color:var(--texto-2);margin-left:6px}
+.frame h3{font-size:1.6rem}
+.frame p{color:var(--texto-2)}
+@media (min-width:760px){html.anim .frame{grid-template-columns:1fr 1fr;align-items:center}}
+.bultos svg,.cascos svg{width:100%;max-width:340px;height:auto;display:block;justify-self:center}
+
+/* Cómo funciona */
+.pasos{position:relative;margin-top:56px;display:grid;gap:28px}
+@media (min-width:900px){.pasos{grid-template-columns:repeat(3,1fr);gap:24px}}
+.pasos-line{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;display:none}
+@media (min-width:900px){.pasos-line{display:block}}
+.paso{position:relative;background:var(--superficie);border:1px solid var(--borde);border-radius:22px;padding:24px;box-shadow:var(--sombra);transition:transform .25s ease-out,box-shadow .25s}
+.paso:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(20,33,61,.14)}
+.paso .n{width:56px;height:56px;border-radius:16px;background:var(--amarillo);color:#14213D;display:grid;place-items:center;font:800 1.8rem var(--f-titulo);box-shadow:0 4px 0 #B88600}
+.paso h3{font-size:1.9rem;margin-top:18px}
+.paso p{color:var(--texto-2);margin-top:8px}
+.mock{margin-top:18px;border-radius:16px;background:var(--fondo);border:1px solid var(--borde);padding:14px;font-size:.92rem}
+.mock .cli{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--superficie);border:1px solid var(--borde);margin-top:6px}
+.mock .why{font-size:.82rem;color:var(--texto-2);margin-top:2px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-weight:700;font-size:.8rem;white-space:nowrap}
+.badge.ok{background:var(--ok-f);color:var(--ok-t)}.badge.ri{background:var(--ri-f);color:var(--ri-t)}.badge.cr{background:var(--cr-f);color:var(--cr-t)}
+.mixer-mini{position:relative;height:56px;margin-top:4px}
+.mixer-mini .tr{position:absolute;left:0;right:70px;bottom:4px;height:12px;border-radius:6px;background:var(--concreto-claro);overflow:hidden}
+.mixer-mini .fl{position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--p,.6));background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.35) 1px,transparent 1.6px) 0 0/7px 7px,linear-gradient(#AEB4BB,#868D95)}
+.mixer-mini .tk{position:absolute;bottom:14px;left:0;width:70px;transform:translateX(calc((100cqw - 70px) * var(--p,.6)))}
+.mixer-mini{container-type:inline-size}
+.pts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.pts span{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--amarillo-100);font-weight:700}
+
+/* Asesor */
+.asesor{background:var(--amarillo-100)}
+.bento{display:grid;gap:16px;margin-top:48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+@media (min-width:1000px){.bento{grid-template-columns:repeat(6,1fr)}.b-cemi{grid-column:span 4}.b-racha{grid-column:span 2}.b-niv{grid-column:span 3}.b-prem{grid-column:span 3}}
+.tile{background:var(--superficie);border-radius:24px;padding:24px;border:1px solid var(--borde);box-shadow:var(--sombra);overflow:hidden;position:relative;transition:transform .25s ease-out}
+@media (hover:hover){.tile:hover{transform:translateY(-4px) rotate(-.3deg)}}
+.tile h3{font-size:1.8rem}
+.tile p{color:var(--texto-2);margin-top:6px}
+.cemis{display:flex;justify-content:space-between;align-items:flex-end;gap:4px;margin-top:18px;flex-wrap:wrap}
+.cemis figure{margin:0;text-align:center;flex:1 1 0;min-width:0}
+.cemis figure svg{width:100%;max-width:96px;height:auto;transition:transform .25s}
+.cemis figure:hover svg{transform:translateY(-8px) rotate(-4deg)}
+.cemis figcaption{font-size:clamp(.72rem,2.6vw,.8rem);font-weight:700;color:var(--texto-2);white-space:nowrap;line-height:1.15}
+@media (max-width:560px){.cemis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px;justify-items:center}.cemis figure svg{max-width:80px}}
+.muro svg{width:100%;max-width:300px;height:auto;display:block;margin:16px auto 0}
+.camino svg{width:100%;height:auto;display:block;margin-top:16px}
+.premios{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.premio{border-radius:16px;padding:14px 10px;text-align:center;background:var(--fondo);border:1px dashed var(--concreto);font-weight:700;font-size:.9rem;transition:transform .2s}
+.premio:hover{transform:translateY(-4px) rotate(2deg)}
+.premio svg{width:40px;height:40px;display:block;margin:0 auto 6px}
+.catalogo{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.catalogo li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--fondo);border:1px solid var(--borde);transition:border-color .2s,box-shadow .2s}
+@media (hover:hover){.catalogo li:hover{border-color:var(--amarillo);box-shadow:0 0 0 2px var(--amarillo)}}
+.catalogo .ico{width:44px;height:44px;border-radius:12px;background:var(--superficie);border:1px solid var(--borde);display:grid;place-items:center}
+.catalogo .ico svg{width:32px;height:32px}
+.catalogo .nom{font-weight:700;line-height:1.2;min-width:0}
+.catalogo .nom small{display:block;font-weight:500;font-size:.82rem;color:var(--texto-2);margin-top:2px}
+.catalogo b{font:800 1.35rem/1 var(--f-titulo);color:var(--azul-texto);white-space:nowrap;text-align:right}
+.catalogo b small{font-size:.65em;margin-left:3px;color:var(--texto-2)}
+.catalogo li.bloq{opacity:.62}
+.saldo{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--amarillo-100)}
+.saldo-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-weight:600;font-size:.9rem}
+.saldo-top b{font:800 1.3rem var(--f-titulo);color:var(--tinta)}
+.saldo-bar{height:10px;border-radius:5px;background:var(--superficie);margin-top:8px;overflow:hidden;border:1px solid var(--borde)}
+.saldo-bar i{display:block;height:100%;width:54%;background:var(--amarillo);border-radius:5px}
+.saldo small{display:block;margin-top:6px;font-size:.82rem;color:var(--texto-2)}
+.tag-y{display:inline-block;margin-top:12px;padding:4px 12px;border-radius:999px;background:var(--amarillo);color:#14213D;font-weight:700;font-size:.85rem}
+
+/* Supervisor */
+.super{background:var(--azul-950);color:#fff}
+.super .kicker{color:var(--amarillo)}
+.super .lead{color:#C9D7EA}
+.sgrid{display:grid;gap:16px;margin-top:48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.stile{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:24px;transition:background-color .2s,transform .25s}
+.stile:hover{background:rgba(255,255,255,.1);transform:translateY(-4px)}
+.stile h3{font-size:1.7rem;color:#fff}
+.stile p{color:#C9D7EA;margin-top:6px}
+.stile svg{display:block;width:100%;height:auto;margin-top:14px}
+.rank{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.rank li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;font-weight:600}
+.rank li .bar{grid-column:2/4;height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.rank li .bar i{display:block;height:100%;border-radius:4px;transform-origin:left}
+.rank .pos{font:800 1.3rem var(--f-titulo);color:var(--amarillo)}
+.meta-edit{margin-top:16px;display:grid;gap:10px}
+.meta-edit label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:600}
+.meta-edit input{width:84px;min-height:44px;border-radius:10px;border:2px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:700 1.1rem var(--f-texto);text-align:center}
+.meta-edit input:focus{border-color:var(--amarillo);outline:none}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:.82rem;color:#C9D7EA;margin-top:8px}
+
+/* Avisos */
+.avisos .wrap{display:grid;gap:40px;align-items:center}
+@media (min-width:900px){.avisos .wrap{grid-template-columns:1fr 1fr}}
+.chat{display:grid;gap:12px;max-width:460px}
+.burbuja{display:flex;gap:12px;align-items:flex-end}
+.burbuja svg{flex:none;width:48px;height:auto}
+.burbuja p{background:var(--superficie);border:1px solid var(--borde);border-radius:18px 18px 18px 4px;padding:12px 16px;box-shadow:var(--sombra);font-weight:500}
+.burbuja.tu{justify-content:flex-end}
+.burbuja.tu p{background:var(--azul);color:#fff;border-color:var(--azul);border-radius:18px 18px 4px 18px}
+.reglas{display:grid;gap:10px;margin-top:20px}
+.reglas li{list-style:none;display:flex;gap:10px;align-items:flex-start}
+.reglas li::before{content:"✓";flex:none;width:26px;height:26px;border-radius:50%;background:var(--ok-f);color:var(--ok-t);display:grid;place-items:center;font-weight:800}
+.reglas ul{padding:0;margin:0;display:grid;gap:10px}
+
+/* CTA final */
+.cta{background:var(--azul);color:#fff;overflow:hidden;text-align:center}
+.cta .h2{color:#fff;font-size:clamp(2.6rem,8vw,6rem);text-transform:uppercase}
+.cta .h2 em{font-style:normal;color:var(--amarillo)}
+.cta .lead{color:#DCE7F5;margin:16px auto 0}
+.cta-ctas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:32px}
+.cta .btn-s{color:#fff}
+.cta .btn-s:hover{background:rgba(255,255,255,.12)}
+.grua{display:block;width:min(560px,100%);height:auto;margin:0 auto 8px;overflow:hidden}
+footer{background:var(--azul-950);color:#C9D7EA;padding:28px 0 calc(28px + env(safe-area-inset-bottom));font-size:.9rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+
+/* Guía Cemi */
+.guia{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:40;display:flex;align-items:flex-end;gap:8px;pointer-events:none;opacity:0;transform:translateY(20px);transition:opacity .35s,transform .35s}
+.guia.on{opacity:1;transform:none}
+.guia .dice{background:var(--superficie);color:var(--tinta);border:1px solid var(--borde);box-shadow:var(--sombra);border-radius:16px 16px 4px 16px;padding:10px 14px;font-weight:600;font-size:.92rem;max-width:230px}
+.guia .yo{width:72px;flex:none}
+.guia .yo svg{width:100%;height:auto;display:block}
+.guia .yo.hop{animation:hop .5s ease-out}
+@keyframes hop{0%,100%{transform:none}40%{transform:translateY(-10px)}}
+.guia button{pointer-events:auto;position:absolute;top:-14px;right:-6px;width:44px;height:44px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center}
+.guia button span{width:24px;height:24px;border-radius:50%;background:var(--tinta);color:var(--fondo);display:grid;place-items:center;font-size:14px;line-height:1}
+@media (max-width:520px){.guia .yo{width:54px}.guia .dice{font-size:.82rem;max-width:170px;padding:8px 10px}}
+.guia.off{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+
+<header class="nav" id="nav"><div class="wrap">
+  <a class="logo" href="#inicio" aria-label="Ultracem Asesores, inicio"><span id="logo" style="border:0;padding:0;display:block"></span><span>Asesores</span></a>
+  <nav aria-label="Secciones"><ul><li><a href="#como">Cómo funciona</a></li><li><a href="#asesor">Para el asesor</a></li><li><a href="#supervisor">Para el supervisor</a></li></ul></nav>
+  <a class="btn btn-p" href="https://ultracem-asesores.vercel.app/login">Iniciar sesión</a>
+</div></header>
+
+<main>
+<section class="hero" id="inicio" data-cemi="atento" data-dice="">
+  <div class="hero-bg" aria-hidden="true">
+    <video id="heroVid" src="media/cemi-hero-1.mp4" poster="media/cemi-hero-poster.webp" muted playsinline loop autoplay preload="auto"></video>
+    <div class="hero-veil"></div>
+  </div>
+  <div class="wrap">
+    <div>
+      <p class="kicker">Propuesta de copiloto comercial para Ultracem</p>
+      <h1 style="margin-top:14px" aria-label="Hoy vas por más clientes, más toneladas, el 10 % y tu racha.">
+        <span class="mask" aria-hidden="true"><span>Hoy vas por</span></span><br>
+        <span class="caja" aria-hidden="true"><span id="rota">más clientes</span></span>
+      </h1>
+      <p class="hero-sub">Tu tarea del día, a qué clientes ir y por qué. Cemi te acompaña y cada visita suma a tu meta.</p>
+      <div class="hero-ctas"><a class="btn btn-p" href="https://ultracem-asesores.vercel.app/login">Iniciar sesión <span class="arr" aria-hidden="true">→</span></a><a class="btn btn-s" href="#como">Ver cómo funciona</a></div>
+      <p class="scroll-hint" aria-hidden="true"><i></i>Desliza para recorrer la obra</p>
+    </div>
+    <div class="hero-art" id="heroArt"></div>
+  </div>
+</section>
+
+<div class="marq-wrap"><div class="marquee" aria-hidden="true"><div class="track" id="marq"></div></div></div>
+
+<section class="problema sec" id="problema" data-cemi="descansando" data-dice="Antes solo sabíamos si cumpliste o no. Mira esto.">
+  <div class="wipe" id="wipe"></div>
+  <div class="wrap">
+    <p class="kicker">El punto de partida</p>
+    <h2 class="h2 rv"><span class="mask"><span>El seguimiento era</span></span><br><span class="mask"><span><em>«cumpliste o no».</em></span></span></h2>
+    <p class="lead up">Sin saber dónde estaba la oportunidad, quién la tenía ni qué hacer hoy, cada asesor iba solo.</p>
+    <div class="stats">
+      <div class="stat up"><b><span class="count" data-to="55000">55.000</span><small>t/mes</small></b><p>Meta del equipo comercial cada mes.</p></div>
+      <div class="stat up"><b><span class="count" data-to="18">18</span><small>asesores</small></b><p>Recorriendo la región con su cartera de clientes.</p></div>
+      <div class="stat up"><b>≈<span class="count" data-to="7">7</span><small>por debajo</small></b><p>Asesores por debajo del presupuesto: no por falta de ganas, sino de rumbo.</p></div>
+    </div>
+    <div class="antes">
+      <div class="a up"><span class="tag">Antes</span><h3>Un número al final del mes</h3><p>Cumpliste o no. Sin pistas para mañana.</p></div>
+      <div class="d up"><span class="tag">Ahora</span><h3>Una tarea clara cada día</h3><p>A qué clientes ir, por qué, y cuánto suma a tu meta.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="kpi" id="kpi" data-cemi="contento" data-dice="Esta es la meta grande. Vamos por partes.">
+  <div class="kpi-scroll" id="kpiScroll">
+    <div class="kpi-sticky"><div class="wrap">
+      <p class="kicker">La oportunidad</p>
+      <h2 class="h2 rv"><span class="mask"><span>De 7,83 % a 10 %</span></span><br><span class="mask"><span>de participación.</span></span></h2>
+      <div class="medidor" role="img" aria-label="Participación de mercado actual 7,83 %, meta 10 %">
+        <div class="med-head"><div class="med-num"><span id="kpiNum">7,83</span><small>%</small></div><div class="med-meta">Meta<b>10 %</b></div></div>
+        <div class="track"><div class="fill" id="kpiFill"></div><div class="ghost" id="kpiGhost"></div></div>
+        <div class="marks"><span>0 %</span><span>Hoy 7,83 %</span><span>Meta 10 %</span></div>
+      </div>
+      <div class="frames" id="frames">
+        <div class="frame" id="f1"><div><h3>Participación actual</h3><p>Ultracem participa hoy con el 7,83 % del mercado de la región.</p></div><div class="big" style="color:var(--azul-texto)">7,83<small>%</small></div></div>
+        <div class="frame" id="f2"><div><h3>Oportunidad total</h3><p>Lo que separa a Ultracem de su meta del 10 %.</p><div class="big">≈<span id="cntOpp">100.996</span><small>t</small></div></div><div class="bultos" id="bultos"></div></div>
+        <div class="frame" id="f3"><div><h3>Tu aporte</h3><p>Repartida entre 18 asesores, a cada uno le corresponden</p><div class="big" style="color:var(--azul-texto)">≈<span id="cntAse">5.611</span><small>t</small></div></div><div class="cascos" id="cascos"></div></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section class="sec" id="como" data-cemi="feliz" data-dice="Así funciona tu día. Es más fácil de lo que parece.">
+  <div class="wrap">
+    <p class="kicker">Cómo funciona</p>
+    <h2 class="h2 rv"><span class="mask"><span>Tres pasos.</span></span><br><span class="mask"><span>Todos los días.</span></span></h2>
+    <div class="pasos" id="pasos">
+      <svg class="pasos-line" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path id="pasosPath" d="M60,38 C250,-10 350,90 500,38 S760,-10 940,38" fill="none" stroke="#FFC20E" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 10" vector-effect="non-scaling-stroke"/></svg>
+      <article class="paso up"><div class="n">1</div><h3>Tu tarea del día</h3><p>La IA elige a qué clientes visitar hoy y te explica la razón de cada uno.</p>
+        <div class="mock" aria-hidden="true"><b>Hoy · 3 clientes</b>
+          <div class="cli"><div><b>Ferretería El Puente</b><div class="why">Razón: compra menos que antes</div></div><span class="badge cr">✕ Crítico</span></div>
+          <div class="cli"><div><b>Depósito La Roca</b><div class="why">Razón: cerca de su cupo habitual</div></div><span class="badge ri">⚠ En riesgo</span></div>
+        </div></article>
+      <article class="paso up"><div class="n">2</div><h3>Misión completada</h3><p>Marcas la visita como hecha y ves cómo avanza tu día: el camión vierte tu progreso.</p>
+        <div class="mock" aria-hidden="true"><b>Avance de hoy</b><div class="mixer-mini"><div class="tr"><div class="fl" id="miniFill"></div></div><div class="tk" id="miniTruck"></div></div></div></article>
+      <article class="paso up"><div class="n">3</div><h3>Puntos, racha y niveles</h3><p>Cada misión suma puntos, alarga tu racha y te acerca al siguiente nivel.</p>
+        <div class="mock" aria-hidden="true"><div class="pts"><span>★ Puntos</span><span>▲ Racha</span><span>⛑ Nivel</span></div></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec asesor" id="asesor" data-cemi="contento" data-dice="¡Esta parte es mía! Te acompaño todo el mes.">
+  <div class="wrap">
+    <p class="kicker">Para el asesor</p>
+    <h2 class="h2 rv"><span class="mask"><span>Tu obra,</span></span><br><span class="mask"><span>ladrillo a ladrillo.</span></span></h2>
+    <p class="lead up">Sin comparaciones con tus compañeros: solo tu avance, tu racha y lo que sigue.</p>
+    <div class="bento">
+      <div class="tile b-cemi up"><h3>Cemi, tu compañero</h3><p>Cambia de ánimo según tu avance del día. Nunca está triste: lo más bajo es «descansando».</p><div class="cemis" id="cemis"></div></div>
+      <div class="tile b-racha up"><h3>Muro de racha</h3><p>Un ladrillo por cada día de lunes a viernes con actividad. Si trabajas el sábado, ganas un ladrillo dorado de bonus. Si la racha se corta, el muro no se derrumba.</p><div class="muro" id="muro"></div></div>
+      <div class="tile b-niv up"><h3>5 niveles</h3><p>De Asesor en formación a Asesor élite. Siempre ves dónde estás y qué sigue.</p><div class="camino" id="camino"></div></div>
+      <div class="tile b-prem up"><h3>Premios y bonos</h3><p>Canjea tus puntos por productos Ultracem y bonos de descuento. Canjear nunca te baja de nivel.</p>
+        <ul class="catalogo" aria-label="Ejemplos del catálogo">
+          <li><span class="ico" data-i="gorra"></span><span class="nom">Gorra Ultracem<small>Desde Asesor junior</small></span><b>400<small>pts</small></b></li>
+          <li><span class="ico" data-i="camiseta"></span><span class="nom">Camiseta Ultracem<small>Desde Asesor consolidado</small></span><b>600<small>pts</small></b></li>
+          <li><span class="ico" data-i="cine"></span><span class="nom">2x1 en cine<small>Bono de descuento · aliado por confirmar</small></span><b>400<small>pts</small></b></li>
+          <li class="bloq"><span class="ico" data-i="planta"></span><span class="nom">Visita a la planta<small>Se desbloquea en Asesor élite</small></span><b>1.800<small>pts</small></b></li>
+        </ul>
+        <div class="saldo"><div class="saldo-top"><span>Saldo para canjear (ejemplo)</span><b>650 pts</b></div><div class="saldo-bar"><i></i></div><small>Ya te alcanza para la gorra. La camiseta se desbloquea en Asesor consolidado.</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec super" id="supervisor" data-cemi="atento" data-dice="Supervisor: aquí ves toda la región de un vistazo.">
+  <div class="wrap">
+    <p class="kicker">Para el supervisor</p>
+    <h2 class="h2 rv" style="color:#fff"><span class="mask"><span>Dónde está la oportunidad</span></span><br><span class="mask"><span>y qué hacer hoy.</span></span></h2>
+    <div class="sgrid">
+      <div class="stile up"><h3>Mapa de calor</h3><p>Cada departamento del Caribe con su semáforo frente al objetivo.</p><div id="hexmap"></div>
+        <div class="leg"><span>✓ en el objetivo</span><span>⚠ cerca</span><span>✕ lejos</span><span>· datos de muestra</span></div></div>
+      <div class="stile up"><h3>Ranking semanal</h3><p>Los departamentos ordenados por avance de la semana.</p><ol class="rank" id="rank" aria-label="Ejemplo de ranking por departamento"></ol></div>
+      <div class="stile up"><h3>Metas editables</h3><p>Ajusta el objetivo de cada zona y el tablero se recalcula.</p>
+        <div class="meta-edit"><label>Bolívar · objetivo<input type="text" inputmode="decimal" value="25 %" aria-label="Objetivo de Bolívar (ejemplo)"></label><label>Córdoba · objetivo<input type="text" inputmode="decimal" value="25 %" aria-label="Objetivo de Córdoba (ejemplo)"></label></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec avisos" id="avisos" data-cemi="feliz" data-dice="Te aviso con cariño, nunca con regaño.">
+  <div class="wrap">
+    <div>
+      <p class="kicker">Avisos de Cemi</p>
+      <h2 class="h2 rv"><span class="mask"><span>Un recordatorio</span></span><br><span class="mask"><span>amable, a tiempo.</span></span></h2>
+      <div class="reglas up"><ul><li>Tono cercano: te anima, no te regaña.</li><li>Nunca te compara con tus compañeros.</li><li>Te dice qué sigue, no solo cómo vas.</li></ul></div>
+    </div>
+    <div class="chat" id="chat" aria-label="Ejemplos de avisos de Cemi"></div>
+  </div>
+</section>
+
+<section class="sec cta" id="entrar" data-cemi="cumplida" data-dice="¡Listo! Entremos a la obra.">
+  <div class="wrap">
+    <div id="gruaBox"></div>
+    <h2 class="h2 rv"><span class="mask"><span>Construyamos</span></span><br><span class="mask"><span><em>el mes juntos.</em></span></span></h2>
+    <p class="lead up">Entra con tu usuario de Ultracem y encuentra tu tarea del día.</p>
+    <div class="cta-ctas up"><a class="btn btn-y" href="https://ultracem-asesores.vercel.app/login">Iniciar sesión <span class="arr" aria-hidden="true">→</span></a><a class="btn btn-s" href="#como">Ver cómo funciona</a></div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><span>Ultracem | Asesores · copiloto comercial gamificado</span><span>Prototipo del equipo Luis Arellana y Juan Trujillo · Bootcamp Semillero · no es un sitio oficial de Ultracem</span></div></footer>
+
+<div class="guia" id="guia" aria-hidden="true"><p class="dice" id="guiaDice"></p><div class="yo" id="guiaYo"></div><button type="button" id="guiaX" aria-label="Ocultar a Cemi" tabindex="-1"><span>×</span></button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+let UID=0; const uid=()=>'l'+(++UID);
+/* ---------- Cemi (variante B, copia de src/components/Cemi.tsx) ---------- */
+const AZ="#0B4A94",TI="#17202B",AM="#FFC20E",AMB="#E5A800",BL="#FFFFFF",MJ="#FF8C98";
+const CUERPO="M42,70 Q42,60 56,58 L144,58 Q158,60 158,70 L167,186 Q168,203 150,205 L50,205 Q32,203 33,186 Z";
+const CASCO="M50,64 Q50,16 100,16 Q150,16 150,64 Z";
+const ISO="M64.2,35.0 67.0,34.6 67.7,35.0 67.6,36.0 51.8,59.0 48.9,64.0 47.7,67.0 46.7,73.0 47.6,78.0 49.5,82.0 53.0,86.5 59.0,91.4 66.0,95.2 70.0,96.3 74.0,96.6 77.0,96.5 81.0,95.3 85.0,92.7 89.0,88.7 106.8,63.0 108.0,62.1 109.3,65.0 110.3,73.0 109.3,82.0 108.0,86.4 105.5,92.0 103.1,96.0 98.0,101.9 91.0,107.2 84.0,110.4 80.0,111.5 73.0,112.5 69.0,112.5 62.0,111.4 58.0,110.3 52.0,107.5 48.1,105.0 44.0,101.6 40.7,98.0 35.7,90.0 33.7,85.0 32.6,80.0 32.0,73.0 32.6,67.0 34.8,59.0 36.6,55.0 40.6,49.0 47.0,42.7 55.0,37.8 60.0,36.0ZM84.6,35.0 86.0,34.5 89.0,34.6 97.0,39.8 99.8,42.0 101.0,43.5 101.6,47.0 100.3,50.0 81.2,78.0 77.0,83.9 75.5,85.0 73.0,85.7 70.0,85.1 61.0,79.0 59.8,78.0 58.6,76.0 58.4,73.0 59.7,70.0 80.0,40.4 83.0,36.2Z";
+const PAL="M258.3,67.0 265.0,67.0 266.5,68.0 280.1,100.0 280.2,101.0 279.0,101.5 271.0,101.4 270.0,100.7 267.7,96.0 265.0,95.5 255.0,95.9 252.0,101.4 244.0,101.5 242.6,101.0 242.6,100.0 255.8,69.0 257.0,67.3ZM291.1,67.0 298.0,66.5 303.0,67.7 308.0,70.8 309.9,73.0 310.0,74.0 304.0,78.8 303.0,78.9 300.0,76.6 297.0,75.6 294.0,75.6 291.2,77.0 288.7,80.0 287.8,83.0 287.8,86.0 288.8,89.0 290.0,90.7 292.0,92.3 295.0,93.3 299.0,92.7 303.0,89.8 304.0,89.7 306.0,91.0 310.1,94.0 310.2,95.0 309.5,96.0 307.0,98.6 304.0,100.5 298.0,102.2 292.0,102.1 287.0,100.3 284.0,98.4 280.0,93.7 277.7,87.0 277.7,82.0 278.7,78.0 280.8,74.0 283.4,71.0 287.0,68.5ZM124.5,68.0 125.0,67.5 127.0,67.3 132.0,67.3 133.7,68.0 134.0,86.0 134.5,89.0 136.0,91.8 139.0,93.3 142.0,93.2 144.0,92.2 145.2,91.0 146.0,89.0 146.5,68.0 148.0,67.3 154.0,67.3 156.0,67.8 156.3,76.0 156.3,87.0 155.9,90.0 154.4,95.0 152.4,98.0 149.0,100.4 144.0,102.0 139.0,102.3 134.0,101.5 131.0,100.3 128.0,98.1 125.9,95.0 124.7,92.0 124.3,87.0ZM159.9,68.0 161.0,67.4 167.0,67.3 169.3,68.0 169.6,92.0 171.0,93.0 180.0,93.2 180.7,95.0 180.5,101.0 178.0,101.5 162.0,101.5 160.0,101.0ZM177.9,68.0 180.0,67.3 189.0,67.3 206.0,67.3 207.8,68.0 208.1,73.0 207.8,75.0 206.0,75.7 199.0,75.8 198.0,76.5 197.7,90.0 197.4,101.0 196.0,101.5 191.0,101.5 188.3,101.0 188.0,99.0 187.9,77.0 187.0,75.9 179.0,75.7 178.0,75.2 177.6,74.0ZM209.8,68.0 212.0,67.3 231.0,67.5 236.0,69.8 238.4,72.0 240.1,76.0 240.1,82.0 238.3,86.0 234.1,90.0 240.6,100.0 240.8,101.0 240.0,101.4 237.0,101.5 231.0,101.4 230.0,101.0 224.0,92.2 222.0,91.3 219.7,92.0 219.5,100.0 219.0,101.3 212.0,101.5 209.9,101.0 209.5,73.0ZM313.5,68.0 315.0,67.3 332.0,67.3 339.0,67.3 340.8,68.0 341.0,74.0 340.7,75.0 340.0,75.4 325.0,75.5 323.4,76.0 323.0,77.0 323.1,79.0 324.0,80.3 337.0,80.4 339.0,81.0 339.3,84.0 339.0,87.3 337.0,88.0 326.0,88.0 324.0,88.2 323.2,89.0 323.1,92.0 324.0,93.1 339.0,93.3 341.0,93.8 341.3,97.0 341.0,101.0 340.0,101.5 332.0,101.5 315.0,101.5 313.6,101.0 313.3,95.0ZM344.6,68.0 346.0,67.3 353.0,67.3 355.0,67.8 361.4,78.0 362.0,78.8 363.0,79.1 369.6,69.0 371.0,67.5 379.0,67.3 380.8,68.0 381.0,100.0 380.0,101.4 372.0,101.3 371.3,100.0 371.3,96.0 371.0,84.4 369.7,85.0 363.0,94.7 362.0,94.6 361.5,94.0 355.0,84.5 354.2,85.0 354.0,86.0 354.0,100.0 353.7,101.0 352.0,101.5 348.0,101.5 346.0,101.5 344.7,101.0ZM220.0,75.8 219.5,78.0 219.5,82.0 220.0,83.2 227.0,83.4 229.0,82.6 230.2,81.0 230.4,80.0 230.2,78.0 229.0,76.6 226.0,75.6ZM261.0,80.3 258.8,85.0 258.4,87.0 259.0,87.8 262.0,88.0 264.0,87.5 264.2,86.0 262.1,81.0Z";
+const POSES={
+  descansando:{izq:"M36,124 Q18,140 20,158",mi:[20,162],der:"M164,124 Q182,140 180,158",md:[180,162]},
+  atento:{izq:"M36,124 Q18,140 20,158",mi:[20,162],der:"M164,122 Q190,114 184,92",md:[184,86]},
+  contento:{izq:"M36,122 Q16,128 16,112",mi:[16,106],der:"M164,122 Q184,128 184,112",md:[184,106]},
+  feliz:{izq:"M36,118 Q16,110 16,90",mi:[16,84],der:"M164,118 Q184,110 184,90",md:[184,84]},
+  cumplida:{izq:"M38,116 Q18,98 20,66",mi:[20,60],der:"M162,116 Q182,98 180,66",md:[180,60]}
+};
+const ZETAS="M150,38 H162 L150,52 H162 M168,18 H176 L168,28 H176";
+function cara(e){
+  const L=`fill="none" stroke="${TI}" stroke-width="5" stroke-linecap="round"`;
+  const mej=`<ellipse cx="60" cy="119" rx="9" ry="6.5" fill="${MJ}" fill-opacity="0.6"/><ellipse cx="140" cy="119" rx="9" ry="6.5" fill="${MJ}" fill-opacity="0.6"/>`;
+  const ojos=r=>`<circle cx="77" cy="100" r="${r}" fill="${TI}"/><circle cx="123" cy="100" r="${r}" fill="${TI}"/><circle cx="80" cy="96.5" r="2.8" fill="${BL}"/><circle cx="126" cy="96.5" r="2.8" fill="${BL}"/>`;
+  const of=`<path d="M67,104 Q77,90 87,104" ${L}/><path d="M113,104 Q123,90 133,104" ${L}/>`;
+  switch(e){
+    case 'descansando': return `<path d="M67,101 Q77,110 87,101" ${L}/><path d="M113,101 Q123,110 133,101" ${L}/><path d="M93,126 Q100,131 107,126" ${L}/>`;
+    case 'atento': return ojos(8)+`<path d="M87,122 Q100,132 113,122" ${L}/>`;
+    case 'contento': return mej+ojos(8.5)+`<path d="M80,118 Q100,144 120,118" ${L}/>`;
+    case 'feliz': return mej+of+`<path d="M78,117 Q100,154 122,117 Z" fill="${TI}" stroke="${TI}" stroke-width="4" stroke-linejoin="round"/><path d="M89,134 Q100,127 111,134 Q100,147 89,134 Z" fill="#FF6B7A"/>`;
+    default: return mej+of+`<path d="M74,115 Q100,162 126,115 Z" fill="${TI}" stroke="${TI}" stroke-width="4" stroke-linejoin="round"/><path d="M87,137 Q100,128 113,137 Q100,152 87,137 Z" fill="#FF6B7A"/>`;
+  }
+}
+const CONFETI=`<g class="cemi-confeti" stroke="${BL}" stroke-width="2" paint-order="stroke"><rect x="22" y="22" width="12" height="6" rx="2" fill="${AM}" transform="rotate(-20 28 25)"/><rect x="168" y="20" width="12" height="6" rx="2" fill="${AZ}" transform="rotate(30 174 23)"/><rect x="6" y="104" width="12" height="6" rx="2" fill="${AZ}" transform="rotate(45 12 107)"/><rect x="182" y="104" width="12" height="6" rx="2" fill="${AM}" transform="rotate(-25 188 107)"/><rect x="40" y="2" width="12" height="6" rx="2" fill="${AZ}" transform="rotate(60 46 5)"/><rect x="148" y="2" width="12" height="6" rx="2" fill="${AM}" transform="rotate(-10 154 5)"/><circle cx="34" cy="138" r="4" fill="${AM}"/><circle cx="168" cy="140" r="4" fill="${AZ}"/></g>`;
+function cemiInner(e,o={}){
+  const p=POSES[e],cum=e==='cumplida',marca=o.marca!==false;
+  const halo=`<g fill="${BL}" stroke="${BL}" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="72" cy="208" rx="21.5" ry="12.5"/><ellipse cx="128" cy="208" rx="21.5" ry="12.5"/><path d="${CUERPO}" stroke-width="14"/><path d="${p.izq}" fill="none" stroke-width="17"/><path d="${p.der}" fill="none" stroke-width="17"/><circle cx="${p.mi[0]}" cy="${p.mi[1]}" r="8" stroke-width="12.5"/><circle cx="${p.md[0]}" cy="${p.md[1]}" r="8" stroke-width="12.5"/><path d="${CASCO}" stroke-width="12.5"/><rect x="38" y="58" width="124" height="13" rx="6.5" stroke-width="12.5"/></g>`;
+  const brazos=`<g fill="none" stroke="${AZ}" stroke-width="8" stroke-linecap="round"><path d="${p.izq}"/><path d="${p.der}"/></g><g fill="${BL}" stroke="${AZ}" stroke-width="3.5"><circle cx="${p.mi[0]}" cy="${p.mi[1]}" r="8"/><circle cx="${p.md[0]}" cy="${p.md[1]}" r="8"/></g>`;
+  const logo=marca?`<path d="${ISO+PAL}" fill="${BL}" fill-rule="evenodd" transform="translate(31.4 137.6) scale(0.3324)"/>`:`<path d="${ISO}" fill="${BL}" fill-rule="evenodd" transform="translate(74.5 135.6) scale(0.359)"/>`;
+  const estrella=cum?`<path d="M100,25 L104,34.5 L114,35.3 L106.4,41.8 L108.8,51.6 L100,46.3 L91.2,51.6 L93.6,41.8 L86,35.3 L96,34.5 Z" fill="${BL}" stroke="${AMB}" stroke-width="2.5" stroke-linejoin="round"/>`:'';
+  const zz=e==='descansando'?`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${ZETAS}" stroke="${BL}" stroke-width="9"/><path d="${ZETAS}" stroke="${AZ}" stroke-width="3.5"/></g>`:'';
+  return `<ellipse cx="100" cy="222" rx="${cum?40:58}" ry="5" fill="${TI}" fill-opacity="0.14"/>${cum?CONFETI:''}<g ${cum?'transform="translate(0,-10)"':''}><g class="${cum?'cemi-salta':''}"><g ${e==='descansando'?'transform="rotate(-6 100 120)"':''}>${halo}<ellipse cx="72" cy="208" rx="17" ry="8" fill="${TI}"/><ellipse cx="128" cy="208" rx="17" ry="8" fill="${TI}"/><path d="${CUERPO}" fill="${BL}"/><polygon points="35,144 165,144 167,180 33,180" fill="${AZ}"/>${logo}<path d="${CUERPO}" fill="none" stroke="${AZ}" stroke-width="5" stroke-linejoin="round"/><path d="M42,70 L56,58 L60,74 Z" fill="#E8F0FA"/><path d="M158,70 L144,58 L140,74 Z" fill="#E8F0FA"/>${brazos}${cara(e)}<path d="${CASCO}" fill="${AM}" stroke="${AMB}" stroke-width="3.5" stroke-linejoin="round"/><rect x="93" y="17" width="14" height="44" fill="${AMB}"/><rect x="38" y="58" width="124" height="13" rx="6.5" fill="${AM}" stroke="${AMB}" stroke-width="3.5"/>${estrella}${o.extra||''}</g>${zz}</g></g>`;
+}
+const cemi=(e,w=120,o={})=>`<svg viewBox="0 0 200 230" width="${w}" height="${Math.round(w*1.15)}" aria-hidden="true" style="overflow:visible">${cemiInner(e,o)}</svg>`;
+const cemiAt=(e,x,y,w,o={})=>`<svg x="${x}" y="${y}" width="${w}" height="${Math.round(w*1.15)}" viewBox="0 0 200 230" overflow="visible">${cemiInner(e,o)}</svg>`;
+/* ---------- Piezas SVG ---------- */
+const fmt=(v,d=0)=>Number(v).toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d});
+function truckInner(stripesId,wheelCls){
+  const id=uid(); let st='';for(let i=-4;i<9;i++){st+=`<path d="M${i*12},2 l12,42"/>`}
+  return `<path d="M12,30 L2,39" stroke="#6B7178" stroke-width="4" stroke-linecap="round"/>
+  <g transform="rotate(-10 36 22)"><clipPath id="${id}"><ellipse cx="36" cy="22" rx="24" ry="13"/></clipPath><ellipse cx="36" cy="22" rx="24" ry="13" fill="${AM}" stroke="${AMB}" stroke-width="2"/><g clip-path="url(#${id})"><g ${stripesId?`id="${stripesId}"`:''} stroke="${AZ}" stroke-width="4" opacity=".85">${st}</g></g><ellipse cx="13" cy="22" rx="3" ry="9" fill="${AMB}"/></g>
+  <rect x="8" y="33" width="74" height="5" rx="2" fill="#2B3440"/>
+  <path d="M58,33 L58,13 Q58,9 62,9 L73,9 L82,21 L82,33 Z" fill="${AZ}"/><path d="M63,13 L72,13 L77,21 L63,21Z" fill="#CFE3F7"/>
+  ${[20,46,72].map(x=>`<g class="${wheelCls||''}"><circle cx="${x}" cy="42" r="7" fill="#1F2630"/><circle cx="${x}" cy="42" r="2.6" fill="#D5D9DE"/><path d="M${x},36 V39" stroke="#D5D9DE" stroke-width="1.6"/></g>`).join('')}`;
+}
+const bag=(x,y,w=80,h=34)=>`<g class="bag"><g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="9" fill="#fff" stroke="${AZ}" stroke-width="3"/><rect x="2" y="${h*.36}" width="${w-4}" height="${h*.3}" fill="${AZ}"/></g></g>`;
+const casco=(x,y,s=1,cls='casco')=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls}"><path d="M2,26 Q2,2 24,2 Q46,2 46,26 Z" fill="${AM}" stroke="${AMB}" stroke-width="3"/><rect x="20" y="3" width="8" height="22" fill="${AMB}"/><rect x="-2" y="23" width="52" height="8" rx="4" fill="${AM}" stroke="${AMB}" stroke-width="2.5"/></g></g>`;
+
+/* Logo (vectorizado en Cemi.tsx) */
+$('#logo').innerHTML=`<svg viewBox="30 33 353 81" aria-hidden="true"><path d="${ISO+PAL}" fill="currentColor" fill-rule="evenodd"/></svg>`;
+
+/* Hero */
+$('#heroArt').innerHTML=`<svg viewBox="0 0 560 400" role="img" aria-label="Cemi saluda junto a un camión mixer de Ultracem en la obra">
+  <g id="parB" style="fill:var(--silueta)"><rect x="440" y="30" width="14" height="310"/><rect x="250" y="26" width="300" height="10"/><path d="M447,6 L250,26 M447,6 L550,26" stroke="var(--silueta)" stroke-width="4" fill="none"/><rect x="456" y="36" width="26" height="22"/>
+    <g id="hangBag"><path d="M300,36 V112" stroke="var(--silueta)" stroke-width="3"/><rect x="276" y="112" width="48" height="24" rx="6"/></g></g>
+  <g id="parM" style="fill:var(--silueta);opacity:.7"><rect x="12" y="180" width="80" height="160" rx="4"/><rect x="100" y="230" width="60" height="110" rx="4"/><rect x="500" y="210" width="60" height="130" rx="4"/></g>
+  <rect x="0" y="338" width="560" height="8" rx="4" style="fill:var(--concreto-claro)"/>
+  <g id="truckMove"><g id="truck"><g transform="translate(10 176) scale(3.3)">${truckInner('hStripes','hWheel')}</g></g></g>
+  <g id="heroCemi">${cemiAt('atento',338,150,180)}</g>
+</svg>`;
+
+/* Marquesina */
+const MQ=['Tarea del día','Misión completada','Puntos','Racha','5 niveles','Mapa de calor','Ranking semanal','Metas editables'];
+$('#marq').innerHTML=[...MQ,...MQ,...MQ,...MQ].map(t=>`<span>${t}</span>`).join('');
+
+/* KPI */
+$('#bultos').innerHTML=`<svg viewBox="0 0 300 140" aria-hidden="true"><rect x="10" y="132" width="280" height="6" rx="3" style="fill:var(--concreto-claro)"/>${bag(25,96)}${bag(110,96)}${bag(195,96)}${bag(67,60)}${bag(152,60)}${bag(110,24)}</svg>`;
+let cs='';for(let i=0;i<18;i++){cs+=casco(14+(i%6)*47,12+Math.floor(i/6)*44,.8)}
+$('#cascos').innerHTML=`<svg viewBox="0 0 300 140" aria-hidden="true">${cs}</svg>`;
+$('#miniTruck').innerHTML=`<svg viewBox="0 0 84 50" width="70" aria-hidden="true">${truckInner('','')}</svg>`;
+
+/* Asesor */
+const EST=[['descansando','Descansando'],['atento','Atento'],['contento','Contento'],['feliz','Feliz'],['cumplida','¡Cumplida!']];
+$('#cemis').innerHTML=EST.map(([e,n])=>`<figure>${cemi(e,96)}<figcaption>${n}</figcaption></figure>`).join('');
+const DIAS=['L','M','X','J','V'];
+$('#muro').innerHTML=`<svg viewBox="0 0 250 140" role="img" aria-label="Muro de la semana: 4 de 5 días de lunes a viernes, más un ladrillo dorado de bonus por trabajar el sábado"><rect x="12" y="104" width="226" height="6" rx="3" style="fill:var(--concreto-claro)"/>${DIAS.map((d,i)=>{const x=16+i*44;return (i<4?`<g class="brick"><rect x="${x}" y="80" width="40" height="22" rx="3" fill="#C2603A" stroke="#9E4A2B" stroke-width="1.5"/></g>`:`<rect x="${x+1}" y="81" width="38" height="20" rx="3" fill="none" style="stroke:var(--concreto)" stroke-width="1.5" stroke-dasharray="4 3"/>`)+`<text x="${x+20}" y="126" text-anchor="middle" font-family="Barlow" font-weight="700" font-size="12" style="fill:var(--texto-2)">${d}</text>`}).join('')}<g class="brick"><rect x="60" y="54" width="40" height="22" rx="3" fill="#FFC20E" stroke="#E5A800" stroke-width="1.5"/><text x="80" y="69" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="11" fill="#14213D">SÁB +</text></g><g transform="translate(140 76)"><path class="llama" d="M0,0 C-16,-4 -16,-22 -6,-34 C-6,-24 0,-22 2,-28 C4,-36 0,-42 4,-50 C14,-38 18,-20 14,-8 C12,-2 6,0 0,0Z" fill="#F29D0B" stroke="#FFC20E" stroke-width="2"/></g><text x="200" y="40" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="15" style="fill:var(--tinta)">4 de 5</text></svg>`;
+const NV=['Formación','Junior','Consolidado','Senior','Élite'], X=[30,95,160,225,290];
+$('#camino').innerHTML=`<svg viewBox="0 0 320 96" role="img" aria-label="Camino de 5 niveles: vas en el nivel 3, Consolidado">
+  <line x1="30" y1="40" x2="290" y2="40" style="stroke:var(--concreto-claro)" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 9"/>
+  <line id="road" x1="30" y1="40" x2="160" y2="40" stroke="#9AA1A9" stroke-width="8" stroke-linecap="round"/>
+  ${X.map((x,i)=>i<2?`<circle cx="${x}" cy="40" r="15" fill="${AZ}"/><path d="M${x-6},40 L${x-1},45 L${x+7},35" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`:i===2?`<g id="nodo"><circle cx="${x}" cy="40" r="17" fill="${AM}" stroke="#fff" stroke-width="3"/><text x="${x}" y="46" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="16" fill="#14213D">3</text></g>`:`<circle cx="${x}" cy="40" r="15" style="fill:var(--superficie);stroke:var(--concreto)" stroke-width="2" stroke-dasharray="4 3"/><text x="${x}" y="45" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="14" style="fill:var(--texto-2)">${i+1}</text>`).join('')}
+  ${X.map((x,i)=>`<text x="${x}" y="82" text-anchor="middle" font-family="Barlow" font-weight="${i===2?700:500}" font-size="12" style="fill:var(--${i===2?'tinta':'texto-2'})">${NV[i]}</text>`).join('')}
+  <g id="cascoNivel">${casco(148,2,.5,'')}</g></svg>`;
+const ICP={pr1:`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="16" width="28" height="20" rx="3" fill="${AM}"/><rect x="4" y="11" width="32" height="7" rx="2" fill="${AMB}"/><rect x="18" y="11" width="4" height="25" fill="${AZ}"/><path d="M20,11 C14,2 8,8 14,11 M20,11 C26,2 32,8 26,11" fill="none" stroke="${AZ}" stroke-width="2.5"/></svg>`,
+  pr2:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4,12 H36 V17 A3,3 0 0 0 36,23 V28 H4 V23 A3,3 0 0 0 4,17Z" fill="${AZ}"/><text x="20" y="25" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="11" fill="#fff">-%</text></svg>`,
+  pr3:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="14" cy="20" r="9" fill="none" stroke="${AZ}" stroke-width="3"/><circle cx="26" cy="20" r="9" fill="none" stroke="${AMB}" stroke-width="3"/></svg>`};
+Object.entries(ICP).forEach(([k,v])=>{ const el=$('#'+k); if(el) el.insertAdjacentHTML('afterbegin',v); });
+/* Íconos del catálogo de ejemplo */
+const ICAT={
+  gorra:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7,24 Q7,10 20,10 Q33,10 33,24 Z" fill="${AZ}"/><path d="M6,24 H38 Q38,29 30,29 H6 Z" fill="${AM}" stroke="${AMB}" stroke-width="1.5"/><circle cx="20" cy="10" r="2" fill="${AM}"/></svg>`,
+  camiseta:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13,7 L20,10 L27,7 L36,13 L32,20 L28,18 L28,34 L12,34 L12,18 L8,20 L4,13 Z" fill="#fff" stroke="${AZ}" stroke-width="2.5" stroke-linejoin="round"/><rect x="12" y="21" width="16" height="5" fill="${AZ}"/></svg>`,
+  cine:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5,13 H35 V18 A3,3 0 0 0 35,24 V29 H5 V24 A3,3 0 0 0 5,18 Z" fill="${AM}" stroke="${AMB}" stroke-width="1.5"/><path d="M24,13 V29" stroke="#14213D" stroke-width="1.5" stroke-dasharray="2 2"/><text x="14" y="25" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="10" fill="#14213D">2x1</text></svg>`,
+  planta:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5,34 V20 L13,15 V20 L21,15 V20 L29,15 V34 Z" fill="${AZ}"/><rect x="30" y="8" width="5" height="26" fill="#6B7178"/><rect x="9" y="25" width="5" height="5" fill="${AM}"/><rect x="18" y="25" width="5" height="5" fill="${AM}"/><rect x="2" y="34" width="36" height="3" rx="1.5" fill="#9AA1A9"/></svg>`
+};
+$$('.catalogo .ico').forEach(el=>{ el.innerHTML=ICAT[el.dataset.i]||''; });
+
+/* Supervisor (datos de muestra) */
+const Z=[{k:'ATL',n:'Atlántico',p:20,o:25,s:'ri'},{k:'MAG',n:'Magdalena',p:28,o:25,s:'ok'},{k:'SUC',n:'Sucre',p:25,o:25,s:'ok'},{k:'BOL',n:'Bolívar',p:15,o:25,s:'cr'},{k:'CES',n:'Cesar',p:25,o:25,s:'ok'},{k:'COR',n:'Córdoba',p:19,o:25,s:'cr'}];
+const ICO={ok:'✓',ri:'⚠',cr:'✕'}, FON={ok:'#E3F4E8',ri:'#FFF1D6',cr:'#FCE8E6'}, BOR={ok:'#2E9E4F',ri:'#F29D0B',cr:'#D93025'}, TX={ok:'#1B6B34',ri:'#8A4B00',cr:'#B3261E'};
+const R=40,W=Math.sqrt(3)*R, POS={ATL:[1,0],MAG:[2,0],SUC:[.5,1],BOL:[1.5,1],CES:[2.5,1],COR:[1,2]};
+const hx=(cx,cy)=>Array.from({length:6},(_,i)=>{const a=Math.PI/180*(60*i-30);return `${(cx+R*Math.cos(a)).toFixed(1)},${(cy+R*Math.sin(a)).toFixed(1)}`}).join(' ');
+$('#hexmap').innerHTML=`<svg viewBox="20 0 ${(3.5*W+16).toFixed(0)} 250" role="img" aria-label="Mapa de calor de ejemplo: ${Z.map(z=>`${z.n} ${z.p} %`).join(', ')}">${Z.map(z=>{const [c,r]=POS[z.k],cx=30+c*W+W/2,cy=46+r*R*1.5;
+  return `<g class="hex"><polygon points="${hx(cx,cy)}" fill="${FON[z.s]}" stroke="${BOR[z.s]}" stroke-width="3.5"/><text x="${cx}" y="${cy-8}" text-anchor="middle" font-family="Barlow" font-weight="800" font-size="14" fill="${TX[z.s]}">${ICO[z.s]} ${z.k}</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="22" fill="#14213D">${z.p} %</text></g>`}).join('')}</svg>`;
+$('#rank').innerHTML=[...Z].sort((a,b)=>b.p/b.o-a.p/a.o).map((z,i)=>`<li><span class="pos">${i+1}</span><span>${ICO[z.s]} ${z.n}</span><b>${z.p} %</b><span class="bar"><i style="width:${Math.min(100,z.p/28*100).toFixed(0)}%;background:${BOR[z.s]}"></i></span></li>`).join('');
+
+/* Avisos */
+const CH=[['atento','Vamos por la primera visita del día.'],['tu','¡Voy saliendo!'],['contento','Buen ritmo. Tu meta está cerca.'],['feliz','¡Vas volando! Falta muy poco.']];
+$('#chat').innerHTML=CH.map(([e,t])=>e==='tu'?`<div class="burbuja tu"><p>${t}</p></div>`:`<div class="burbuja">${cemi(e,48)}<p>${t}</p></div>`).join('');
+
+/* CTA: grúa con Cemi */
+$('#gruaBox').innerHTML=`<svg class="grua" viewBox="0 0 560 230" aria-hidden="true"><g stroke="#FFC20E" stroke-width="3" fill="none"><rect x="20" y="14" width="520" height="10"/><path d="${Array.from({length:37},(_,i)=>`M${20+i*14},24 L${27+i*14},14`).join(' ')}" stroke-width="2"/></g>
+  <rect x="270" y="24" width="20" height="7" fill="#fff"/>
+  <rect id="cable" x="279" y="31" width="2" height="60" fill="#fff"/><g id="hook"><g id="hookSw"><path d="M280,91 v6 q0,6 -5,6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M280,99 L246,128 M280,99 L314,128" stroke="#C9D7EA" stroke-width="2"/>${cemiAt('cumplida',226,92,108)}</g></g></svg>`;
+
+/* ---------- Nav y guía (sin librerías) ---------- */
+const nav=$('#nav'); const onScroll=()=>nav.classList.toggle('solid',scrollY>30); addEventListener('scroll',onScroll,{passive:true}); onScroll();
+const guia=$('#guia'),gy=$('#guiaYo'),gd=$('#guiaDice'); let gEst=null;
+$('#guiaX').addEventListener('click',()=>guia.classList.add('off'));
+const io=new IntersectionObserver(es=>{ es.forEach(en=>{ if(!en.isIntersecting) return; const s=en.target, e=s.dataset.cemi, d=s.dataset.dice;
+  guia.classList.toggle('on',!!d); if(!d) return; gd.textContent=d; if(e!==gEst){ gEst=e; gy.innerHTML=cemi(e,72); gy.classList.remove('hop'); void gy.offsetWidth; gy.classList.add('hop'); } }); },{threshold:0,rootMargin:'-45% 0px -45% 0px'});
+$$('[data-cemi]').forEach(s=>io.observe(s));
+
+/* ---------- Video de portada: fundido en el bucle, sin reproducir si se pide menos movimiento o ahorro de datos ---------- */
+const hv=$('#heroVid');
+if(hv){
+  const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData);
+  if(quieto){ hv.removeAttribute('autoplay'); hv.pause(); hv.remove(); }
+  else{
+    // El video 1 empieza y termina en la misma pose: bucle sin fundido.
+    const p=hv.play(); if(p&&p.catch) p.catch(()=>{});
+  }
+}
+/* Titular: palabra en caja amarilla que rota */
+const rota=$('#rota');
+if(rota&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const PAL=['más clientes','más toneladas','el 10 %','tu racha']; let ip=0;
+  setInterval(()=>{ ip=(ip+1)%PAL.length; rota.textContent=PAL[ip]; rota.classList.remove('in'); void rota.offsetWidth; rota.classList.add('in'); },2400);
+}
+
+/* ---------- Movimiento (GSAP + ScrollTrigger) ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const G=window.gsap, ST=window.ScrollTrigger;
+if(G&&ST&&!reduce){
+  document.documentElement.classList.add('anim'); G.registerPlugin(ST);
+  // Hero
+  G.from('.hero h1 .mask>span',{yPercent:115,duration:1,ease:'power4.out',stagger:.09});
+  G.from(['.hero .kicker','.hero-sub','.hero-ctas','.scroll-hint'],{opacity:0,y:24,duration:.8,ease:'power3.out',stagger:.1,delay:.45});
+  G.from('#truck',{x:-420,duration:1.6,ease:'power3.out'});
+  G.from('#heroCemi',{y:80,opacity:0,duration:.9,ease:'back.out(2)',delay:.9});
+  G.to('#hangBag',{rotation:4,svgOrigin:'300 36',duration:1.8,ease:'sine.inOut',yoyo:true,repeat:-1});
+  const hs=$('#hStripes'), wh=$$('.hWheel');
+  ST.create({start:0,end:'max',onUpdate:s=>{const y=s.scroll(); G.set(hs,{x:(y*.12)%12}); G.set(wh,{rotation:y*.9,transformOrigin:'50% 50%'});}});
+  const hero={trigger:'.hero',start:'top top',end:'bottom top',scrub:true};
+  G.to('#parB',{y:-50,ease:'none',scrollTrigger:hero});
+  G.to('#parM',{y:-25,ease:'none',scrollTrigger:hero});
+  G.to('#truckMove',{x:140,ease:'none',scrollTrigger:hero});
+  // Revelados con máscara
+  $$('.rv').forEach(el=>G.from(el.querySelectorAll('.mask>span'),{yPercent:115,duration:1,ease:'power4.out',stagger:.08,scrollTrigger:{trigger:el,start:'top 86%'}}));
+  G.set('.up',{opacity:0,y:40});
+  ST.batch('.up',{start:'top 92%',once:true,onEnter:b=>G.to(b,{opacity:1,y:0,duration:.8,ease:'power3.out',stagger:.09,overwrite:true})});
+  // Contadores
+  $$('.count').forEach(el=>{ const to=+el.dataset.to,o={v:0}; el.textContent='0'; G.to(o,{v:to,duration:1.8,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 92%'},onUpdate:()=>el.textContent=fmt(o.v)}); });
+  // Cambio de color: el concreto se retira y aparece el azul
+  G.fromTo('#wipe',{scaleY:1},{scaleY:0,ease:'none',scrollTrigger:{trigger:'#problema',start:'top 95%',end:'top 25%',scrub:true}});
+  // KPI fijo que se transforma
+  G.set(['#f2','#f3'],{opacity:0,y:40});
+  const k1={v:0},k2={v:0},k3={v:0};
+  G.timeline({scrollTrigger:{trigger:'#kpiScroll',start:'top top',end:'bottom bottom',scrub:.6}})
+    .fromTo('#kpiFill',{scaleX:0},{scaleX:.783,duration:1,ease:'none'},0)
+    .fromTo(k1,{v:0},{v:7.83,duration:1,ease:'none',onUpdate:()=>$('#kpiNum').textContent=fmt(k1.v,2)},0)
+    .fromTo('#kpiGhost',{scaleX:0},{scaleX:1,duration:.6,ease:'none'},1.1)
+    .to('#f1',{opacity:0,y:-40,duration:.35},1.1).to('#f2',{opacity:1,y:0,duration:.35},1.3)
+    .fromTo(k2,{v:0},{v:100996,duration:.8,ease:'none',onUpdate:()=>$('#cntOpp').textContent=fmt(k2.v)},1.3)
+    .from('#bultos .bag',{y:-200,opacity:0,stagger:.12,duration:.35,ease:'bounce.out'},1.35)
+    .to('#f2',{opacity:0,y:-40,duration:.35},2.4).to('#f3',{opacity:1,y:0,duration:.35},2.6)
+    .fromTo(k3,{v:0},{v:5611,duration:.7,ease:'none',onUpdate:()=>$('#cntAse').textContent=fmt(k3.v)},2.6)
+    .from('#cascos .casco',{scale:0,opacity:0,transformOrigin:'50% 100%',stagger:.035,duration:.25},2.65)
+    .to({},{duration:.4});
+  // Cómo funciona: trazo que se dibuja + mixer que avanza
+  G.fromTo('.pasos-line',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',ease:'none',scrollTrigger:{trigger:'#pasos',start:'top 75%',end:'bottom 70%',scrub:true}});
+  G.fromTo('.mixer-mini',{'--p':.1},{'--p':.6,ease:'none',scrollTrigger:{trigger:'#pasos',start:'top 70%',end:'bottom 55%',scrub:true}});
+  G.from('.paso .n',{scale:0,rotation:-30,duration:.6,ease:'back.out(2.5)',stagger:.15,scrollTrigger:{trigger:'#pasos',start:'top 80%'}});
+  // Asesor
+  G.from('#cemis figure',{y:60,opacity:0,stagger:.08,duration:.7,ease:'back.out(1.8)',scrollTrigger:{trigger:'#cemis',start:'top 88%'}});
+  G.from('#muro .brick',{y:-120,opacity:0,stagger:.12,duration:.5,ease:'bounce.out',scrollTrigger:{trigger:'#muro',start:'top 88%'}});
+  G.from('#muro .llama',{scale:0,transformOrigin:'50% 100%',duration:.6,delay:.8,ease:'back.out(3)',scrollTrigger:{trigger:'#muro',start:'top 88%'}});
+  G.from('#road',{scaleX:0,transformOrigin:'0 50%',duration:.9,ease:'power2.out',scrollTrigger:{trigger:'#camino',start:'top 90%'}});
+  G.from('#cascoNivel',{x:-130,duration:1,ease:'power2.inOut',scrollTrigger:{trigger:'#camino',start:'top 90%'}});
+  G.fromTo('.catalogo li',{x:-24,opacity:0},{x:0,opacity:1,stagger:.1,duration:.5,ease:'power3.out',clearProps:'transform,opacity',scrollTrigger:{trigger:'.catalogo',start:'top 95%',once:true}});
+  G.from('.saldo-bar i',{scaleX:0,transformOrigin:'0 50%',duration:1,ease:'power2.out',scrollTrigger:{trigger:'.saldo',start:'top 92%'}});
+  // Supervisor
+  G.from('#hexmap .hex',{scale:.4,opacity:0,transformOrigin:'50% 50%',stagger:.08,duration:.6,ease:'back.out(2)',scrollTrigger:{trigger:'#hexmap',start:'top 88%'}});
+  G.from('#rank .bar i',{scaleX:0,stagger:.08,duration:.8,ease:'power3.out',scrollTrigger:{trigger:'#rank',start:'top 88%'}});
+  // Avisos
+  G.from('#chat .burbuja',{opacity:0,y:24,scale:.94,transformOrigin:'0 100%',stagger:.35,duration:.5,ease:'back.out(1.8)',scrollTrigger:{trigger:'#chat',start:'top 82%'}});
+  // CTA: la grúa baja a Cemi
+  G.fromTo('#hook',{y:-170},{y:0,ease:'none',scrollTrigger:{trigger:'#entrar',start:'top 95%',end:'top 35%',scrub:true}});
+  G.fromTo('#cable',{scaleY:.05},{scaleY:1,transformOrigin:'50% 0%',ease:'none',scrollTrigger:{trigger:'#entrar',start:'top 95%',end:'top 35%',scrub:true}});
+  G.to('#hookSw',{rotation:3,svgOrigin:'280 91',duration:1.7,ease:'sine.inOut',yoyo:true,repeat:-1});
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>ST.refresh());
+}
+})();
+</script>
+
+</body></html>
