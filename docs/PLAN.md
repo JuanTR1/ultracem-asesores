@@ -549,7 +549,8 @@ Criterios de aceptación
 2. `npm run dev`, entrar como un asesor (p. ej. `andrea.molina@ultracem.com`) → «Mis clientes»: arriba «0 de 3 · +5 pts cada una». Abrir un cliente en riesgo que no esté en la tarea de hoy → «Visita extra · +5 pts» → confeti y «Llevas 1 de 3». Abrir uno verde: «está al día». Abrir uno de la tarea de hoy: «Ya está en tu tarea de hoy».
 3. Repetir con dos clientes más; con el cuarto sale «Hoy ya hiciste tus 3 visitas extra». En Logros aparecen tres «Visita extra a un cliente · +5».
 4. Como `admin@ultracem.com` viendo a ese asesor: la lista se ve igual pero sin el botón ni el resumen.
-- Verificado: `npm test` (368, incluye la migración en PGlite y las reglas), tsc, eslint y build en verde. Pendiente de ver en el navegador con un asesor (requiere aplicar la migración 0008 en Supabase).
+- Verificado: `npm test` (368, incluye la migración en PGlite y las reglas), tsc, eslint y build en verde. En el navegador, con la migración 0008 aplicada y como `carlos.perez@ultracem.com` (A02): resumen «0 de 3», los 5 clientes de la tarea de hoy dicen «Ya está en tu tarea de hoy», los verdes «está al día», los rojos/amarillos/potenciales muestran el botón; al registrar una: «Visita extra registrada +5 pts · Llevas 1 de 3», el encabezado pasa de 3.400 a 3.405, al recargar «1 de 3» y el cliente dice «Ya registraste tu visita extra hoy»; en Logros aparece «Visita extra a un cliente +5». Sin errores nuevos de consola.
+- No verificado en el navegador: el tope de 3 y el rechazo a los 7 días (cubiertos por la prueba de la migración en PGlite).
 
 ## Preguntas abiertas (suposiciones del analista sin aprobar por el usuario)
 
