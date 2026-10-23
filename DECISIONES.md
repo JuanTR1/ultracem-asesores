@@ -440,5 +440,5 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
 
 ## D-57 · Tarjetas de clientes sin borde de color
 - **Contexto:** el usuario pidió quitar los bordes de las tarjetas de «Mis clientes»: ni amarillo, ni verde, ni rojo ni azul.
-- **Elección y porqué:** se retira el borde izquierdo de 4 px del color del estado (D-44). La tarjeta queda con el borde gris fino de siempre (azul al abrirla). El estado del cliente sigue visible en la insignia del semáforo y en el filtro; nada de información se pierde.
+- **Elección y porqué:** se retira el borde izquierdo de 4 px del color del estado (D-44) y, a pedido del usuario, la tarjeta lleva un **fondo suave del color del estado** (el tono de la insignia mezclado al 55 % con la superficie, con `color-mix`, así es clarito en modo claro y oscuro): rojizo en riesgo, ámbar en seguimiento, verdoso al día y azulado en potenciales. El borde queda gris fino (azul al abrirla). El estado sigue en la insignia y en el filtro.
 - **Fecha:** 2026-10-23
