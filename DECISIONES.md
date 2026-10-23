@@ -336,3 +336,14 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
 - **Contexto:** el PNG del logo quedaba como placa blanca en modo oscuro.
 - **Elección y porqué:** los encabezados (asesor, supervisor y login) usan `LogoUltracem`. Es un SVG con los mismos trazos vectorizados que ya usa Cemi (`LOGO_ISOTIPO` + `LOGO_PALABRA`, exportados de `Cemi.tsx`, sin redibujar), con `fill="currentColor"` y el color del token `--tinta`: oscuro en modo claro y casi blanco en modo oscuro (también en «Automático»). Accesible como `role="img"` con el nombre «Ultracem». El PNG queda en `public/` solo como referencia del vectorizado.
 - **Fecha:** 2026-10-23
+
+## D-47 · Filtros compactos sin barra de desplazamiento
+- **Contexto:** los filtros de Clientes y del catálogo mostraban una barra de desplazamiento horizontal.
+- **Elección y porqué:**
+  - **Clientes:** cada filtro inactivo muestra solo su ícono (✕ ⚠ ✓ −, y tres líneas para «Todos») y, desde 400 px, su número en pequeño. El filtro elegido se despliega con ícono, nombre y número; el texto aparece con una transición de ancho (300 ms).
+  - **Indicador deslizante (#9):** sigue al filtro activo mientras crece (ResizeObserver).
+  - **Ancho:** la fila cabe en 375 px sin desplazamiento.
+  - **Accesibilidad:** cada filtro tiene `aria-label` y `title` completos, por ejemplo «Riesgo crítico: 7 clientes». Al ser enlaces de navegación marcan el activo con `aria-current`, no con `aria-pressed`, que no es válido en un enlace.
+  - **Catálogo y bandeja de canjes:** los filtros pasan a varias filas (`flex-wrap`) en lugar de desplazarse.
+  - **Utilidad global:** `.sin-scrollbar` oculta la barra donde haga falta.
+- **Fecha:** 2026-10-23

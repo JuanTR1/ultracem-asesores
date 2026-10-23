@@ -446,3 +446,7 @@ body[data-celebracion] .encabezado-ocultable { transform: none; }
   :root:not([data-theme="claro"]) { --concreto-claro: #3a4352; }
 }
 :root[data-theme="oscuro"] { --concreto-claro: #3a4352; }
+
+/* Sin barra de desplazamiento visible (filtros y pestañas, D-47); el contenido sigue accesible. */
+.sin-scrollbar { scrollbar-width: none; }
+.sin-scrollbar::-webkit-scrollbar { display: none; }

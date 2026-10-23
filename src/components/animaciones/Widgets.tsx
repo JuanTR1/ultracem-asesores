@@ -133,23 +133,30 @@ export function IndicadorFiltro({ claseActiva, children, activo }: { claseActiva
   const ind = useRef<HTMLSpanElement>(null);
   const primera = useRef(true);
   useLayoutEffect(() => {
-    const el = pista.current?.querySelector<HTMLElement>('[aria-current="true"]');
+    const p = pista.current;
     const i = ind.current;
-    if (!el || !i) return;
-    if (primera.current) i.style.transition = "none";
-    i.style.width = `${el.offsetWidth}px`;
-    i.style.transform = `translateX(${el.offsetLeft}px)`;
-    i.style.opacity = "1";
+    if (!p || !i) return;
+    // Sigue al filtro activo mientras su ancho crece (el texto se despliega con transición, D-47).
+    const colocar = () => {
+      const el = p.querySelector<HTMLElement>('[aria-current="true"]');
+      if (!el) return;
+      i.style.width = `${el.offsetWidth}px`;
+      i.style.transform = `translateX(${el.offsetLeft}px)`;
+      i.style.opacity = "1";
+    };
     if (primera.current) {
+      i.style.transition = "none";
+      colocar();
       void i.offsetWidth;
       i.style.transition = "";
       primera.current = false;
-    }
-    const cont = pista.current?.parentElement;
-    if (cont && (el.offsetLeft < cont.scrollLeft || el.offsetLeft + el.offsetWidth > cont.scrollLeft + cont.clientWidth)) cont.scrollTo({ left: el.offsetLeft - 8 });
+    } else colocar();
+    const ro = new ResizeObserver(colocar);
+    p.querySelectorAll<HTMLElement>(":scope > a, :scope > button").forEach((el) => ro.observe(el));
+    return () => ro.disconnect();
   }, [activo]);
   return (
-    <div ref={pista} className="relative flex w-max gap-1">
+    <div ref={pista} className="relative flex w-full items-center justify-between gap-1">
       <span ref={ind} aria-hidden="true" className={`an-indicador opacity-0 ${claseActiva}`} />
       {children}
     </div>
