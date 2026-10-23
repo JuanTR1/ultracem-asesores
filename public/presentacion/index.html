@@ -278,9 +278,15 @@ html.anim .frame{position:absolute;inset:0}
 .chat{display:grid;gap:12px;max-width:460px}
 .burbuja{display:flex;gap:12px;align-items:flex-end}
 .burbuja svg{flex:none;width:48px;height:auto}
-.burbuja p{background:var(--superficie);border:1px solid var(--borde);border-radius:18px 18px 18px 4px;padding:12px 16px;box-shadow:var(--sombra);font-weight:500}
+.burbuja p,.burbuja .txt{background:var(--superficie);border:1px solid var(--borde);border-radius:18px 18px 18px 4px;padding:12px 16px;box-shadow:var(--sombra);font-weight:500;margin:0}
 .burbuja.tu{justify-content:flex-end}
-.burbuja.tu p{background:var(--azul);color:#fff;border-color:var(--azul);border-radius:18px 18px 4px 18px}
+.burbuja.tu p,.burbuja.tu .txt{background:var(--azul);color:#fff;border-color:var(--azul);border-radius:18px 18px 4px 18px}
+.burbuja .chip{display:inline-block;background:var(--amarillo);color:#14213D;font-weight:800;padding:0 6px;border-radius:6px}
+.burbuja .tarj{margin-top:10px;border:1.5px solid #E5A800;background:#FFF6D6;border-radius:12px;padding:10px 12px;font-weight:500}
+.burbuja .tarj b{display:block;font-size:1rem}
+.burbuja .tarj small{display:block;color:var(--texto-2);margin:2px 0 8px}
+.burbuja .tarj span{display:inline-block;background:var(--azul);color:#fff;font-weight:800;font-size:.85rem;padding:7px 14px;border-radius:8px;margin-right:6px}
+.burbuja .tarj span.sec2{background:#fff;color:var(--tinta);border:1px solid var(--borde)}
 .reglas{display:grid;gap:10px;margin-top:20px}
 .reglas li{list-style:none;display:flex;gap:10px;align-items:flex-start}
 .reglas li::before{content:"✓";flex:none;width:26px;height:26px;border-radius:50%;background:var(--ok-f);color:var(--ok-t);display:grid;place-items:center;font-weight:800}
@@ -318,7 +324,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
 
 <header class="nav" id="nav"><div class="wrap">
   <a class="logo" href="#inicio" aria-label="Ultracem Asesores, inicio"><span id="logo" style="border:0;padding:0;display:block"></span><span>Asesores</span></a>
-  <nav aria-label="Secciones"><ul><li><a href="#como">Cómo funciona</a></li><li><a href="#asesor">Para el asesor</a></li><li><a href="#supervisor">Para el supervisor</a></li></ul></nav>
+  <nav aria-label="Secciones"><ul><li><a href="#como">Cómo funciona</a></li><li><a href="#asesor">Para el asesor</a></li><li><a href="#cemi-chat">Chat con Cemi</a></li><li><a href="#supervisor">Para el supervisor</a></li></ul></nav>
   <a class="btn btn-p" href="/login">Iniciar sesión</a>
 </div></header>
 
@@ -420,6 +426,18 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
         <div class="saldo"><div class="saldo-top"><span>Saldo para canjear (ejemplo)</span><b>650 pts</b></div><div class="saldo-bar"><i></i></div><small>Ya te alcanza para la gorra. La camiseta se desbloquea en Asesor consolidado.</small></div>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="sec avisos" id="cemi-chat" data-cemi="contento" data-dice="Pregúntame lo que quieras: yo miro tus datos y te respondo.">
+  <div class="wrap">
+    <div>
+      <p class="kicker">Chat con Cemi</p>
+      <h2 class="h2 rv"><span class="mask"><span>Pregúntale.</span></span><br><span class="mask"><span><em>Y que lo haga.</em></span></span></h2>
+      <p class="lead up">Un botón con Cemi en cada pantalla. Le preguntas cómo vas, qué puedes canjear o qué cliente visitar, y te responde con tus cifras reales. También puede marcar una misión o canjear un premio: te muestra una tarjeta y nada se hace hasta que confirmas.</p>
+      <div class="reglas up"><ul><li>Responde con datos de la app, nunca cifras inventadas.</li><li>Las acciones siempre pasan por una tarjeta de confirmación.</li><li>El supervisor le pregunta por ventas y recibe el gráfico al instante.</li><li>Se puede escribir o dictar con la voz.</li></ul></div>
+    </div>
+    <div class="chat" id="chat2" aria-label="Ejemplo de conversación con Cemi"></div>
   </div>
 </section>
 
@@ -581,6 +599,11 @@ $('#rank').innerHTML=[...Z].sort((a,b)=>b.p/b.o-a.p/a.o).map((z,i)=>`<li><span c
 const CH=[['atento','Vamos por la primera visita del día.'],['tu','¡Voy saliendo!'],['contento','Buen ritmo. Tu meta está cerca.'],['feliz','¡Vas volando! Falta muy poco.']];
 $('#chat').innerHTML=CH.map(([e,t])=>e==='tu'?`<div class="burbuja tu"><p>${t}</p></div>`:`<div class="burbuja">${cemi(e,48)}<p>${t}</p></div>`).join('');
 
+/* Chat con Cemi (ejemplo de conversación con cifras y tarjeta de confirmación) */
+const CH2=[['tu','¿Cómo voy en mi meta?'],['atento','Llevas <span class="chip">14.544 t</span> de <span class="chip">25.976 t</span>, el <span class="chip">56 %</span>. Te faltan <span class="chip">11.432 t</span>. ¡Vamos paso a paso!'],['tu','Ya visité a Almacén El Puerto, márcalo'],['feliz','Te dejo la tarjeta para confirmar la visita.<div class="tarj"><b>Misión completada · +60 pts</b><small>Almacén El Puerto · Recuperar cliente</small><span>Confirmar</span><span class="sec2">Cancelar</span></div>']];
+// Burbujas con <div class="txt"> (no <p>) para que la tarjeta de confirmación pueda ir dentro.
+$('#chat2').innerHTML=CH2.map(([e,t])=>e==='tu'?`<div class="burbuja tu"><div class="txt">${t}</div></div>`:`<div class="burbuja">${cemi(e,48)}<div class="txt">${t}</div></div>`).join('');
+
 /* CTA: grúa con Cemi */
 $('#gruaBox').innerHTML=`<svg class="grua" viewBox="0 0 560 230" aria-hidden="true"><g stroke="#FFC20E" stroke-width="3" fill="none"><rect x="20" y="14" width="520" height="10"/><path d="${Array.from({length:37},(_,i)=>`M${20+i*14},24 L${27+i*14},14`).join(' ')}" stroke-width="2"/></g>
   <rect x="270" y="24" width="20" height="7" fill="#fff"/>
@@ -667,6 +690,8 @@ if(G&&ST&&!reduce){
   G.from('#rank .bar i',{scaleX:0,stagger:.08,duration:.8,ease:'power3.out',scrollTrigger:{trigger:'#rank',start:'top 88%'}});
   // Avisos
   G.from('#chat .burbuja',{opacity:0,y:24,scale:.94,transformOrigin:'0 100%',stagger:.35,duration:.5,ease:'back.out(1.8)',scrollTrigger:{trigger:'#chat',start:'top 82%'}});
+  // Chat con Cemi
+  G.from('#chat2 .burbuja',{opacity:0,y:24,scale:.94,transformOrigin:'0 100%',stagger:.45,duration:.5,ease:'back.out(1.8)',scrollTrigger:{trigger:'#chat2',start:'top 82%'}});
   // CTA: la grúa baja a Cemi
   G.fromTo('#hook',{y:-170},{y:0,ease:'none',scrollTrigger:{trigger:'#entrar',start:'top 95%',end:'top 35%',scrub:true}});
   G.fromTo('#cable',{scaleY:.05},{scaleY:1,transformOrigin:'50% 0%',ease:'none',scrollTrigger:{trigger:'#entrar',start:'top 95%',end:'top 35%',scrub:true}});
