@@ -7,9 +7,12 @@ import { canjearPremio } from "@/app/asesor/[codigo]/canjear/acciones";
 import { guardarMeta } from "@/app/supervisor/metas/acciones";
 import { gestionarCanje } from "@/app/supervisor/premios/acciones";
 import { asignarPremio } from "@/app/supervisor/ranking/acciones";
+import { Celebracion, type PasoCelebracion } from "@/components/animaciones/Celebracion";
+import { avanceMision } from "@/lib/animaciones";
 import type { Propuesta } from "@/lib/chat/tipos";
 
-type Resultado = { ok?: boolean; mensaje?: string };
+/** Lo que devuelven las acciones; los campos de puntos y nivel solo llegan al completar una misión. */
+type Resultado = { ok?: boolean; mensaje?: string; puntos?: number; bono?: string; nivelNuevo?: string | null; nivelOrden?: number | null; premio?: string | null };
 type Accion = (prev: Resultado, formData: FormData) => Promise<Resultado>;
 
 /**
@@ -28,6 +31,16 @@ export function TarjetaAccion({ p, alTerminar }: { p: Propuesta; alTerminar?: (m
   const router = useRouter();
   const [res, accion, pendiente] = useActionState<Resultado, FormData>(ACCIONES[p.tipo], {});
   const [cancelada, setCancelada] = useState(false);
+  const [celebrada, setCelebrada] = useState(false);
+
+  // Misión completada desde el chat: la misma celebración que en la Tarea (D-39 #2), con la barra del
+  // mixer desde el avance que tenía la tarea al proponerla y, si subió de nivel, la escena del nivel.
+  const pasos: PasoCelebracion[] = [];
+  if (p.tipo === "completar_mision" && res.ok && (res.puntos ?? 0) > 0 && !celebrada) {
+    const { desde, hasta } = avanceMision(p.avance.hechas, p.avance.total);
+    pasos.push({ tipo: "mision", desde, hasta, puntos: res.puntos ?? 0, bono: res.bono ?? "" });
+    if (res.nivelOrden && res.nivelNuevo) pasos.push({ tipo: "nivel", orden: res.nivelOrden, nombre: res.nivelNuevo, premio: res.premio ?? null });
+  }
 
   useEffect(() => {
     if (!res.mensaje) return;
@@ -40,6 +53,7 @@ export function TarjetaAccion({ p, alTerminar }: { p: Propuesta; alTerminar?: (m
   const hecha = Boolean(res.ok);
   return (
     <div className={`relative mt-2 rounded-control border-[1.5px] p-3 ${hecha ? "border-ok-texto/40 bg-ok-fondo" : cancelada ? "border-borde bg-fondo opacity-70" : "border-amarillo-borde bg-amarillo-100"}`}>
+      {pasos.length > 0 && <Celebracion pasos={pasos} encima onCerrar={() => setCelebrada(true)} />}
       {hecha && (
         <span className="chat-sello" aria-hidden="true">
           HECHO

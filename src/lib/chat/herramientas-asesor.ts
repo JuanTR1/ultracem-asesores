@@ -245,6 +245,7 @@ export function crearHerramientasAsesor(codigo: string, puedeActuar: boolean, pr
           titulo: `Misión completada · +${pts} pts`,
           detalle: `${cliente} · ${NOMBRE_MISION[item.tipo_accion]} (${ETIQUETA_RESULTADO[BONO_POR_MISION[item.tipo_accion]]})`,
           campos: { item: item.id },
+          avance: { hechas: items.filter((i) => i.estado === "hecha").length, total: items.length },
         });
       return { tarjeta: "mostrada", nota: "El asesor verá una tarjeta para confirmar; aún NO está marcada.", cliente, puntos: `+${pts} pts` };
     },

@@ -19,7 +19,14 @@ export type Grafico = {
  * llama a la MISMA acción de servidor de las pantallas con estos campos.
  */
 export type Propuesta =
-  | { tipo: "completar_mision"; titulo: string; detalle: string; campos: { item: string } }
+  | {
+      tipo: "completar_mision";
+      titulo: string;
+      detalle: string;
+      campos: { item: string };
+      /** Misiones hechas y total de hoy ANTES de confirmar, para la barra del mixer de la celebración (D-39 #2). No se envía al servidor. */
+      avance: { hechas: number; total: number };
+    }
   | { tipo: "canjear"; titulo: string; detalle: string; campos: { premio: string } }
   | { tipo: "entregar_canje"; titulo: string; detalle: string; campos: { id: string; accion: "entregar" } }
   | { tipo: "editar_meta"; titulo: string; detalle: string; campos: { codigo: string; participacion: string; clientes: string } }
