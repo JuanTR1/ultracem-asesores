@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AvisoComoSupervisor } from "@/components/Avisos";
+import { ChatCemi } from "@/components/chat/ChatCemi";
 import { Encabezado } from "@/components/Encabezado";
 import { NavAsesor } from "@/components/NavAsesor";
 import { Pie } from "@/components/Pie";
@@ -42,6 +43,8 @@ export default async function LayoutAsesor({ children, params }: LayoutProps<"/a
             {comoSupervisor && <AvisoComoSupervisor nombre={asesor.nombre} />}
             {children}
           </main>
+          {/* Chat con Cemi (D-50): el supervisor que mira esta vista conversa con sus propias herramientas. */}
+          <ChatCemi rol={perfil.rol} conBarraInferior />
         </>
       ) : (
         <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-3.5 px-4 py-6">
