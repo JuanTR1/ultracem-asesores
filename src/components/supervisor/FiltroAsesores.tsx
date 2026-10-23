@@ -9,17 +9,22 @@ import { ESTADOS_FILTRO, NOMBRE_ESTADO_FILTRO, type EstadoFiltro, type FiltrosAs
  * URL (?q=&estado=) con history.replaceState, sin volver a pedir la página al servidor. El
  * servidor aplica los mismos filtros al pintar la primera vez, así un enlace compartido llega filtrado.
  */
-export function useFiltrosAsesores(iniciales: FiltrosAsesores) {
-  const [filtros, setFiltros] = useState(iniciales);
+export function useParamsEnUrl<T extends Record<string, string | null>>(inicial: T) {
+  const [estado, setEstado] = useState(inicial);
   useEffect(() => {
     const url = new URL(window.location.href);
-    if (filtros.q) url.searchParams.set("q", filtros.q);
-    else url.searchParams.delete("q");
-    if (filtros.estado) url.searchParams.set("estado", filtros.estado);
-    else url.searchParams.delete("estado");
+    for (const [k, v] of Object.entries(estado)) {
+      if (v) url.searchParams.set(k, v);
+      else url.searchParams.delete(k);
+    }
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
-  }, [filtros]);
-  return [filtros, setFiltros] as const;
+  }, [estado]);
+  return [estado, setEstado] as const;
+}
+
+/** Botón de un grupo de opciones (orden, departamento): mismo estilo que los chips de filtro. */
+export function chipOpcion(activo: boolean) {
+  return `inline-flex min-h-11 items-center rounded-full border px-4 text-[15px] font-semibold ${activo ? "border-azul bg-azul text-white" : "border-borde-fuerte bg-superficie text-tinta hover:border-azul"}`;
 }
 
 export function FiltroAsesores({ filtros, onChange, total, visibles }: { filtros: FiltrosAsesores; onChange: (f: FiltrosAsesores) => void; total: number; visibles: number }) {

@@ -6,8 +6,8 @@ import { AvisoMuestra, TarjetaError, TarjetaVacia } from "@/components/Avisos";
 import { SemaforoAsesor, SemaforoParticipacion } from "@/components/Semaforo";
 import { TablaAvance } from "@/components/supervisor/TablaAvance";
 import { Cifra, EncabezadoSeccion, Tarjeta } from "@/components/ui";
-import { leerFiltros, urlConFiltros, type FiltrosAsesores } from "@/lib/calculos/filtros-asesores";
-import { ordenarPorAvance, ordenarPorBrecha, ordenarPorOportunidad } from "@/lib/calculos/agregados";
+import { leerFiltros, type FiltrosAsesores } from "@/lib/calculos/filtros-asesores";
+import { ordenarPorBrecha, ordenarPorOportunidad } from "@/lib/calculos/agregados";
 import { cargarDatosSupervisor, etiquetaPeriodo, type DatosSupervisor } from "@/lib/datos/cargar";
 import { formatoPorcentaje, formatoToneladas } from "@/lib/formato";
 
@@ -161,8 +161,6 @@ function Pregunta({ titulo, children }: { titulo: string; children: React.ReactN
 
 /** RF-A1: avance de cada asesor, con semáforo y dos órdenes. */
 function AvanceAsesores({ d, porBrecha, filtros }: { d: DatosSupervisor; porBrecha: boolean; filtros: FiltrosAsesores }) {
-  // Orden y luego filtro por nombre y estado (D-54): la numeración sigue la del orden completo.
-  const ordenada = porBrecha ? ordenarPorBrecha(d.resumen.asesores) : ordenarPorAvance(d.resumen.asesores);
   const cuenta = (e: string) => d.resumen.asesores.filter((a) => a.estado === e).length;
   const nivelElite = [...d.niveles].sort((a, b) => b.puntos_min - a.puntos_min)[0];
   const elite = nivelElite ? d.resumen.asesores.filter((a) => (d.puntosPorAsesor.get(a.id) ?? 0) >= nivelElite.puntos_min) : [];
@@ -175,16 +173,6 @@ function AvanceAsesores({ d, porBrecha, filtros }: { d: DatosSupervisor; porBrec
           id="titulo-asesores"
           titulo="Avance por asesor"
           ayuda={`Meta = participación objetivo × mercado de su zona. Metas del equipo: ${formatoToneladas(metaTotal)}; vendido: ${formatoToneladas(ventaTotal)}.`}
-          accion={
-            <div className="flex rounded-[14px] bg-pista p-1" role="group" aria-label="Orden de la lista">
-              <OrdenLink activo={!porBrecha} href={urlConFiltros("/supervisor", { q: filtros.q, estado: filtros.estado })}>
-                Más atrás primero
-              </OrdenLink>
-              <OrdenLink activo={porBrecha} href={urlConFiltros("/supervisor", { orden: "brecha", q: filtros.q, estado: filtros.estado })}>
-                Ranking por brecha
-              </OrdenLink>
-            </div>
-          }
         />
         <div className="mb-3 flex flex-wrap gap-2">
           <SemaforoAsesor estado="cumple" />
@@ -201,22 +189,8 @@ function AvanceAsesores({ d, porBrecha, filtros }: { d: DatosSupervisor; porBrec
         )}
       </div>
 
-      <TablaAvance ordenada={ordenada} filtrosIniciales={filtros} />
+      {/* Orden y filtro se aplican al instante en el navegador (D-54). */}
+      <TablaAvance asesores={d.resumen.asesores} ordenInicial={porBrecha ? "brecha" : "avance"} filtrosIniciales={filtros} />
     </Tarjeta>
-  );
-}
-
-function OrdenLink({ activo, href, children }: { activo: boolean; href: string; children: React.ReactNode }) {
-  return (
-    <Link
-      href={href}
-      scroll={false}
-      aria-current={activo ? "true" : undefined}
-      className={`inline-flex min-h-11 items-center rounded-[11px] px-3.5 text-[15px] no-underline ${
-        activo ? "bg-superficie font-bold text-azul" : "font-semibold text-texto-2 hover:text-tinta"
-      }`}
-    >
-      {children}
-    </Link>
   );
 }
