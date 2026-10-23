@@ -29,6 +29,7 @@
 | B21 | Chat con Cemi: botón flotante para asesor y supervisor, consultas con IA, acciones con tarjeta de confirmación, ventas con gráficos, voz, límite diario y modo atajos (D-50) | Extra | listo para QA | B20 | — |
 | B26 | Vida en la interfaz: nubes de fondo, sombras, barra inferior animada, pie con Cemi, Cemi asomando, filtro único del catálogo, confeti y cierre del día (D-53) | Extra | listo para QA | B21 | — |
 | B27 | Supervisor: filtro por nombre y estado en las listas de asesores (panel y Metas) y botón azul de cambios recientes en Metas (D-54) | Extra | listo para QA | B26 | — |
+| B29 | Visitas extra desde «Mis clientes»: hasta 3 al día, 5 pts, solo clientes en riesgo, en seguimiento o potenciales fuera de la tarea de hoy, con reglas antiabuso en la base (D-55) | Extra | listo para QA | B27 | — |
 
 Total estimado para hoy: ≈ 9 h 30 min de trabajo (B3 y B4–B6 pueden ir en paralelo entre los dos integrantes tras B2, lo que baja el tiempo real a ≈ 6 h).
 
@@ -522,6 +523,33 @@ Criterios de aceptación
 4. Sin `GEMINI_API_KEY`: Cemi lo avisa y muestra los atajos.
 - Verificado en local contra el Supabase real y Gemini (sin confirmar ninguna tarjeta, para no cambiar datos): consultas del asesor y del supervisor, tarjetas de misión, canje y meta, cancelar sin cambios, privacidad, gráfico de línea y de barras, 375 px sin desplazamiento horizontal, modo oscuro, Esc cierra y devuelve el foco. `npm test` (346), tsc, eslint y build en verde.
 - No verificado en el navegador: confirmar una tarjeta (escribiría en la base real; usa las mismas acciones de servidor ya probadas en B6, B14, B3 y B11), el modo atajos con la app sin llave (cubierto por pruebas unitarias) y el dictado por voz con micrófono real.
+
+## B29 · Visitas extra desde «Mis clientes» (rama `bloque/b29-visitas-extra`)
+Estado: listo para QA
+
+Objetivo: darle uso a «Mis clientes»: el asesor registra hasta 3 visitas extra al día a clientes en riesgo, en seguimiento o potenciales que no estén en su tarea, por 5 puntos cada una, sin que se pueda abusar (D-55).
+
+Tareas
+- [x] Migración `supabase/migrations/0008_visitas_extra.sql` (idempotente): tabla `visitas_extra`, acción `visita_extra` en `puntos_eventos` con `visita_extra_id` único y función atómica `registrar_visita_extra()` (ajeno, en tarea, repetida, reciente, tope). Probada en PGlite.
+- [x] Reglas puras en `src/lib/calculos/visitas-extra.ts` (elegibilidad, tope, 7 días entre visitas al mismo cliente) con pruebas.
+- [x] Acción de servidor `registrarVisitaExtra` (solo el asesor, solo `cliente` en el formulario, estado calculado con las ventas en el servidor, puntos fijos, llamada a la función de la base, aviso de subida de nivel).
+- [x] `cargarDatosAsesor` trae las visitas extra de los últimos 7 días (`visitasExtra`, `visitasExtraDisponibles`).
+- [x] Interfaz: resumen «1 de 3 · +5 pts» con casillas en el encabezado de «Mis clientes»; botón «Visita extra · +5 pts» o el motivo por el que no aplica en el detalle de cada cliente; confeti y «+5 pts» al registrarla; etiqueta en Logros.
+
+Criterios de aceptación
+- [ ] CA-29.1 Un cliente verde no muestra el botón (dice que está al día); uno rojo, amarillo o potencial que no esté en la tarea de hoy sí.
+- [ ] CA-29.2 Un cliente de la tarea de hoy no muestra el botón («Ya está en tu tarea de hoy»).
+- [ ] CA-29.3 Al registrar la visita suman exactamente 5 pts (Logros: «Visita extra a un cliente») y el contador pasa a «1 de 3»; repetirla en el mismo cliente hoy o dentro de 7 días se rechaza.
+- [ ] CA-29.4 La cuarta visita del día se rechaza con «Hoy ya hiciste tus 3 visitas extra», también si se envían dos a la vez.
+- [ ] CA-29.5 Un formulario con campos extra (p. ej. `puntos`) o con el id de un cliente de otro asesor se rechaza. El supervisor no ve el botón.
+- [ ] CA-29.6 Sin la migración 0008, «Mis clientes» se ve como antes y nada se rompe.
+
+**Cómo probarlo (B29)**
+1. En Supabase → SQL Editor, correr `supabase/migrations/0008_visitas_extra.sql`.
+2. `npm run dev`, entrar como un asesor (p. ej. `andrea.molina@ultracem.com`) → «Mis clientes»: arriba «0 de 3 · +5 pts cada una». Abrir un cliente en riesgo que no esté en la tarea de hoy → «Visita extra · +5 pts» → confeti y «Llevas 1 de 3». Abrir uno verde: «está al día». Abrir uno de la tarea de hoy: «Ya está en tu tarea de hoy».
+3. Repetir con dos clientes más; con el cuarto sale «Hoy ya hiciste tus 3 visitas extra». En Logros aparecen tres «Visita extra a un cliente · +5».
+4. Como `admin@ultracem.com` viendo a ese asesor: la lista se ve igual pero sin el botón ni el resumen.
+- Verificado: `npm test` (368, incluye la migración en PGlite y las reglas), tsc, eslint y build en verde. Pendiente de ver en el navegador con un asesor (requiere aplicar la migración 0008 en Supabase).
 
 ## Preguntas abiertas (suposiciones del analista sin aprobar por el usuario)
 

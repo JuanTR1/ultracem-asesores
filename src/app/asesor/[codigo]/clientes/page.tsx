@@ -6,7 +6,10 @@ import { EscenaVacio } from "@/components/animaciones/Escenas";
 import { IndicadorFiltro } from "@/components/animaciones/Widgets";
 import { EncabezadoSeccion, Tarjeta } from "@/components/ui";
 import type { ClienteCalculado } from "@/lib/calculos/agregados";
+import { BotonVisitaExtra, ResumenVisitasExtra } from "@/components/asesor/VisitaExtra";
+import { elegibilidadVisitaExtra, visitasHoy, type MotivoNoElegible } from "@/lib/calculos/visitas-extra";
 import { cargarDatosAsesor, nombreMesCorto } from "@/lib/datos/cargar";
+import { obtenerSesion } from "@/lib/supabase/sesion";
 import { formatoNumero, formatoPorcentaje, formatoToneladas, SIN_DATO } from "@/lib/formato";
 
 export const metadata: Metadata = { title: "Mis clientes" };
@@ -72,6 +75,12 @@ export default async function ClientesAsesor({ params, searchParams }: PageProps
   if (carga.estado !== "ok") return null;
   const d = carga.datos;
   const base = `/asesor/${d.asesor.codigo}/clientes`;
+  // B29 (D-55): visitas extra solo las registra el propio asesor (el supervisor mira) y solo si
+  // ya se aplicó la migración 0008.
+  const sesion = await obtenerSesion();
+  const puedeVisitar = d.visitasExtraDisponibles && sesion.estado === "con-sesion" && sesion.perfil.rol === "asesor" && sesion.perfil.asesor_id === d.asesor.id;
+  const ctxVisita = { enTareaHoy: new Set((d.tareaHoy?.items ?? []).map((i) => i.cliente_id)), visitas: d.visitasExtra, hoy: d.hoy };
+  const hechasHoy = visitasHoy(d.visitasExtra, d.hoy);
   const muni = new Map(d.municipios.map((m) => [m.id, m.nombre]));
   const lista = d.clientes
     .filter((c) => coincide(c, filtro))
@@ -87,6 +96,7 @@ export default async function ClientesAsesor({ params, searchParams }: PageProps
           titulo="Clientes por estado"
           ayuda={`Al día, en seguimiento o en riesgo crítico según lo que compró en ${nombreMesCorto(d.meses[d.meses.length - 1])} frente a su promedio de los 3 meses anteriores. Toca un cliente para ver su historial.`}
         />
+        {puedeVisitar && <ResumenVisitasExtra hechas={hechasHoy} />}
         {/* Filtros compactos (D-47): los inactivos muestran solo su ícono y su número; el activo se
             despliega con su nombre. Caben en 375 px, sin barra de desplazamiento. */}
         <nav aria-label="Filtrar por estado" className="sin-scrollbar mb-3 overflow-hidden rounded-full bg-fondo p-1">
@@ -166,7 +176,7 @@ export default async function ClientesAsesor({ params, searchParams }: PageProps
                       {c.color !== null && <span className="text-sm tabular-nums text-texto-2">{formatoToneladas(c.ultimoMesT)}</span>}
                     </span>
                   </summary>
-                  <DetalleCliente c={c} meses={d.meses} />
+                  <DetalleCliente c={c} meses={d.meses} visita={puedeVisitar ? elegibilidadVisitaExtra(c, ctxVisita) : null} />
                 </details>
               </li>
             ))}
@@ -177,7 +187,7 @@ export default async function ClientesAsesor({ params, searchParams }: PageProps
   );
 }
 
-function DetalleCliente({ c, meses }: { c: ClienteCalculado; meses: string[] }) {
+function DetalleCliente({ c, meses, visita }: { c: ClienteCalculado; meses: string[]; visita: { ok: true } | { ok: false; motivo: MotivoNoElegible } | null }) {
   const max = Math.max(...c.historial, 1);
   const ratio = c.base3MesesT > 0 ? c.ultimoMesT / c.base3MesesT : null;
   return (
@@ -199,6 +209,7 @@ function DetalleCliente({ c, meses }: { c: ClienteCalculado; meses: string[] }) 
       ) : (
         <p>Cliente potencial: aún no compra a Ultracem. Tamaño estimado: {c.tamano_estimado_t === null ? SIN_DATO : `${formatoToneladas(c.tamano_estimado_t)} al mes`}.</p>
       )}
+      {visita && <BotonVisitaExtra clienteId={c.id} elegible={visita.ok} motivo={visita.ok ? null : visita.motivo} />}
       <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
         <div><dt className="inline text-texto-2">Teléfono: </dt><dd className="inline">{c.telefono ? <strong className="tabular-nums">{c.telefono}</strong> : SIN_DATO}</dd></div>
         <div><dt className="inline text-texto-2">Dirección: </dt><dd className="inline">{c.direccion ?? SIN_DATO}</dd></div>

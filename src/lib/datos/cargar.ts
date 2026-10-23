@@ -4,7 +4,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
 import { calcularResumen, mesesDelPeriodo, type DatosBase, type Resumen } from "@/lib/calculos/agregados";
 import { hoyBogota } from "@/lib/fecha";
-import { leerCanjesAsesor, type Canje } from "./catalogo";
+import { esSinTabla, leerCanjesAsesor, type Canje } from "./catalogo";
+import { DIAS_ENTRE_VISITAS_EXTRA, type VisitaExtra } from "@/lib/calculos/visitas-extra";
 import { crearClienteServidor } from "@/lib/supabase/server";
 
 const PAGINA = 1000; // límite por petición de la API de Supabase
@@ -158,8 +159,21 @@ export type DatosAsesor = {
   /** Canjes del catálogo de puntos (B14); vacío si aún no se aplicó 0004_catalogo.sql. */
   canjes: Canje[];
   canjesDisponibles: boolean;
+  /** Visitas extra de los últimos días (B29); vacío si aún no se aplicó 0008_visitas_extra.sql. */
+  visitasExtra: VisitaExtra[];
+  visitasExtraDisponibles: boolean;
   hoy: string;
 };
+
+/** Visitas extra desde hace DIAS_ENTRE_VISITAS_EXTRA días hasta hoy (las que afectan la elegibilidad). */
+export async function leerVisitasExtra(sb: SupabaseClient, asesorId: string, hoy: string): Promise<{ visitas: VisitaExtra[]; disponible: boolean }> {
+  const desde = new Date(`${hoy}T12:00:00Z`);
+  desde.setUTCDate(desde.getUTCDate() - DIAS_ENTRE_VISITAS_EXTRA);
+  const { data, error } = await sb.from("visitas_extra").select("cliente_id, fecha, estado_cliente").eq("asesor_id", asesorId).gte("fecha", desde.toISOString().slice(0, 10)).limit(500);
+  if (esSinTabla(error)) return { visitas: [], disponible: false };
+  if (error) throw new Error(`visitas_extra: ${error.message}`);
+  return { visitas: (data ?? []) as VisitaExtra[], disponible: true };
+}
 
 /** Lee todas las filas de una consulta en páginas de 1.000 (límite de la API), sin perder filas (D5). */
 async function leerPaginas<T>(consulta: (desde: number, hasta: number) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>): Promise<T[]> {
@@ -204,7 +218,7 @@ export async function cargarDatosAsesorCon(sb: SupabaseClient, codigo: string, o
     if (errA) throw new Error(`asesores: ${errA.message}`);
     if (!asesor) return { estado: "vacio" };
 
-    const [asign, clientes, departamentos, nacional, niveles, puntos, tareaHoy, canjes] = await Promise.all([
+    const [asign, clientes, departamentos, nacional, niveles, puntos, tareaHoy, canjes, visitas] = await Promise.all([
       sb.from("asesor_municipios").select("asesor_id, municipio_id, fraccion_mercado").eq("asesor_id", asesor.id),
       leerPaginas<DatosBase["clientes"][number]>((d, h) =>
         sb.from("clientes").select("id, codigo, asesor_id, municipio_id, nombre, tipo, fecha_primera_compra, tamano_estimado_t, telefono, direccion").eq("asesor_id", asesor.id).order("id").range(d, h),
@@ -215,6 +229,7 @@ export async function cargarDatosAsesorCon(sb: SupabaseClient, codigo: string, o
       leerPaginas<EventoPuntos>((d, h) => sb.from("puntos_eventos").select("id, fecha, accion, puntos, tarea_item_id").eq("asesor_id", asesor.id).order("id").range(d, h)),
       leerTareaHoy(sb, asesor.id, hoy),
       leerCanjesAsesor(sb, asesor.id),
+      leerVisitasExtra(sb, asesor.id, hoy),
     ]);
     for (const r of [asign, departamentos, nacional, niveles]) if (r.error) throw new Error(r.error.message);
     const asignaciones = (asign.data ?? []) as DatosBase["asesorMunicipios"];
@@ -271,6 +286,8 @@ export async function cargarDatosAsesorCon(sb: SupabaseClient, codigo: string, o
         tareaHoy,
         canjes: canjes.canjes,
         canjesDisponibles: canjes.disponible,
+        visitasExtra: visitas.visitas,
+        visitasExtraDisponibles: visitas.disponible,
         hoy,
       },
     };
