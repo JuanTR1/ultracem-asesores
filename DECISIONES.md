@@ -367,3 +367,21 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
   - **Número de la racha:** sigue D-09, sin cambios.
   - **Textos:** «Semana: k de 5», «¡Semana completa!» y «+ bonus de sábado». Si la racha se corta no se derrumba nada.
 - **Fecha:** 2026-10-23
+
+## D-50 · Chat con Cemi: consultas con IA y acciones con tarjeta de confirmación
+- **Contexto:** el usuario pidió un chatbot que responda preguntas y haga acciones: completar misiones, consultar el nivel y canjear puntos para el asesor; avances, ventas y gestión para el supervisor.
+- **Opciones consideradas:** ubicación (botón flotante, pestaña propia o asistente neutro); ejecución de acciones (directa, con confirmación o mixta); modelo (Gemini actual o Claude); preguntas de ventas (consultas predefinidas, con gráficos o SQL libre); historial (sesión o guardado).
+- **Elección y porqué:**
+  - **Cemi en un botón flotante** en las vistas del asesor y del supervisor: mantiene la marca y está a un toque desde cualquier pantalla.
+  - **Gemini**, con la misma llave y la misma cadena de modelos de respaldo de D-24, siempre en el servidor. Sin costo nuevo.
+  - **La IA consulta, no escribe.** Usa herramientas de lectura que reutilizan los mismos cargadores y cálculos de las pantallas (`cargarDatosAsesor`, `cargarDatosSupervisor`, catálogo, ranking). El asesor de las herramientas sale siempre de la sesión, nunca de lo que diga la IA.
+  - **Acciones con tarjeta de confirmación.** La IA solo propone (completar misión, canjear, marcar canje entregado, editar meta, asignar premio del ranking); el servidor valida la propuesta y la tarjeta llama a la MISMA acción de servidor de las pantallas. Se conservan la antitrampa (D-37), el canje atómico (D-35/D-48), la validación de metas y el ranking (D-25).
+  - **Ventas con consultas predefinidas y gráficos.** La IA elige consulta y filtros; las cifras y el gráfico salen de la base y el servidor los adjunta. No hay SQL libre.
+  - **Cifras validadas** como en D-24: toda cifra del texto debe estar en los resultados de las herramientas; si no, se pide reescribir una vez y, si sigue mal, se muestran solo los datos.
+  - **Privacidad del asesor:** solo sus datos; sin rankings ni comparaciones con compañeros (mismas frases prohibidas de D-24).
+  - **Historial solo de la sesión:** vive en el navegador y no se guarda en la base.
+  - **Texto y voz.** El dictado usa la Web Speech API (es-CO) y el botón solo aparece si el navegador lo soporta.
+  - **Límite de 50 mensajes por usuario al día** (migración `0007_chat.sql`), para que nadie agote la cuota del equipo. Sin la migración, el chat funciona sin límite.
+  - **Modo atajos:** sin llave, con error de Gemini o al llegar al límite, Cemi lo avisa y muestra botones que responden sin IA.
+  - **Temas:** datos propios, cómo funciona la app y consejos de venta con base en los datos del cliente. No se habla de productos Ultracem hasta tener una ficha confiable.
+- **Fecha:** 2026-10-23

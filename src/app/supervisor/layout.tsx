@@ -2,6 +2,7 @@ import { LogoUltracem } from "@/components/LogoUltracem";
 import Link from "next/link";
 import { EncabezadoOcultable } from "@/components/EncabezadoOcultable";
 import { Campanita } from "@/components/avisos/Campanita";
+import { ChatCemi } from "@/components/chat/ChatCemi";
 import { MenuPerfil } from "@/components/MenuPerfil";
 import { NavSupervisor } from "@/components/NavSupervisor";
 import { Pie } from "@/components/Pie";
@@ -59,6 +60,7 @@ export default async function LayoutSupervisor({ children }: LayoutProps<"/super
         <main className="flex w-full max-w-[1200px] flex-1 flex-col gap-5 px-4 py-5 lg:px-8 lg:py-7">{children}</main>
         <Pie />
       </div>
+      <ChatCemi rol="admin" />
     </div>
   );
 }

@@ -26,6 +26,7 @@
 | B14 | Catálogo de puntos: niveles recalibrados, saldo canjeable, canjes del asesor y gestión de premios del supervisor (D-32 a D-36) | Extra | aprobado | B13 | — |
 | B15 | Cargas con Cemi: carretilla, trompo y pila de bultos (D-38) | Extra | listo para QA | B14 | — |
 | B16 | Animaciones de obra (las 20 de la galería): celebraciones, mixer, cinta, trompo, ladrillos, filtros, lámpara, vacío/error, racha en muro, odómetro del encabezado, camino, podio, columnas, llana, fraguando, botones y casco (D-39) | Extra | listo para QA | B15 | — |
+| B21 | Chat con Cemi: botón flotante para asesor y supervisor, consultas con IA, acciones con tarjeta de confirmación, ventas con gráficos, voz, límite diario y modo atajos (D-50) | Extra | listo para QA | B20 | — |
 
 Total estimado para hoy: ≈ 9 h 30 min de trabajo (B3 y B4–B6 pueden ir en paralelo entre los dos integrantes tras B2, lo que baja el tiempo real a ≈ 6 h).
 
@@ -482,6 +483,41 @@ Criterios de aceptación
 3. Como `admin@ultracem.com` → «Premios» → «Canjes»: rechazar el de Natalia con motivo → su saldo vuelve a 10.500. «Catálogo» → «Nuevo premio» con una foto; pausar uno y comprobar que el asesor ya no lo ve.
 4. Como un asesor en formación (p. ej. `andrea.molina@ultracem.com`): los premios de nivel 2+ con candado y «Desbloquea en Asesor junior».
 - Sin la migración, «Canjear» y «Premios» muestran un aviso en lugar de romperse (verificado en local contra el Supabase real a 375 y 1280 px, sin desplazamiento horizontal ni errores de consola). Las tarjetas, estados y el formulario se revisaron con datos de prueba en local. `npm test` incluye la prueba de la migración en PGlite.
+
+## B21 · Chat con Cemi (rama `bloque/b21-chat`)
+Estado: listo para QA
+
+Objetivo: que el asesor y el supervisor pregunten y actúen conversando con Cemi, sin cifras inventadas y sin saltarse ninguna regla de la app (D-50).
+
+Tareas
+- [x] Migración `supabase/migrations/0007_chat.sql` (idempotente): tabla `chat_uso` (usuario, fecha, mensajes) con RLS sin políticas y función atómica `chat_contar_mensaje()` para el límite de 50 mensajes por usuario al día (hora de Bogotá). Probada en PGlite.
+- [x] Motor del chat (`src/lib/chat/`): Gemini con llamadas a herramientas, los mismos modelos de respaldo de D-24, máx. 4 rondas de herramientas y 20 s en total. Historial solo en el navegador (últimos 12 mensajes por turno).
+- [x] Herramientas de lectura del asesor: avance de la meta, nivel/puntos/racha, tarea de hoy, clientes por estado, detalle de un cliente (para consejos de venta), premios disponibles y mis canjes. Siempre con el asesor de la sesión, nunca con uno que diga la IA.
+- [x] Herramientas de lectura del supervisor: resumen del equipo, avance de asesores, ventas por mes / departamento / asesor / municipio / cliente con filtros, clientes en riesgo, ranking de la semana y canjes por entregar.
+- [x] Gráficos: las herramientas de ventas devuelven la serie y el servidor la adjunta al mensaje (barras o línea en SVG); la IA no escribe las cifras del gráfico.
+- [x] Acciones con tarjeta de confirmación: completar misión, canjear premio (asesor); marcar canje entregado, editar meta y asignar premio del ranking (supervisor). La IA solo propone; el servidor valida la propuesta y la tarjeta llama a la MISMA acción de servidor de las pantallas (antitrampa D-37, canje atómico D-35/D-48, validación de metas, ranking D-25).
+- [x] Validación de cifras: toda cifra del texto debe salir de los resultados de las herramientas; si no, se pide reescribir una vez y, si sigue mal, se muestran solo los datos.
+- [x] Interfaz: botón flotante con Cemi en las vistas del asesor y del supervisor (sobre la barra inferior en móvil), panel a pantalla completa en móvil y lateral en escritorio, dictado por voz (Web Speech API, es-CO) donde el navegador lo permita.
+- [x] Modo atajos: si Gemini falla, no hay llave o se llega al límite diario, Cemi lo dice y muestra botones que funcionan sin IA.
+- [x] Pruebas: validación de cifras, propuestas de acción, atajos, bucle de herramientas con `fetch` simulado y migración en PGlite.
+
+Criterios de aceptación
+- [ ] CA-21.1 Como asesor, «¿cómo voy?» y «¿en qué nivel estoy?» responden con las mismas cifras que Inicio y Logros.
+- [ ] CA-21.2 «Completé la visita a <cliente de la tarea>» muestra una tarjeta «Misión completada · +N pts»; al confirmar suma los mismos puntos que el botón de la Tarea y la Tarea queda marcada. Un cliente que no está en la tarea de hoy no genera tarjeta.
+- [ ] CA-21.3 «Quiero canjear <premio>» muestra la tarjeta con los puntos; si el premio está bloqueado (nivel, saldo, límite, agotado) Cemi explica por qué y no hay tarjeta. Al confirmar baja el saldo del encabezado.
+- [ ] CA-21.4 Como supervisor, «ventas por mes de Bolívar» responde con un gráfico cuyas cifras coinciden con la base; «¿quién va más atrasado?» lista asesores como el panel.
+- [ ] CA-21.5 «Sube la meta de A02 a 12 %» muestra la tarjeta con el valor anterior y el nuevo; al confirmar queda en el historial de metas. Un valor inválido (p. ej. 150 %) no genera tarjeta.
+- [ ] CA-21.6 Un asesor nunca recibe datos de otro asesor ni rankings de compañeros, aunque lo pida.
+- [ ] CA-21.7 Sin GEMINI_API_KEY, con error de Gemini o al pasar de 50 mensajes, Cemi lo avisa y los atajos funcionan.
+- [ ] CA-21.8 A 375 px el panel no tapa la barra inferior ni causa desplazamiento horizontal; el botón del micrófono solo aparece si el navegador soporta dictado.
+
+**Cómo probarlo (B21)**
+1. (Opcional) En Supabase → SQL Editor, correr `supabase/migrations/0007_chat.sql` para el límite de 50 mensajes al día. Sin ella el chat funciona sin límite (el servidor lo avisa en los logs con `[chat]`).
+2. `npm run dev`, entrar como un asesor → botón de Cemi abajo a la derecha → «¿Cómo voy en mi meta?» (mismas cifras que Inicio), «Ya visité al primer cliente de mi tarea» (tarjeta de misión), «Quiero canjear …» (tarjeta de canje) y «¿Cuánto lleva <otro asesor>?» (no da datos de otros).
+3. Como `admin@ultracem.com`: «Ventas por mes de Bolívar» (línea), «Top 5 asesores por ventas en julio» (barras), «Sube la participación de A02 a 12 %» (tarjeta que avisa «baja»), «A A03 ponle 150 %» (explica el rango, sin tarjeta).
+4. Sin `GEMINI_API_KEY`: Cemi lo avisa y muestra los atajos.
+- Verificado en local contra el Supabase real y Gemini (sin confirmar ninguna tarjeta, para no cambiar datos): consultas del asesor y del supervisor, tarjetas de misión, canje y meta, cancelar sin cambios, privacidad, gráfico de línea y de barras, 375 px sin desplazamiento horizontal, modo oscuro, Esc cierra y devuelve el foco. `npm test` (346), tsc, eslint y build en verde.
+- No verificado en el navegador: confirmar una tarjeta (escribiría en la base real; usa las mismas acciones de servidor ya probadas en B6, B14, B3 y B11), el modo atajos con la app sin llave (cubierto por pruebas unitarias) y el dictado por voz con micrófono real.
 
 ## Preguntas abiertas (suposiciones del analista sin aprobar por el usuario)
 
