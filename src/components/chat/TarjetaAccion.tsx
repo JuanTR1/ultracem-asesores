@@ -12,7 +12,7 @@ import { avanceMision } from "@/lib/animaciones";
 import type { Propuesta } from "@/lib/chat/tipos";
 
 /** Lo que devuelven las acciones; los campos de puntos y nivel solo llegan al completar una misión. */
-type Resultado = { ok?: boolean; mensaje?: string; puntos?: number; bono?: string; nivelNuevo?: string | null; nivelOrden?: number | null; premio?: string | null };
+type Resultado = { ok?: boolean; mensaje?: string; puntos?: number; bono?: string; nivelNuevo?: string | null; nivelOrden?: number | null; premio?: string | null; pendientes?: number | null };
 type Accion = (prev: Resultado, formData: FormData) => Promise<Resultado>;
 
 /**
@@ -40,6 +40,7 @@ export function TarjetaAccion({ p, alTerminar }: { p: Propuesta; alTerminar?: (m
     const { desde, hasta } = avanceMision(p.avance.hechas, p.avance.total);
     pasos.push({ tipo: "mision", desde, hasta, puntos: res.puntos ?? 0, bono: res.bono ?? "" });
     if (res.nivelOrden && res.nivelNuevo) pasos.push({ tipo: "nivel", orden: res.nivelOrden, nombre: res.nivelNuevo, premio: res.premio ?? null });
+    if (res.pendientes === 0 || (res.pendientes == null && hasta >= 100)) pasos.push({ tipo: "dia" }); // D-53: última misión del día
   }
 
   useEffect(() => {

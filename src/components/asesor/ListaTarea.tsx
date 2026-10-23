@@ -33,6 +33,9 @@ function Item({ it, puedeMarcar, hechas, total }: { it: ItemVista; puedeMarcar: 
     const { desde, hasta } = avanceMision(hechasAlEnviar, total);
     pasos.push({ tipo: "mision", desde, hasta, puntos: estado.puntos ?? 0, bono: estado.bono ?? "" });
     if (estado.nivelOrden && estado.nivelNuevo) pasos.push({ tipo: "nivel", orden: estado.nivelOrden, nombre: estado.nivelNuevo, premio: estado.premio ?? null });
+    // D-53: con la última misión del día, Cemi celebra la tarea completa al final. Manda lo que
+    // contó el servidor (pendientes = 0); el % de la barra es solo respaldo.
+    if (estado.pendientes === 0 || (estado.pendientes == null && hasta >= 100)) pasos.push({ tipo: "dia" });
   }
   // Los puntos dependen del tipo de misión que asignó el sistema, no de lo que declare el asesor (D-37).
   const puntos = puntosMision(it.tipo_accion);

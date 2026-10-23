@@ -406,3 +406,16 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
   - **Prioridad:** foto subida por el supervisor → icono generado (`iconoLocalPremio`) → ilustración SVG de D-34. Un premio nuevo sin foto sigue con la ilustración. `imagenPremio()` en `src/lib/datos/catalogo.ts` resuelve el orden; la página de edición del premio sigue mostrando solo la foto subida.
   - La ilustración SVG se mantiene como respaldo y para premios sin clave.
 - **Fecha:** 2026-10-23
+
+## D-53 · Vida en la interfaz: nubes, sombras, barra, pie con Cemi, Cemi asomando, filtro único, confeti y cierre del día
+- **Contexto:** el usuario pidió ocho cambios para que la app se sienta menos plana y Cemi tenga más presencia, con dos referencias: nubes flotando sobre un fondo cielo (más grises de noche) y un pie con efecto parallax.
+- **Elección y porqué:**
+  - **Nubes de fondo (`Nubes.tsx`):** seis nubes SVG que cruzan la pantalla en 110–190 s, detrás de todo (capa fija con z negativo; el fondo pasa de `<body>` a `<html>` para que se vean). Colores `--nube`/`--nube-sombra`: blancas de día y gris azulado en modo oscuro. Con movimiento reducido quedan quietas.
+  - **Sombra en todas las tarjetas:** una regla sobre `.rounded-tarjeta.bg-superficie` (y las amarillas) con `--sombra-tarjeta`, azulada de día y negra de noche. No hubo que tocar cada tarjeta.
+  - **Barra inferior:** el ícono salta al activarse, se encoge al tocar y se eleva al pasar el mouse; la etiqueta activa entra con fundido. El casco que se desliza (D-39 #20) sigue igual.
+  - **Pie con banda de obra (`Pie.tsx`):** cielo con nubes que se desplazan y parallax (`background-attachment: fixed` solo en escritorio con mouse), suelo con cinta de obra y Cemi trabajando con la llana mientras cambia de accesorio cada 3 s: gafas, corbatín y trofeo.
+  - **Cemi asomando (`CemiAsoma.tsx`):** en Clientes, Tarea, Logros y Canjear, Cemi sube desde detrás de la primera tarjeta y se queda mirando con un vaivén; solo se ve el casco y los ojos (contenedor recortado sobre el borde superior).
+  - **Filtro único del catálogo (`FiltroCatalogo.tsx`):** un botón «Filtrar» con contador abre un menú con las secciones Niveles y Categoría; los filtros siguen siendo enlaces por URL (sin JS también funcionan) y se muestra «Quitar filtros» con los activos.
+  - **Confeti (`Confeti.tsx`):** 42 papelitos deterministas caen desde arriba al completar una misión y al cerrar el día; no bloquea nada y se omite con movimiento reducido.
+  - **Cierre del día:** `marcarSugerencia` devuelve `pendientes` (contadas en la base). Con 0, la celebración añade un paso final `dia`: Cemi «¡Meta cumplida!» saltando con estrellas, «¡Tareas del día completadas!» y «Has completado tus tareas del día». Aplica también desde la tarjeta del chat. El % de la barra queda solo de respaldo.
+- **Fecha:** 2026-10-23

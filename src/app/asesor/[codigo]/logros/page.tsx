@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CemiAsoma } from "@/components/animaciones/CemiAsoma";
 import { MuroRacha } from "@/components/animaciones/Escenas";
 import { CintaMeta } from "@/components/animaciones/Widgets";
 import { muroSemana } from "@/lib/animaciones";
@@ -45,7 +46,8 @@ export default async function LogrosAsesor({ params }: PageProps<"/asesor/[codig
         <span aria-hidden="true" className="text-azul">→</span>
       </Link>
       {/* #12 La racha como un muro de ladrillos (D-39). */}
-      <Tarjeta aria-labelledby="titulo-racha" className="border-amarillo">
+      <Tarjeta aria-labelledby="titulo-racha" className="relative border-amarillo">
+        <CemiAsoma estado="feliz" />
         <h2 id="titulo-racha" className="sr-only">
           Tu racha
         </h2>
