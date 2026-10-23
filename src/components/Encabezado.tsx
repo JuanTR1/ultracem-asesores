@@ -16,7 +16,7 @@ export function ContadorPuntos({ puntos, acumulados, clave = "" }: { puntos: num
   const titulo = `Saldo para canjear: ${formatoNumero(puntos)} puntos${typeof acumulados === "number" ? ` · acumulados: ${formatoNumero(acumulados)}` : ""}`;
   return (
     <span
-      className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border border-[#F5C77E] bg-[#FFF0D6] px-2.5 text-[15px] font-bold text-[#A65200] tabular-nums"
+      className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border border-puntos-borde bg-puntos-fondo px-2.5 text-[15px] font-bold text-puntos-texto tabular-nums"
       title={titulo}
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFC20E" stroke="#A65200" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
