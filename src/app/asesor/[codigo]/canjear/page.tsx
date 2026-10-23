@@ -6,7 +6,7 @@ import { TarjetaPremio, type VistaPremio } from "@/components/premios/TarjetaPre
 import { EncabezadoSeccion, Tarjeta } from "@/components/ui";
 import { evaluarCanje, NOMBRE_ESTADO_CANJE, NOMBRE_TIPO, textoLimite, TIPOS_PREMIO, usadosAsesor, type EstadoCanje, type TipoPremio } from "@/lib/calculos/catalogo";
 import { cargarDatosAsesor } from "@/lib/datos/cargar";
-import { AVISO_MIGRACION, cargarCatalogoAsesor, urlImagenPremio } from "@/lib/datos/catalogo";
+import { AVISO_MIGRACION, cargarCatalogoAsesor, imagenPremio } from "@/lib/datos/catalogo";
 import { gamificacion } from "@/lib/datos/vista-asesor";
 import { formatoNumero } from "@/lib/formato";
 import { obtenerSesion } from "@/lib/supabase/sesion";
@@ -56,7 +56,7 @@ export default async function Canjear({ params, searchParams }: PageProps<"/ases
             limite: textoLimite(p.limite_cantidad, p.limite_periodo),
             cupoRestante: p.cupo_equipo_mes === null ? null : Math.max(0, p.cupo_equipo_mes - usadosEq),
             ilustracion: p.ilustracion,
-            imagenUrl: urlImagenPremio(p.imagen_path),
+            imagenUrl: imagenPremio(p),
             aliadoPorConfirmar: p.aliado_por_confirmar,
             motivo: e.motivo,
             faltanPuntos: e.faltanPuntos,

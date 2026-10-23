@@ -14,6 +14,19 @@ export type Periodo = (typeof PERIODOS)[number];
 export const ESTADOS_CANJE = ["en_revision", "aprobado", "entregado", "rechazado"] as const;
 export type EstadoCanje = (typeof ESTADOS_CANJE)[number];
 
+/**
+ * Premios del catálogo inicial que tienen un icono generado en `public/premios/<clave>.webp` (D-52).
+ * Se usa cuando el supervisor no ha subido una foto propia; un premio nuevo sin foto sigue con la
+ * ilustración SVG de la galería.
+ */
+export const CLAVES_CON_ICONO = new Set([
+  "llavero", "stickers-cemi", "libreta", "soporte-celular", "accesorio-cemi", "gorra", "mug", "sombrilla", "camiseta",
+  "chaleco", "kit-pop", "power-bank", "tula", "donacion", "cemento-obra", "peluche-cemi", "morral", "chaqueta",
+  "visita-planta", "bono-lavado", "bono-cine", "bono-restaurante", "bono-mercado", "bono-ropa", "bono-futbol", "bono-tecnologia",
+]);
+/** Ruta pública del icono generado, o null si el premio no tiene uno. */
+export const iconoLocalPremio = (clave: string | null | undefined) => (clave && CLAVES_CON_ICONO.has(clave) ? `/premios/${clave}.webp` : null);
+
 export const NOMBRE_TIPO: Record<TipoPremio, string> = { merch: "Artículo", experiencia: "Experiencia", descuento: "Bono de descuento", donacion: "Donación" };
 export const NOMBRE_ESTADO_CANJE: Record<EstadoCanje, string> = { en_revision: "En revisión", aprobado: "Confirmado", entregado: "Entregado", rechazado: "Rechazado" };
 
