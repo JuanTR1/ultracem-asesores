@@ -93,7 +93,7 @@ export function BarraMixer({
  * orden (primero la misión, luego el nivel). Se cierra con ×, Esc, clic fuera o el botón; el foco
  * va al botón principal, queda atrapado en el recuadro y vuelve a donde estaba al cerrar.
  */
-export function Celebracion({ pasos, onCerrar }: { pasos: PasoCelebracion[]; onCerrar: () => void }) {
+export function Celebracion({ pasos, onCerrar, encima = false }: { pasos: PasoCelebracion[]; onCerrar: () => void; /** Por encima del panel del chat (z 80). */ encima?: boolean }) {
   const [i, setI] = useState(0);
   const [variante] = useState(() => {
     let previa: number | null = null;
@@ -147,7 +147,7 @@ export function Celebracion({ pasos, onCerrar }: { pasos: PasoCelebracion[]; onC
   // Portal a <body>: fuera de tarjetas con overflow o transform que romperían el position: fixed.
   return createPortal(
     <div
-      className="an-modal"
+      className={`an-modal ${encima ? "an-modal-encima" : ""}`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) avanzar();
       }}

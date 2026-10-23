@@ -241,6 +241,7 @@
 /* Siempre centrado en la ventana visible (portal a body, D-40). Empieza debajo del encabezado,
    que queda por encima (z-70) para que se vea el odómetro del saldo. */
 .an-modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; height: 100vh; height: 100dvh; padding: calc(env(safe-area-inset-top) + 72px) 16px calc(env(safe-area-inset-bottom) + 16px); background: rgba(10, 20, 40, 0.55); overscroll-behavior: contain; }
+.an-modal-encima { z-index: 90; padding-top: calc(env(safe-area-inset-top) + 16px); } /* celebración abierta desde el chat (D-50), sobre su panel */
 .an-modal-caja { position: relative; width: min(420px, 100%); max-height: 100%; overflow: auto; border-radius: 20px; background: var(--superficie); color: var(--tinta); padding: 20px 18px 18px; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); animation: an-modal-in 0.28s cubic-bezier(0.3, 1.4, 0.6, 1) both; }
 @keyframes an-modal-in { from { transform: scale(0.9) translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
 .an-escena { margin: 6px auto; max-width: 320px; overflow: hidden; border-radius: 14px; background: var(--azul-100); }
