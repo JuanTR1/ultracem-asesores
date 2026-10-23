@@ -278,9 +278,9 @@ html.anim .frame{position:absolute;inset:0}
 .chat{display:grid;gap:12px;max-width:460px}
 .burbuja{display:flex;gap:12px;align-items:flex-end}
 .burbuja svg{flex:none;width:48px;height:auto}
-.burbuja p{background:var(--superficie);border:1px solid var(--borde);border-radius:18px 18px 18px 4px;padding:12px 16px;box-shadow:var(--sombra);font-weight:500}
+.burbuja p,.burbuja .txt{background:var(--superficie);border:1px solid var(--borde);border-radius:18px 18px 18px 4px;padding:12px 16px;box-shadow:var(--sombra);font-weight:500;margin:0}
 .burbuja.tu{justify-content:flex-end}
-.burbuja.tu p{background:var(--azul);color:#fff;border-color:var(--azul);border-radius:18px 18px 4px 18px}
+.burbuja.tu p,.burbuja.tu .txt{background:var(--azul);color:#fff;border-color:var(--azul);border-radius:18px 18px 4px 18px}
 .burbuja .chip{display:inline-block;background:var(--amarillo);color:#14213D;font-weight:800;padding:0 6px;border-radius:6px}
 .burbuja .tarj{margin-top:10px;border:1.5px solid #E5A800;background:#FFF6D6;border-radius:12px;padding:10px 12px;font-weight:500}
 .burbuja .tarj b{display:block;font-size:1rem}
@@ -601,7 +601,8 @@ $('#chat').innerHTML=CH.map(([e,t])=>e==='tu'?`<div class="burbuja tu"><p>${t}</
 
 /* Chat con Cemi (ejemplo de conversación con cifras y tarjeta de confirmación) */
 const CH2=[['tu','¿Cómo voy en mi meta?'],['atento','Llevas <span class="chip">14.544 t</span> de <span class="chip">25.976 t</span>, el <span class="chip">56 %</span>. Te faltan <span class="chip">11.432 t</span>. ¡Vamos paso a paso!'],['tu','Ya visité a Almacén El Puerto, márcalo'],['feliz','Te dejo la tarjeta para confirmar la visita.<div class="tarj"><b>Misión completada · +60 pts</b><small>Almacén El Puerto · Recuperar cliente</small><span>Confirmar</span><span class="sec2">Cancelar</span></div>']];
-$('#chat2').innerHTML=CH2.map(([e,t])=>e==='tu'?`<div class="burbuja tu"><p>${t}</p></div>`:`<div class="burbuja">${cemi(e,48)}<p>${t}</p></div>`).join('');
+// Burbujas con <div class="txt"> (no <p>) para que la tarjeta de confirmación pueda ir dentro.
+$('#chat2').innerHTML=CH2.map(([e,t])=>e==='tu'?`<div class="burbuja tu"><div class="txt">${t}</div></div>`:`<div class="burbuja">${cemi(e,48)}<div class="txt">${t}</div></div>`).join('');
 
 /* CTA: grúa con Cemi */
 $('#gruaBox').innerHTML=`<svg class="grua" viewBox="0 0 560 230" aria-hidden="true"><g stroke="#FFC20E" stroke-width="3" fill="none"><rect x="20" y="14" width="520" height="10"/><path d="${Array.from({length:37},(_,i)=>`M${20+i*14},24 L${27+i*14},14`).join(' ')}" stroke-width="2"/></g>
