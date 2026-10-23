@@ -462,3 +462,32 @@ body[data-celebracion] .encabezado-ocultable { transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .chat-puntos i, .chat-escuchando { animation: none; }
 }
+
+/* Texto que se vierte (D-51): palabras que aparecen, chips de cifras, cursor, gráfico que se dibuja,
+   botón que se llena de concreto y sello «HECHO». Con movimiento reducido: estado final directo. */
+.chat-entra-u, .chat-entra-c { animation: chat-entra 0.42s cubic-bezier(0.3, 1.35, 0.5, 1) both; }
+.chat-entra-u { --chat-dx: 22px; }
+.chat-entra-c { --chat-dx: -22px; }
+@keyframes chat-entra { from { opacity: 0; transform: translate(var(--chat-dx), 8px) scale(0.96); } }
+.chat-palabra { animation: chat-palabra 0.18s both; }
+@keyframes chat-palabra { from { opacity: 0; } }
+.chat-chip { display: inline-block; border-radius: 6px; background: var(--amarillo); color: #14213d; font-weight: 800; padding: 0 5px; line-height: 1.3; }
+.chat-chip-pop { animation: chat-pop 0.4s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+@keyframes chat-pop { from { opacity: 0; transform: scale(0.6); } }
+.chat-cursor { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -0.15em; background: var(--azul); animation: chat-parpadeo 0.8s steps(2) infinite; }
+@keyframes chat-parpadeo { to { opacity: 0; } }
+.chat-traza { stroke-dasharray: 600; stroke-dashoffset: 600; animation: chat-dibuja 1.3s 0.2s ease-out both; }
+@keyframes chat-dibuja { to { stroke-dashoffset: 0; } }
+.chat-punto { animation: chat-pop 0.3s both; }
+.chat-barra { transform-origin: left center; animation: chat-barra 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+@keyframes chat-barra { from { transform: scaleX(0); } }
+.chat-llena { position: relative; overflow: hidden; }
+.chat-llena::after { content: ""; position: absolute; inset: 0; background: var(--amarillo); opacity: 0.85; mix-blend-mode: multiply; transform: translateX(-100%); animation: chat-llena 1s cubic-bezier(0.2, 0.8, 0.3, 1) infinite; }
+@keyframes chat-llena { to { transform: translateX(0); } }
+.chat-sello { position: absolute; right: 10px; top: 8px; border: 2px solid var(--ok-texto); color: var(--ok-texto); border-radius: 4px; padding: 2px 5px; font-size: 10px; font-weight: 900; letter-spacing: 0.1em; transform: rotate(-12deg); animation: chat-sello 0.35s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+@keyframes chat-sello { from { transform: rotate(-12deg) scale(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .chat-entra-u, .chat-entra-c, .chat-palabra, .chat-chip-pop, .chat-cursor, .chat-traza, .chat-punto, .chat-barra, .chat-llena::after, .chat-sello { animation: none; }
+  .chat-traza { stroke-dashoffset: 0; }
+  .chat-cursor { display: none; }
+}

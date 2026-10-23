@@ -6,6 +6,7 @@ import { Cemi } from "@/components/Cemi";
 import { MAX_HISTORIAL, MAX_LARGO_MENSAJE, type Atajo, type Grafico, type Propuesta, type RespuestaChat, type TipoAtajo } from "@/lib/chat/tipos";
 import { GraficoChat } from "./GraficoChat";
 import { TarjetaAccion } from "./TarjetaAccion";
+import { TextoVertido } from "./TextoVertido";
 
 type Mensaje = {
   id: number;
@@ -23,6 +24,35 @@ const BIENVENIDA: Record<"asesor" | "admin", string> = {
   admin:
     "¡Hola! Soy Cemi. Pregúntame por el avance del equipo, las ventas (por mes, departamento, asesor o cliente) o los clientes en riesgo. También puedo preparar cambios de meta, entregas de canjes y premios del ranking.",
 };
+
+/** El «pensando» se ve al menos 300 ms aunque la respuesta sea instantánea (no se siente robótico). */
+const MINIMO_PENSANDO_MS = 300;
+async function conMinimo<T>(p: Promise<T>): Promise<T> {
+  const [r] = await Promise.all([p, new Promise((ok) => setTimeout(ok, MINIMO_PENSANDO_MS))]);
+  return r;
+}
+
+/**
+ * Burbuja de Cemi (D-51): entra con resorte, el texto se vierte palabra por palabra y, al terminar,
+ * aparecen el gráfico y las tarjetas. Con movimiento reducido todo sale de una vez.
+ */
+function MensajeCemi({ m, animar, alCrecer }: { m: Mensaje; animar: boolean; alCrecer: () => void }) {
+  const reducido = useSyncExternalStore(sinSuscripcion, () => matchMedia("(prefers-reduced-motion: reduce)").matches, () => true);
+  const vertir = animar && !reducido;
+  const [vertido, setVertido] = useState(!vertir);
+  const listo = vertido || !vertir;
+  useEffect(() => {
+    if (listo) alCrecer();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listo]);
+  return (
+    <div className={`${animar ? "chat-entra-c" : ""} max-w-[92%] self-start rounded-[16px_16px_16px_4px] border px-3 py-2 ${m.error ? "border-critico-texto/30 bg-critico-fondo" : "border-borde bg-superficie"}`}>
+      <TextoVertido texto={m.texto} animar={vertir} alTerminar={() => setVertido(true)} />
+      {listo && m.graficos?.map((g) => <GraficoChat key={g.titulo} g={g} animar={!reducido} />)}
+      {listo && m.propuestas?.map((p) => <TarjetaAccion key={`${p.tipo}-${JSON.stringify(p.campos)}`} p={p} />)}
+    </div>
+  );
+}
 
 // ---------- Dictado por voz (Web Speech API) ----------
 type Reconocimiento = {
@@ -67,8 +97,11 @@ export function ChatCemi({ rol, conBarraInferior = false }: { rol: "asesor" | "a
 
   const agregar = (m: Omit<Mensaje, "id">) => setMensajes((l) => [...l, { ...m, id: siguienteId.current++ }]);
 
-  useEffect(() => {
+  const bajar = () => {
     lista.current?.scrollTo({ top: lista.current.scrollHeight, behavior: "smooth" });
+  };
+  useEffect(() => {
+    bajar();
   }, [mensajes, pensando]);
 
   useEffect(() => {
@@ -108,7 +141,7 @@ export function ChatCemi({ rol, conBarraInferior = false }: { rol: "asesor" | "a
     setTexto("");
     setPensando(true);
     try {
-      mostrarRespuesta(await conversar(historial, t));
+      mostrarRespuesta(await conMinimo(conversar(historial, t)));
     } catch {
       agregar({ rol: "cemi", texto: "No pude conectarme. Revisa tu conexión e intenta de nuevo.", error: true });
     } finally {
@@ -121,7 +154,7 @@ export function ChatCemi({ rol, conBarraInferior = false }: { rol: "asesor" | "a
     agregar({ rol: "usuario", texto: a.texto });
     setPensando(true);
     try {
-      mostrarRespuesta(await usarAtajo(a.id as TipoAtajo));
+      mostrarRespuesta(await conMinimo(usarAtajo(a.id as TipoAtajo)));
     } catch {
       agregar({ rol: "cemi", texto: "No pude conectarme. Revisa tu conexión e intenta de nuevo.", error: true });
     } finally {
@@ -200,17 +233,11 @@ export function ChatCemi({ rol, conBarraInferior = false }: { rol: "asesor" | "a
           <div ref={lista} aria-live="polite" className="flex flex-1 flex-col gap-2.5 overflow-y-auto bg-fondo px-3 py-3">
             {mensajes.map((m) =>
               m.rol === "usuario" ? (
-                <p key={m.id} className="max-w-[85%] self-end whitespace-pre-line rounded-[16px_16px_4px_16px] bg-azul px-3 py-2 text-[15px] text-white">
+                <p key={m.id} className="chat-entra-u max-w-[85%] self-end whitespace-pre-line rounded-[16px_16px_4px_16px] bg-azul px-3 py-2 text-[15px] text-white">
                   {m.texto}
                 </p>
               ) : (
-                <div key={m.id} className={`max-w-[92%] self-start rounded-[16px_16px_16px_4px] border px-3 py-2 ${m.error ? "border-critico-texto/30 bg-critico-fondo" : "border-borde bg-superficie"}`}>
-                  <p className="whitespace-pre-line text-[15px] leading-snug">{m.texto}</p>
-                  {m.graficos?.map((g) => <GraficoChat key={g.titulo} g={g} />)}
-                  {m.propuestas?.map((p) => (
-                    <TarjetaAccion key={`${p.tipo}-${JSON.stringify(p.campos)}`} p={p} />
-                  ))}
-                </div>
+                <MensajeCemi key={m.id} m={m} animar={m.id !== 0 && !m.error} alCrecer={bajar} />
               ),
             )}
             {pensando && (

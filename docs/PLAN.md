@@ -500,6 +500,7 @@ Tareas
 - [x] Interfaz: botón flotante con Cemi en las vistas del asesor y del supervisor (sobre la barra inferior en móvil), panel a pantalla completa en móvil y lateral en escritorio, dictado por voz (Web Speech API, es-CO) donde el navegador lo permita.
 - [x] Modo atajos: si Gemini falla, no hay llave o se llega al límite diario, Cemi lo dice y muestra botones que funcionan sin IA.
 - [x] Pruebas: validación de cifras, propuestas de acción, atajos, bucle de herramientas con `fetch` simulado y migración en PGlite.
+- [x] «Texto que se vierte» (D-51): entrada con resorte, respuesta palabra por palabra con cursor y chips de cifras, «pensando» mínimo 300 ms, gráfico que se dibuja, botón que se llena de concreto y sello «HECHO». Propuesta en `docs/diseno/propuesta-chat/`.
 
 Criterios de aceptación
 - [ ] CA-21.1 Como asesor, «¿cómo voy?» y «¿en qué nivel estoy?» responden con las mismas cifras que Inicio y Logros.
@@ -510,6 +511,7 @@ Criterios de aceptación
 - [ ] CA-21.6 Un asesor nunca recibe datos de otro asesor ni rankings de compañeros, aunque lo pida.
 - [ ] CA-21.7 Sin GEMINI_API_KEY, con error de Gemini o al pasar de 50 mensajes, Cemi lo avisa y los atajos funcionan.
 - [ ] CA-21.8 A 375 px el panel no tapa la barra inferior ni causa desplazamiento horizontal; el botón del micrófono solo aparece si el navegador soporta dictado.
+- [ ] CA-21.9 La respuesta se vierte en ≤ 3 s con las cifras como chips; con «reducir movimiento» activado aparece completa de una vez; el gráfico se dibuja y, al confirmar una tarjeta, el botón se llena y sale el sello «HECHO».
 
 **Cómo probarlo (B21)**
 1. (Opcional) En Supabase → SQL Editor, correr `supabase/migrations/0007_chat.sql` para el límite de 50 mensajes al día. Sin ella el chat funciona sin límite (el servidor lo avisa en los logs con `[chat]`).

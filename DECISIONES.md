@@ -385,3 +385,15 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
   - **Modo atajos:** sin llave, con error de Gemini o al llegar al límite, Cemi lo avisa y muestra botones que responden sin IA.
   - **Temas:** datos propios, cómo funciona la app y consejos de venta con base en los datos del cliente. No se habla de productos Ultracem hasta tener una ficha confiable.
 - **Fecha:** 2026-10-23
+
+## D-51 · Chat «texto que se vierte»: respuesta palabra por palabra, chips de cifras y gráfico que se dibuja
+- **Contexto:** el usuario pidió un chat más dinámico y ordenado. Se le presentaron 3 variantes en `docs/diseno/propuesta-chat/` (A obra ordenada, B texto que se vierte, C sugerencias en cascada) con referencias de ChatGPT, Claude, iMessage e Intercom. Eligió **B**.
+- **Elección y porqué:**
+  - **Texto vertido en el cliente** (`src/lib/chat/vertido.ts`, `TextoVertido.tsx`): la respuesta, ya validada por el servidor, aparece a 70 ms por palabra con cursor, acelerando para no pasar de 3 s. Nunca se muestra texto sin validar: Gemini responde completo y el efecto es solo visual.
+  - **Chips de cifras:** toda cifra es-CO con su unidad (t, %, pts, días) salta como chip amarillo. Los conteos del 0 al 10 sin unidad («3 ideas») no son chip. Las cifras nunca se animan «contando» desde cero (se leería un número falso a medio camino).
+  - **Entrada con resorte** desde el lado de quien habla, una sola vez (no se repite al hacer scroll). El «pensando» se muestra **mínimo 300 ms** aunque la respuesta sea instantánea.
+  - **Gráfico que se dibuja:** la línea se traza (`stroke-dasharray`) y los puntos aparecen en orden; las barras crecen desde la izquierda. Gráficos y tarjetas aparecen cuando el texto terminó de verterse.
+  - **Botón que se llena de concreto** mientras guarda y **sello «HECHO»** en la tarjeta confirmada. Las tarjetas siguen usando la misma acción de servidor (D-50): solo cambia cómo se ven.
+  - **Movimiento reducido:** `prefers-reduced-motion` muestra todo de una vez, sin cursor ni trazos. El mensaje de bienvenida y los errores no se vierten.
+  - A y C quedan como propuesta en `docs/diseno/propuesta-chat/PROPUESTAS.md`. `npx create-video@latest` (Remotion) no se instaló: es para renderizar videos, no para animar la interfaz; sirve para un video demo si se aprueba.
+- **Fecha:** 2026-10-23
