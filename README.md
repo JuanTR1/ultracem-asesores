@@ -3,7 +3,7 @@
 Copiloto comercial gamificado para los asesores del canal distribución de Ultracem: meta clara, clientes de hoy y avance a la vista. MVP del Reto Ultracem (equipo: Luis Arellana y Juan Trujillo).
 
 - Requisitos: `docs/REQUISITOS.md` · Plan por bloques: `docs/PLAN.md` · Decisiones: `DECISIONES.md` · Cambios: `CHANGELOG.md`
-- Página de presentación del proyecto: `docs/presentacion/index.html` (ábrela en el navegador desde esa carpeta para que cargue el video de `media/`).
+- Página de presentación: `public/presentacion/index.html`. Es lo que ve en `/` quien no ha iniciado sesión (el proxy la sirve sin cambiar la URL); con sesión, `/` lleva a la vista de cada rol.
 - Stack: Next.js 16 (App Router, TypeScript, Tailwind 4) + Supabase (Postgres, Auth, RLS) + Vercel. IA (Gemini) solo en el servidor.
 
 ## Correr en local
