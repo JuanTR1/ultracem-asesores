@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { LogoUltracem } from "@/components/LogoUltracem";
 import Link from "next/link";
 import { Odometro } from "@/components/animaciones/Odometro";
 import { Campanita } from "@/components/avisos/Campanita";
@@ -58,7 +58,7 @@ export function Encabezado({
     <EncabezadoOcultable className="border-b border-borde bg-superficie">
       <div className="mx-auto flex w-full max-w-5xl items-center gap-2 px-4 py-2 sm:gap-3">
         <Link href="/" className="flex min-w-0 shrink items-center gap-2 no-underline sm:gap-3" aria-label="Ultracem Asesores, inicio">
-          <Image src="/logo-ultracem.png" alt="Ultracem" width={104} height={37} priority className="h-auto w-[84px] shrink-0 sm:w-[104px]" />
+          <LogoUltracem className="h-auto w-[84px] shrink-0 sm:w-[104px]" />
           <span aria-hidden="true" className="hidden h-7 w-px shrink-0 bg-borde min-[400px]:block" />
           <span className="hidden min-w-0 flex-col leading-tight min-[400px]:flex">
             <span className="text-[13px] font-bold tracking-[0.14em] text-azul">ASESORES</span>

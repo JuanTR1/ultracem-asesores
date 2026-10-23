@@ -331,3 +331,8 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
   - **Reloj:** `pg_cron` + `pg_net` en Supabase llaman a `/api/cron/notificaciones` con `Authorization: Bearer CRON_SECRET`. La URL y el secreto se leen de Vault (`app_url`, `cron_secret`), no van en la migración. Los trabajos van en UTC: 12:30, 17:00 y 21:00 de lunes a sábado, y 13:00 los lunes.
   - **Base de datos:** migración 0005, idempotente. RLS: cada usuario lee lo suyo y solo el servidor escribe. Probada en PGlite sin pg_cron ni pg_net, que la migración omite donde no existen.
 - **Fecha:** 2026-10-22
+
+## D-46 · Logo vectorial que se adapta al tema
+- **Contexto:** el PNG del logo quedaba como placa blanca en modo oscuro.
+- **Elección y porqué:** los encabezados (asesor, supervisor y login) usan `LogoUltracem`. Es un SVG con los mismos trazos vectorizados que ya usa Cemi (`LOGO_ISOTIPO` + `LOGO_PALABRA`, exportados de `Cemi.tsx`, sin redibujar), con `fill="currentColor"` y el color del token `--tinta`: oscuro en modo claro y casi blanco en modo oscuro (también en «Automático»). Accesible como `role="img"` con el nombre «Ultracem». El PNG queda en `public/` solo como referencia del vectorizado.
+- **Fecha:** 2026-10-23
