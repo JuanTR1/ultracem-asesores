@@ -161,10 +161,15 @@ function TarjetaDepartamento({
           ayuda={`${r.asesores} asesores · orden por tareas realizadas; empate: puntos de la semana y luego quien terminó antes.`}
         />
       </div>
-      {(r.filas[0]?.tareas ?? 0) > 0 && (
+      {(r.filas[0]?.tareas ?? 0) > 0 ? (
         <div className="px-4 pb-3 lg:px-5">
           <Podio filas={r.filas} />
         </div>
+      ) : (
+        // D-39 #15: el podio solo se levanta con tareas realizadas. Sin ellas, se dice por qué no está.
+        <p className="mx-4 mb-3 rounded-control border border-dashed border-borde-fuerte px-3 py-2 text-sm text-texto-2 lg:mx-5">
+          El podio se levanta cuando alguien de {r.departamento.nombre} complete su primera misión de la semana.
+        </p>
       )}
       <ol className="flex flex-col gap-2 px-4 pb-4 lg:px-5">
         {r.filas.map((f) => {
