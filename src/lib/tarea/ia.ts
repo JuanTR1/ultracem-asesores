@@ -93,10 +93,11 @@ export const ESQUEMA_RESPUESTA = {
   required: ["items", "mensaje_animo", "mensaje_recordatorio"],
 } as const;
 
-const PROHIBIDAS = /ranking|puesto|compañer|no cumpliste|atrasad|bajo rendimiento|fallaste|urgente|último aviso/i;
+/** Frases que no se le dicen al asesor (también las usa el chat con Cemi, D-50). */
+export const PROHIBIDAS = /ranking|puesto|compañer|no cumpliste|atrasad|bajo rendimiento|fallaste|urgente|último aviso/i;
 
 /** Todas las cifras que aparecen en un texto (1.250, 80, 12,5…), normalizadas. Ninguna se ignora (N3). */
-function numerosEn(texto: string): number[] {
+export function numerosEn(texto: string): number[] {
   return [...texto.matchAll(/\d[\d.]*(?:,\d+)?/g)]
     .map((m) => {
       const t = m[0].replace(/\.$/, ""); // punto final de la frase
