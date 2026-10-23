@@ -28,6 +28,7 @@
 | B16 | Animaciones de obra (las 20 de la galería): celebraciones, mixer, cinta, trompo, ladrillos, filtros, lámpara, vacío/error, racha en muro, odómetro del encabezado, camino, podio, columnas, llana, fraguando, botones y casco (D-39) | Extra | listo para QA | B15 | — |
 | B21 | Chat con Cemi: botón flotante para asesor y supervisor, consultas con IA, acciones con tarjeta de confirmación, ventas con gráficos, voz, límite diario y modo atajos (D-50) | Extra | listo para QA | B20 | — |
 | B26 | Vida en la interfaz: nubes de fondo, sombras, barra inferior animada, pie con Cemi, Cemi asomando, filtro único del catálogo, confeti y cierre del día (D-53) | Extra | listo para QA | B21 | — |
+| B27 | Supervisor: filtro por nombre y estado en las listas de asesores (panel y Metas) y botón azul de cambios recientes en Metas (D-54) | Extra | listo para QA | B26 | — |
 
 Total estimado para hoy: ≈ 9 h 30 min de trabajo (B3 y B4–B6 pueden ir en paralelo entre los dos integrantes tras B2, lo que baja el tiempo real a ≈ 6 h).
 

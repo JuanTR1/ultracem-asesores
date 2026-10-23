@@ -3,9 +3,12 @@ import Link from "next/link";
 import { AvisoMuestra, TarjetaError, TarjetaVacia } from "@/components/Avisos";
 import { DesplazarAAncla } from "@/components/DesplazarAAncla";
 import { SemaforoAsesor } from "@/components/Semaforo";
-import { BarraProgreso, EncabezadoSeccion, Tarjeta } from "@/components/ui";
+import { BarraProgreso, Tarjeta } from "@/components/ui";
 import { cargarDatosSupervisor } from "@/lib/datos/cargar";
 import { formatoNumero, formatoPorcentaje, formatoToneladas } from "@/lib/formato";
+import { CambiosRecientes } from "@/components/supervisor/CambiosRecientes";
+import { FiltroAsesores } from "@/components/supervisor/FiltroAsesores";
+import { filtrarAsesores, leerFiltros, urlConFiltros } from "@/lib/calculos/filtros-asesores";
 import { FormularioMeta } from "./FormularioMeta";
 
 export const metadata: Metadata = { title: "Metas" };
@@ -16,7 +19,9 @@ const valorCampo = (campo: string, v: number | null) =>
 
 /** RF-A5: definir las metas de cada asesor (participación objetivo y clientes objetivo) con recálculo. */
 export default async function Metas({ searchParams }: PageProps<"/supervisor/metas">) {
-  const { dep } = await searchParams;
+  const sp = await searchParams;
+  const { dep } = sp;
+  const filtros = leerFiltros(sp);
   const carga = await cargarDatosSupervisor();
   if (carga.estado === "error" || carga.estado === "sin-configurar")
     return <TarjetaError titulo="No pudimos cargar las metas" mensaje="Revisa tu conexión e intenta de nuevo." reintentarHref="/supervisor/metas" />;
@@ -27,7 +32,14 @@ export default async function Metas({ searchParams }: PageProps<"/supervisor/met
   // Filtro por departamento (D-31): se recuerda en la URL (?dep=BOL).
   const deps = d.resumen.departamentos.filter((x) => d.resumen.asesores.some((a) => a.departamento_id === x.id)).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
   const depSel = deps.find((x) => x.codigo === (typeof dep === "string" ? dep.toUpperCase() : "")) ?? null;
-  const asesores = [...d.resumen.asesores].filter((a) => !depSel || a.departamento_id === depSel.id).sort((a, b) => a.departamento.localeCompare(b.departamento, "es") || a.nombre.localeCompare(b.nombre, "es"));
+  const delDep = [...d.resumen.asesores].filter((a) => !depSel || a.departamento_id === depSel.id).sort((a, b) => a.departamento.localeCompare(b.departamento, "es") || a.nombre.localeCompare(b.nombre, "es"));
+  // Filtro por nombre y estado (D-54), encima del de departamento.
+  const asesores = filtrarAsesores(delDep, filtros);
+  const cambios = d.historialMetas.map((h) => ({
+    quien: nombrePorId.get(h.asesor_id) ?? "Asesor",
+    texto: `${CAMPO[h.campo as keyof typeof CAMPO] ?? h.campo} de ${valorCampo(h.campo, h.valor_anterior)} a ${valorCampo(h.campo, h.valor_nuevo)}`,
+    cuando: new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Bogota" }).format(new Date(h.cambiado_en)),
+  }));
   const metaTotal = asesores.reduce((s, a) => s + a.metaT, 0);
 
   return (
@@ -40,13 +52,14 @@ export default async function Metas({ searchParams }: PageProps<"/supervisor/met
       </div>
       <AvisoMuestra />
       <DesplazarAAncla />
+      <div className="flex flex-wrap items-center gap-2">
       <nav aria-label="Filtrar por departamento" className="-mx-1 flex flex-wrap gap-2 px-1">
         {[{ codigo: null as string | null, nombre: "Todos" }, ...deps.map((x) => ({ codigo: x.codigo as string | null, nombre: x.nombre }))].map((x) => {
           const activo = (depSel?.codigo ?? null) === x.codigo;
           return (
             <Link
               key={x.codigo ?? "todos"}
-              href={x.codigo ? `/supervisor/metas?dep=${x.codigo}` : "/supervisor/metas"}
+              href={urlConFiltros("/supervisor/metas", { dep: x.codigo, q: filtros.q, estado: filtros.estado })}
               aria-current={activo ? "page" : undefined}
               scroll={false}
               className={`inline-flex min-h-11 items-center rounded-full border px-4 text-[15px] font-semibold no-underline ${activo ? "border-azul bg-azul text-white hover:text-white" : "border-borde-fuerte bg-superficie text-tinta hover:border-azul hover:text-tinta"}`}
@@ -56,7 +69,16 @@ export default async function Metas({ searchParams }: PageProps<"/supervisor/met
           );
         })}
       </nav>
+      {/* D-54: botón azul cuadrado con los cambios recientes, a la derecha de las zonas */}
+      <CambiosRecientes cambios={cambios} />
+      </div>
       {typeof dep === "string" && dep !== "" && !depSel && <p role="status" className="text-sm text-texto-2">Ese departamento no existe; se muestran todos.</p>}
+      <FiltroAsesores base="/supervisor/metas" filtros={filtros} fijos={{ dep: depSel?.codigo ?? null }} total={delDep.length} visibles={asesores.length} />
+      {asesores.length === 0 && (
+        <Tarjeta>
+          <p className="text-texto-2">Ningún asesor coincide con la búsqueda.</p>
+        </Tarjeta>
+      )}
       <div className="grid gap-4 xl:grid-cols-2">
         {asesores.map((a) => (
           <Tarjeta key={a.id} id={a.codigo} aria-labelledby={`titulo-${a.codigo}`} className="relative scroll-mt-24 overflow-hidden target:ring-[3px] target:ring-amarillo">
@@ -91,24 +113,6 @@ export default async function Metas({ searchParams }: PageProps<"/supervisor/met
           </Tarjeta>
         ))}
       </div>
-      <Tarjeta aria-labelledby="titulo-historial">
-        <EncabezadoSeccion id="titulo-historial" titulo="Cambios recientes" ayuda="Cada cambio de meta queda registrado con el valor anterior y el nuevo." />
-        {d.historialMetas.length === 0 ? (
-          <p className="text-texto-2">Aún no hay cambios de metas.</p>
-        ) : (
-          <ul className="divide-y divide-pista">
-            {d.historialMetas.map((h, i) => (
-              <li key={`${h.cambiado_en}-${i}`} className="py-2 text-[15px]">
-                <strong>{nombrePorId.get(h.asesor_id) ?? "Asesor"}</strong>: {CAMPO[h.campo as keyof typeof CAMPO] ?? h.campo} de {valorCampo(h.campo, h.valor_anterior)} a{" "}
-                {valorCampo(h.campo, h.valor_nuevo)}
-                <span className="block text-sm text-texto-2">
-                  {new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Bogota" }).format(new Date(h.cambiado_en))}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Tarjeta>
     </>
   );
 }

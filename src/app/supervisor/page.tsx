@@ -4,7 +4,9 @@ import { ColumnasZonas } from "@/components/animaciones/Supervisor";
 import { AvisoPrimerUso } from "@/components/avisos/AvisoPrimerUso";
 import { AvisoMuestra, TarjetaError, TarjetaVacia } from "@/components/Avisos";
 import { SemaforoAsesor, SemaforoParticipacion } from "@/components/Semaforo";
+import { FiltroAsesores } from "@/components/supervisor/FiltroAsesores";
 import { BarraProgreso, Cifra, EncabezadoSeccion, Tarjeta } from "@/components/ui";
+import { filtrarAsesores, leerFiltros, urlConFiltros, type FiltrosAsesores } from "@/lib/calculos/filtros-asesores";
 import { ordenarPorAvance, ordenarPorBrecha, ordenarPorOportunidad, type AsesorCalculado } from "@/lib/calculos/agregados";
 import { cargarDatosSupervisor, etiquetaPeriodo, type DatosSupervisor } from "@/lib/datos/cargar";
 import { formatoNumero, formatoPorcentaje, formatoToneladas } from "@/lib/formato";
@@ -12,8 +14,10 @@ import { formatoNumero, formatoPorcentaje, formatoToneladas } from "@/lib/format
 export const metadata: Metadata = { title: "Panel del equipo" };
 
 export default async function PanelEquipo({ searchParams }: PageProps<"/supervisor">) {
-  const { orden } = await searchParams;
+  const sp = await searchParams;
+  const { orden } = sp;
   const porBrecha = orden === "brecha";
+  const filtros = leerFiltros(sp);
   const carga = await cargarDatosSupervisor();
 
   return (
@@ -34,7 +38,7 @@ export default async function PanelEquipo({ searchParams }: PageProps<"/supervis
           <AvisoPrimerUso pregunta="¿Te aviso cuando haya canjes por aprobar y premios por asignar?" />
           <OportunidadNacional d={carga.datos} />
           <CumplimientoPorZona d={carga.datos} />
-          <AvanceAsesores d={carga.datos} porBrecha={porBrecha} />
+          <AvanceAsesores filtros={filtros} d={carga.datos} porBrecha={porBrecha} />
         </>
       )}
     </>
@@ -156,8 +160,11 @@ function Pregunta({ titulo, children }: { titulo: string; children: React.ReactN
 }
 
 /** RF-A1: avance de cada asesor, con semáforo y dos órdenes. */
-function AvanceAsesores({ d, porBrecha }: { d: DatosSupervisor; porBrecha: boolean }) {
-  const lista = porBrecha ? ordenarPorBrecha(d.resumen.asesores) : ordenarPorAvance(d.resumen.asesores);
+function AvanceAsesores({ d, porBrecha, filtros }: { d: DatosSupervisor; porBrecha: boolean; filtros: FiltrosAsesores }) {
+  // Orden y luego filtro por nombre y estado (D-54): la numeración sigue la del orden completo.
+  const ordenada = porBrecha ? ordenarPorBrecha(d.resumen.asesores) : ordenarPorAvance(d.resumen.asesores);
+  const posicion = new Map(ordenada.map((a, i) => [a.id, i + 1]));
+  const lista = filtrarAsesores(ordenada, filtros);
   const cuenta = (e: string) => d.resumen.asesores.filter((a) => a.estado === e).length;
   const nivelElite = [...d.niveles].sort((a, b) => b.puntos_min - a.puntos_min)[0];
   const elite = nivelElite ? d.resumen.asesores.filter((a) => (d.puntosPorAsesor.get(a.id) ?? 0) >= nivelElite.puntos_min) : [];
@@ -172,10 +179,10 @@ function AvanceAsesores({ d, porBrecha }: { d: DatosSupervisor; porBrecha: boole
           ayuda={`Meta = participación objetivo × mercado de su zona. Metas del equipo: ${formatoToneladas(metaTotal)}; vendido: ${formatoToneladas(ventaTotal)}.`}
           accion={
             <div className="flex rounded-[14px] bg-pista p-1" role="group" aria-label="Orden de la lista">
-              <OrdenLink activo={!porBrecha} href="/supervisor">
+              <OrdenLink activo={!porBrecha} href={urlConFiltros("/supervisor", { q: filtros.q, estado: filtros.estado })}>
                 Más atrás primero
               </OrdenLink>
-              <OrdenLink activo={porBrecha} href="/supervisor?orden=brecha">
+              <OrdenLink activo={porBrecha} href={urlConFiltros("/supervisor", { orden: "brecha", q: filtros.q, estado: filtros.estado })}>
                 Ranking por brecha
               </OrdenLink>
             </div>
@@ -189,6 +196,10 @@ function AvanceAsesores({ d, porBrecha }: { d: DatosSupervisor; porBrecha: boole
           <SemaforoAsesor estado="critico" />
           <span className="self-center text-sm text-texto-2">{cuenta("critico")}</span>
         </div>
+        <div className="mb-3">
+          <FiltroAsesores base="/supervisor" filtros={filtros} fijos={{ orden: porBrecha ? "brecha" : null }} total={ordenada.length} visibles={lista.length} />
+        </div>
+        {lista.length === 0 && <p className="mb-3 text-texto-2">Ningún asesor coincide con la búsqueda.</p>}
         {elite.length > 0 && nivelElite && (
           <p className="mb-3 rounded-control bg-amarillo-100 px-3 py-2 text-[15px]">
             <strong>Mención:</strong> {elite.map((a) => a.nombre).join(", ")} {elite.length === 1 ? "llegó" : "llegaron"} al nivel {nivelElite.nombre}. ¡Felicitaciones!
@@ -214,10 +225,10 @@ function AvanceAsesores({ d, porBrecha }: { d: DatosSupervisor; porBrecha: boole
             </tr>
           </thead>
           <tbody>
-            {lista.map((a, i) => (
+            {lista.map((a) => (
               <tr key={a.id} className="border-t border-pista">
                 <td className="px-4 py-2.5">
-                  <span className="mr-2 text-sm text-texto-2 tabular-nums">{i + 1}</span>
+                  <span className="mr-2 text-sm text-texto-2 tabular-nums">{posicion.get(a.id)}</span>
                   <span className="font-semibold">{a.nombre}</span>
                   <span className="block pl-5 text-sm text-texto-2">{a.departamento}</span>
                   {/* Acciones compactas en la misma celda: así la tabla cabe completa a 1280 px (B17). */}
@@ -252,12 +263,12 @@ function AvanceAsesores({ d, porBrecha }: { d: DatosSupervisor; porBrecha: boole
 
       {/* Móvil: tarjetas (sin desplazamiento horizontal) */}
       <ul className="flex flex-col gap-2.5 px-4 pb-4 md:hidden">
-        {lista.map((a, i) => (
+        {lista.map((a) => (
           <li key={a.id} className="rounded-tarjeta border border-borde p-3.5">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <span className="font-semibold">
-                  {i + 1}. {a.nombre}
+                  {posicion.get(a.id)}. {a.nombre}
                 </span>
                 <span className="block text-sm text-texto-2">{a.departamento}</span>
               </div>

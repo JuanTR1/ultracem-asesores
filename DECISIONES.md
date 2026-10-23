@@ -419,3 +419,11 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
   - **Confeti (`Confeti.tsx`):** 42 papelitos deterministas caen desde arriba al completar una misión y al cerrar el día; no bloquea nada y se omite con movimiento reducido.
   - **Cierre del día:** `marcarSugerencia` devuelve `pendientes` (contadas en la base). Con 0, la celebración añade un paso final `dia`: Cemi «¡Meta cumplida!» saltando con estrellas, «¡Tareas del día completadas!» y «Has completado tus tareas del día». Aplica también desde la tarjeta del chat. El % de la barra queda solo de respaldo.
 - **Fecha:** 2026-10-23
+
+## D-54 · Supervisor: filtro por nombre y estado en las listas de asesores y botón de cambios recientes en Metas
+- **Contexto:** el usuario pidió filtros por nombre y por estado («en riesgo», etc.) en las listas del administrador, y en Metas un botón a la derecha de los filtros de zona, azul y cuadrado con esquinas redondeadas, que muestre los cambios recientes.
+- **Elección y porqué:**
+  - **`FiltroAsesores`** (panel «Avance por asesor» y Metas): búsqueda por nombre o código con un formulario GET (funciona sin JS) y chips Todos · Cumple · En riesgo · Crítico. Todo vive en la URL (`?q=&estado=`) junto con los parámetros que ya existían (`orden`, `dep`), así se comparte y se conserva al cambiar de orden o de zona. Muestra «N de 18 · Quitar filtros».
+  - La lógica es pura (`filtrarAsesores`, `leerFiltros`, `urlConFiltros` en `src/lib/calculos/filtros-asesores.ts`, con pruebas): sin tildes ni mayúsculas, varias palabras, y un estado desconocido se ignora. En el panel la numeración conserva la posición del orden completo.
+  - **`CambiosRecientes`**: botón azul de 44 × 44 px con esquinas redondeadas (`rounded-control`), ícono de reloj y contador amarillo, a la derecha de los chips de departamento (en móvil baja a su propia fila). Abre un panel con los últimos 10 cambios de metas (quién, campo, de → a, fecha). Se cierra con Esc, clic fuera o ×. Reemplaza la tarjeta «Cambios recientes» que iba al final de Metas.
+- **Fecha:** 2026-10-23
