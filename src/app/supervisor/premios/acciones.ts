@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { CLAVES_ILUSTRACION } from "@/components/premios/Ilustraciones";
-import { errorPermisoAdmin, estadosDesde, siguienteEstado, validarImagen, validarMotivoRechazo, validarPremio, type AccionCanje, type ErroresPremio } from "@/lib/calculos/catalogo";
+import { errorPermisoAdmin, estadosDesde, siguienteEstado, validarImagen, validarPremio, type AccionCanje, type ErroresPremio } from "@/lib/calculos/catalogo";
 import { AVISO_MIGRACION, esSinTabla } from "@/lib/datos/catalogo";
 import { notificar, usuarioDeAsesor } from "@/lib/notificaciones/servidor";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
@@ -122,27 +122,16 @@ export async function cambiarEstadoPremio(_prev: EstadoAccion, formData: FormDat
   return { ok: true, mensaje: `«${data[0].nombre}» ${verbo}.` };
 }
 
-/** Aprobar, rechazar (con motivo; devuelve el saldo) o marcar entregado un canje. */
+/** Marcar entregado un canje confirmado (D-48: ya no hay aprobar ni rechazar). */
 export async function gestionarCanje(_prev: EstadoAccion, formData: FormData): Promise<EstadoAccion> {
   const a = await admin();
   if ("error" in a) return { ok: false, mensaje: a.error };
   const id = formData.get("id");
   const accion = formData.get("accion") as AccionCanje;
   if (typeof id !== "string" || !UUID.test(id)) return { ok: false, mensaje: "Canje no válido." };
-  if (!["aprobar", "rechazar", "entregar"].includes(accion)) return { ok: false, mensaje: "Acción no válida." };
+  if (accion !== "entregar") return { ok: false, mensaje: "Acción no válida." };
   const hacia = siguienteEstado(estadosDesde(accion)[0], accion)!;
-  const ahora = new Date().toISOString();
-  const cambios: Record<string, unknown> = { estado: hacia };
-  if (accion === "rechazar") {
-    const m = validarMotivoRechazo(formData.get("motivo"));
-    if ("error" in m) return { ok: false, mensaje: m.error };
-    cambios.motivo = m.motivo;
-  }
-  if (accion === "entregar") cambios.entregado_en = ahora;
-  else {
-    cambios.revisado_en = ahora;
-    cambios.revisado_por = a.perfil.id;
-  }
+  const cambios: Record<string, unknown> = { estado: hacia, entregado_en: new Date().toISOString(), revisado_por: a.perfil.id };
   const db = crearClienteAdmin();
   if (!db) return { ok: false, mensaje: "El servidor no tiene configurada la llave para guardar." };
   // Solo cambia si sigue en un estado de origen válido (dos supervisores a la vez no lo pisan).
@@ -164,6 +153,5 @@ export async function gestionarCanje(_prev: EstadoAccion, formData: FormData): P
       url: destino.codigo ? `/asesor/${destino.codigo}/canjear` : "/",
     });
   refrescar();
-  const texto = { aprobar: "aprobado", rechazar: "rechazado: los puntos volvieron al saldo del asesor", entregar: "marcado como entregado" }[accion];
-  return { ok: true, mensaje: `Canje de «${data[0].premio_nombre}» ${texto}.` };
+  return { ok: true, mensaje: `Canje de «${data[0].premio_nombre}» marcado como entregado.` };
 }

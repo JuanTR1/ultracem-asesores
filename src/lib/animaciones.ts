@@ -44,25 +44,49 @@ export function nombreCorto(nombre: string): string {
 }
 
 /**
- * #12 Racha como muro de ladrillos (regla del diseñador): 7 ladrillos por muro; el número de la
- * racha nunca se reinicia; los muros terminados se cuentan aparte. Si la racha se corta no se
- * derrumba nada (simplemente vuelve a empezar desde 0).
+ * #12 Racha como muro de la SEMANA ACTUAL (D-49): 5 casillas de lunes a viernes (hora de Bogotá);
+ * cada día con actividad pone su ladrillo. El sábado con actividad es un ladrillo dorado de bonus
+ * (no es obligatorio y no rompe nada). Las semanas completas (5 de 5) seguidas de la racha actual
+ * se cuentan aparte. El número de la racha sigue D-09 (racha() en gamificacion.ts). Si la racha se
+ * corta no se derrumba nada.
  */
-export type EstadoRacha = { dias: number; enMuro: number; muros: number; nuevo: boolean; completo: boolean; texto: string };
-export function estadoRacha(dias: number): EstadoRacha {
-  const n = Math.max(0, Math.floor(Number.isFinite(dias) ? dias : 0));
-  if (n === 0) return { dias: 0, enMuro: 0, muros: 0, nuevo: false, completo: false, texto: "Empieza un muro nuevo hoy: marca tu primera misión." };
-  const enMuro = ((n - 1) % 7) + 1;
-  const muros = Math.floor((n - 1) / 7);
-  const nuevo = n > 7 && enMuro === 1;
-  const completo = enMuro === 7;
-  const plural = (k: number) => `${k} ${k === 1 ? "muro terminado" : "muros terminados"}`;
-  const texto = completo
-    ? `¡Semana completa! Muro ${muros + 1} terminado.`
-    : nuevo
-      ? `¡Muro nuevo! Ya tienes ${plural(muros)}.`
-      : `Muro ${muros + 1}: ${enMuro} de 7 ladrillos. Uno más cada día que trabajas.`;
-  return { dias: n, enMuro, muros, nuevo, completo, texto };
+export type DiaMuro = { letra: "L" | "M" | "X" | "J" | "V"; fecha: string; ladrillo: boolean; futuro: boolean };
+export type MuroSemana = { dias: DiaMuro[]; bonus: boolean; colocados: number; completa: boolean; muros: number; nuevo: boolean; texto: string };
+
+const sumar = (fecha: string, n: number) => {
+  const d = new Date(`${fecha}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+const diaSemana = (fecha: string) => new Date(`${fecha}T12:00:00Z`).getUTCDay();
+/** Lunes de la semana de una fecha; el domingo pertenece a la semana que acaba de terminar. */
+export const lunesDe = (fecha: string) => {
+  const dow = diaSemana(fecha);
+  return sumar(fecha, dow === 0 ? -6 : 1 - dow);
+};
+const LETRAS = ["L", "M", "X", "J", "V"] as const;
+
+export function muroSemana(actividad: Iterable<string>, hoy: string): MuroSemana {
+  const hechos = new Set(actividad);
+  const lunes = lunesDe(hoy);
+  const dias = LETRAS.map((letra, i) => {
+    const fecha = sumar(lunes, i);
+    return { letra, fecha, ladrillo: hechos.has(fecha), futuro: fecha > hoy };
+  });
+  const bonus = hechos.has(sumar(lunes, 5));
+  const colocados = dias.filter((d) => d.ladrillo).length;
+  const completa = colocados === 5;
+  // La racha sigue viva si no falta ningún día hábil ya pasado de esta semana (hoy aún no cuenta).
+  const viva = dias.every((d) => d.ladrillo || d.fecha >= hoy);
+  let muros = 0;
+  if (viva)
+    for (let semana = sumar(lunes, -7); muros < 520; semana = sumar(semana, -7)) {
+      if (![0, 1, 2, 3, 4].every((k) => hechos.has(sumar(semana, k)))) break;
+      muros++;
+    }
+  const nuevo = muros > 0 && diaSemana(hoy) === 1;
+  const texto = (completa ? "¡Semana completa!" : `Semana: ${colocados} de 5`) + (bonus ? " + bonus de sábado" : "");
+  return { dias, bonus, colocados, completa, muros, nuevo, texto };
 }
 
 /** #13 Dígitos para el odómetro: «10.500» → ["1","0",".","5","0","0"]. */

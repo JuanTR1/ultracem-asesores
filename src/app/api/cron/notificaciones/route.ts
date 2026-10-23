@@ -12,7 +12,7 @@ export const maxDuration = 60;
  * Reloj de los avisos de Cemi (D-45). Lo llama Supabase (pg_cron + pg_net) con
  * «Authorization: Bearer CRON_SECRET». Corridas (hora de Bogotá, lunes a sábado):
  * - manana (7:30): 1 tarea lista.
- * - mediodia (12:00): 4 cerca de subir de nivel, 5 premio al alcance; supervisor: 11 canjes por aprobar.
+ * - mediodia (12:00): 4 cerca de subir de nivel, 5 premio al alcance. (El 11, canjes por aprobar, se quitó en D-48.)
  * - tarde (16:00): 3 racha en riesgo (sin misiones hoy).
  * - lunes (8:00): supervisor: 12 semana cerrada → asignar premios.
  * Las reglas de tope, horario, duplicados y preferencias las aplica notificar().
@@ -106,9 +106,6 @@ async function correr(req: NextRequest) {
           if (premio) sumar(await notificar(db, { usuarioId: p.id, tipo: "premio_alcance", clave: `premio_alcance:${premio.id}`, datos: { nombre: p.nombre, premio: premio.nombre }, url: `/asesor/${p.codigo}/canjear`, ahora }));
         }
       }
-      const pendientes = ((canjes.data ?? []) as { estado: string }[]).filter((c) => c.estado === "en_revision").length;
-      if (pendientes > 0)
-        for (const a of admins) sumar(await notificar(db, { usuarioId: a.id, tipo: "canjes_pendientes", datos: { cantidad: pendientes }, url: "/supervisor/premios/canjes", ahora }));
     }
 
     if (tipo === "lunes") for (const a of admins) sumar(await notificar(db, { usuarioId: a.id, tipo: "asignar_premios", url: "/supervisor/ranking", ahora }));

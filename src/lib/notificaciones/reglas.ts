@@ -12,7 +12,8 @@ export const TIPOS_NOTIFICACION = ["tarea_lista", "racha_riesgo", "cerca_nivel",
 export type TipoNotificacion = (typeof TIPOS_NOTIFICACION)[number];
 
 export const TIPOS_ASESOR: TipoNotificacion[] = ["tarea_lista", "racha_riesgo", "cerca_nivel", "premio_alcance", "canje_estado", "premio_semanal"];
-export const TIPOS_SUPERVISOR: TipoNotificacion[] = ["canjes_pendientes", "asignar_premios"];
+/** Sin «canjes por aprobar»: desde D-48 los canjes se confirman solos. */
+export const TIPOS_SUPERVISOR: TipoNotificacion[] = ["asignar_premios"];
 /** Los que responden a algo que acaba de pasar: tienen prioridad sobre el tope diario. */
 export const INMEDIATOS: TipoNotificacion[] = ["canje_estado", "premio_semanal", "prueba"];
 export const MAX_POR_DIA = 3;
@@ -101,19 +102,19 @@ export const PLANTILLAS: Record<TipoNotificacion, Plantilla[]> = {
         ? { titulo: "Tu canje no salió esta vez", cuerpo: `${d.premio ?? "El premio"}: tus puntos volvieron a tu saldo.` }
         : d.estado === "entregado"
           ? { titulo: "¡Tu premio fue entregado!", cuerpo: `${d.premio ?? "Tu premio"} ya es tuyo. ¡Disfrútalo!` }
-          : { titulo: "¡Canje aprobado!", cuerpo: `${d.premio ?? "Tu premio"} ya está aprobado. Pronto te lo entregan.` },
+          : { titulo: "¡Canje confirmado!", cuerpo: `${d.premio ?? "Tu premio"}: el supervisor te avisará cuando lo entregue.` },
     (d) =>
       d.estado === "rechazado"
         ? { titulo: "Novedad de tu canje", cuerpo: `No se pudo con ${d.premio ?? "el premio"}; los puntos están de nuevo en tu saldo.` }
         : d.estado === "entregado"
           ? { titulo: "Premio entregado", cuerpo: `Cemi confirma: ${d.premio ?? "tu premio"} fue entregado.` }
-          : { titulo: "Tu canje va en camino", cuerpo: `Aprobaron ${d.premio ?? "tu canje"}. ¡Bien ganado!` },
+          : { titulo: "Tu canje quedó listo", cuerpo: `${d.premio ?? "Tu canje"} está confirmado. Te avisamos cuando te lo entreguen.` },
     (d) =>
       d.estado === "rechazado"
         ? { titulo: "Tus puntos volvieron", cuerpo: `El canje de ${d.premio ?? "tu premio"} no se aprobó y el saldo ya está de vuelta.` }
         : d.estado === "entregado"
           ? { titulo: "¡Ya lo tienes!", cuerpo: `${d.premio ?? "Tu premio"}: entregado. Gracias por tu trabajo.` }
-          : { titulo: "¡Buenas noticias!", cuerpo: `${d.premio ?? "Tu canje"} fue aprobado.` },
+          : { titulo: "¡Buenas noticias!", cuerpo: `Confirmamos ${d.premio ?? "tu canje"}. ¡Bien ganado!` },
   ],
   premio_semanal: [
     (d) => ({ titulo: `¡Quedaste ${d.puesto ?? 1}.º en tu departamento!`, cuerpo: `Ganaste ${d.premio ?? "el premio de la semana"}. ¡Felicitaciones!` }),

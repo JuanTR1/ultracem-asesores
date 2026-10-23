@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acotar, alturaColumna, digitosOdometro, estadoRacha, avanceMision, dashAnillo, desacelera, nombreCorto, posicionCamion, siguienteVarianteMision } from "./animaciones";
+import { acotar, alturaColumna, digitosOdometro, muroSemana, avanceMision, dashAnillo, desacelera, nombreCorto, posicionCamion, siguienteVarianteMision } from "./animaciones";
 
 describe("animaciones de obra (D-39)", () => {
   it("la variante de misión nunca repite la anterior y cubre las 4", () => {
@@ -42,22 +42,30 @@ describe("animaciones de obra (D-39)", () => {
 });
 
 
-describe("racha como muro (#12)", () => {
-  it("día 1: primer ladrillo del muro 1", () => {
-    expect(estadoRacha(1)).toMatchObject({ enMuro: 1, muros: 0, nuevo: false, completo: false, texto: "Muro 1: 1 de 7 ladrillos. Uno más cada día que trabajas." });
+describe("muro de la semana (#12, D-49)", () => {
+  // Semana del lunes 19 al viernes 23 de octubre de 2026; sábado 24.
+  const semana = ["2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23"];
+  const anterior = ["2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16"];
+  it("cada día hábil con actividad pone su ladrillo; los días que vienen quedan en blanco", () => {
+    const m = muroSemana(["2026-10-19", "2026-10-20"], "2026-10-21");
+    expect(m.dias.map((d) => `${d.letra}${d.ladrillo ? 1 : 0}${d.futuro ? "f" : ""}`).join(" ")).toBe("L1 M1 X0 J0f V0f");
+    expect(m.texto).toBe("Semana: 2 de 5");
   });
-  it("día 7 y 14: semana completa", () => {
-    expect(estadoRacha(7)).toMatchObject({ enMuro: 7, muros: 0, completo: true, texto: "¡Semana completa! Muro 1 terminado." });
-    expect(estadoRacha(14)).toMatchObject({ enMuro: 7, muros: 1, texto: "¡Semana completa! Muro 2 terminado." });
+  it("5 de 5: semana completa; el sábado es un ladrillo dorado de bonus", () => {
+    expect(muroSemana(semana, "2026-10-23")).toMatchObject({ completa: true, texto: "¡Semana completa!" });
+    expect(muroSemana([...semana, "2026-10-24"], "2026-10-24")).toMatchObject({ bonus: true, texto: "¡Semana completa! + bonus de sábado" });
+    expect(muroSemana(["2026-10-19", "2026-10-24"], "2026-10-24").texto).toBe("Semana: 1 de 5 + bonus de sábado");
   });
-  it("día 8 y 15: muro nuevo, el número sigue", () => {
-    expect(estadoRacha(8)).toMatchObject({ dias: 8, enMuro: 1, muros: 1, nuevo: true, texto: "¡Muro nuevo! Ya tienes 1 muro terminado." });
-    expect(estadoRacha(15)).toMatchObject({ enMuro: 1, muros: 2, nuevo: true, texto: "¡Muro nuevo! Ya tienes 2 muros terminados." });
-    expect(estadoRacha(10)).toMatchObject({ enMuro: 3, muros: 1, nuevo: false });
+  it("las semanas completas seguidas de la racha actual se cuentan como muros", () => {
+    expect(muroSemana([...anterior, "2026-10-19"], "2026-10-20").muros).toBe(1);
+    expect(muroSemana([...anterior, "2026-10-19"], "2026-10-19")).toMatchObject({ muros: 1, nuevo: true });
+    // Si falta un día hábil ya pasado de esta semana, la racha se cortó: no hay muros (nada se derrumba).
+    expect(muroSemana([...anterior, "2026-10-20"], "2026-10-21").muros).toBe(0);
+    // El domingo pertenece a la semana que terminó.
+    expect(muroSemana(semana, "2026-10-25")).toMatchObject({ completa: true });
   });
-  it("racha 0 o inválida: sin ladrillos y sin regaño", () => {
-    expect(estadoRacha(0)).toMatchObject({ enMuro: 0, muros: 0 });
-    expect(estadoRacha(Number.NaN).dias).toBe(0);
+  it("sin actividad: 0 de 5, sin regaño", () => {
+    expect(muroSemana([], "2026-10-21")).toMatchObject({ colocados: 0, muros: 0, texto: "Semana: 0 de 5" });
   });
 });
 

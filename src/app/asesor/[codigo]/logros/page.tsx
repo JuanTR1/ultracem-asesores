@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { MuroRacha } from "@/components/animaciones/Escenas";
 import { CintaMeta } from "@/components/animaciones/Widgets";
-import { estadoRacha } from "@/lib/animaciones";
+import { muroSemana } from "@/lib/animaciones";
 import Link from "next/link";
 import { CaminoNiveles, Mosaicos } from "@/components/asesor/Piezas";
 import { Suspense } from "react";
@@ -49,7 +49,7 @@ export default async function LogrosAsesor({ params }: PageProps<"/asesor/[codig
         <h2 id="titulo-racha" className="sr-only">
           Tu racha
         </h2>
-        <MuroRacha estado={estadoRacha(g.racha)} />
+        <MuroRacha muro={muroSemana(d.puntos.filter((p) => p.accion === "sugerencia_hecha").map((p) => p.fecha), d.hoy)} dias={g.racha} hoy={d.hoy} />
         <p className="mt-2 text-center text-[14px] text-texto-2">La racha cuenta de lunes a viernes; el sábado suma pero no la rompe.</p>
       </Tarjeta>
       {(d.asesor.cumplimiento ?? 0) >= 1 && <CintaMeta clave={`${d.asesor.codigo}:${d.meses[0]}:${d.meses[d.meses.length - 1]}`} />}

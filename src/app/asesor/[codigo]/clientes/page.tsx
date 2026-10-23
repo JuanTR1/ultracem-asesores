@@ -85,27 +85,44 @@ export default async function ClientesAsesor({ params, searchParams }: PageProps
           titulo="Clientes por estado"
           ayuda={`Al día, en seguimiento o en riesgo crítico según lo que compró en ${nombreMesCorto(d.meses[d.meses.length - 1])} frente a su promedio de los 3 meses anteriores. Toca un cliente para ver su historial.`}
         />
-        <nav aria-label="Filtrar por estado" className="-mx-1 mb-3 overflow-x-auto rounded-full bg-fondo p-1">
+        {/* Filtros compactos (D-47): los inactivos muestran solo su ícono y su número; el activo se
+            despliega con su nombre. Caben en 375 px, sin barra de desplazamiento. */}
+        <nav aria-label="Filtrar por estado" className="sin-scrollbar mb-3 overflow-hidden rounded-full bg-fondo p-1">
           <IndicadorFiltro activo={filtro} claseActiva={INDICADOR[FILTROS.find((f) => f.clave === filtro)?.tono ?? "todos"]}>
           {FILTROS.map((f) => {
             const n = d.clientes.filter((c) => coincide(c, f.clave)).length;
             const activo = f.clave === filtro;
+            const nombre = `${f.etiqueta}: ${n} ${n === 1 ? "cliente" : "clientes"}`;
             return (
               <Link
                 key={f.clave}
                 href={f.clave === "todos" ? base : `${base}?color=${f.clave}`}
                 scroll={false}
                 aria-current={activo ? "true" : undefined}
-                className={`relative z-[1] inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-[1.5px] border-transparent px-3.5 text-sm font-semibold no-underline ${
-                  activo ? TEXTO_ACTIVO[f.tono ?? "todos"] : "text-tinta hover:text-tinta"
+                aria-label={nombre}
+                title={nombre}
+                className={`relative z-[1] inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border-[1.5px] border-transparent px-2 text-[13px] font-semibold no-underline ${
+                  activo ? `${TEXTO_ACTIVO[f.tono ?? "todos"]} px-3` : "text-tinta hover:text-tinta"
                 }`}
               >
-                {f.tono && (
-                  <span className={activo ? "" : COLOR_ICONO[f.tono]}>
+                <span aria-hidden="true" className={activo ? "" : f.tono ? COLOR_ICONO[f.tono] : "text-azul"}>
+                  {f.tono ? (
                     <IconoTono tono={f.tono} />
-                  </span>
-                )}
-                {f.etiqueta} <span className={activo ? (f.tono ? "font-normal" : "text-azul-suave") : "text-texto-2"}>({n})</span>
+                  ) : (
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                      <path d="M3 4h10M3 8h10M3 12h10" />
+                    </svg>
+                  )}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={`overflow-hidden transition-[max-width,opacity] duration-300 ease-out ${activo ? "max-w-[130px] opacity-100" : "max-w-0 opacity-0"}`}
+                >
+                  {f.etiqueta}
+                </span>
+                <span aria-hidden="true" className={`text-[12px] ${activo ? (f.tono ? "font-normal" : "text-azul-suave") : "hidden text-texto-2 min-[400px]:inline"}`}>
+                  {n}
+                </span>
               </Link>
             );
           })}

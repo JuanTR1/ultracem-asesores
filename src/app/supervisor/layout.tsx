@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { LogoUltracem } from "@/components/LogoUltracem";
 import Link from "next/link";
 import { EncabezadoOcultable } from "@/components/EncabezadoOcultable";
 import { Campanita } from "@/components/avisos/Campanita";
@@ -17,7 +17,7 @@ export default async function LayoutSupervisor({ children }: LayoutProps<"/super
       {/* Escritorio: barra lateral */}
       <aside className="hidden w-[260px] shrink-0 flex-col gap-6 border-r border-borde bg-superficie px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-screen lg:overflow-y-auto">
         <Link href="/supervisor" className="flex flex-col gap-2.5 px-2 no-underline" aria-label="Ultracem Asesores, panel del equipo">
-          <Image src="/logo-ultracem.png" alt="Ultracem" width={140} height={50} priority className="h-auto w-[140px]" />
+          <LogoUltracem className="h-auto w-[140px]" />
           <span className="flex flex-col leading-tight">
             <span className="text-[13px] font-bold tracking-[0.14em] text-azul">ASESORES</span>
             <span className="text-[13px] text-texto-2">Supervisión</span>
@@ -40,7 +40,7 @@ export default async function LayoutSupervisor({ children }: LayoutProps<"/super
       <EncabezadoOcultable className="border-b border-borde bg-superficie lg:hidden">
         <div className="flex items-center gap-3 px-4 py-3">
           <Link href="/supervisor" className="flex shrink-0 items-center gap-3 no-underline" aria-label="Ultracem Asesores, panel del equipo">
-            <Image src="/logo-ultracem.png" alt="Ultracem" width={104} height={37} priority className="h-auto w-[104px]" />
+            <LogoUltracem className="h-auto w-[104px]" />
             <span aria-hidden="true" className="h-7 w-px bg-borde" />
             <span className="flex flex-col leading-tight">
               <span className="text-[13px] font-bold tracking-[0.14em] text-azul">ASESORES</span>

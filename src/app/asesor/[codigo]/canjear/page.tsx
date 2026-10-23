@@ -132,7 +132,7 @@ export default async function Canjear({ params, searchParams }: PageProps<"/ases
           <h2 id="titulo-catalogo" className="font-texto text-xl font-bold">
             Catálogo
           </h2>
-          <nav aria-label="Filtrar por nivel" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+          <nav aria-label="Filtrar por nivel" className="flex flex-wrap gap-2">
             <Link href={url(null, tipoSel)} className={chip(!nivelSel)} aria-current={!nivelSel ? "page" : undefined} scroll={false}>
               Todos los niveles
             </Link>
@@ -148,7 +148,7 @@ export default async function Canjear({ params, searchParams }: PageProps<"/ases
               </Link>
             ))}
           </nav>
-          <nav aria-label="Filtrar por tipo" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+          <nav aria-label="Filtrar por tipo" className="flex flex-wrap gap-2">
             <Link href={url(nivelSel, null)} className={chip(!tipoSel)} aria-current={!tipoSel ? "page" : undefined} scroll={false}>
               Todos
             </Link>
@@ -196,7 +196,7 @@ export default async function Canjear({ params, searchParams }: PageProps<"/ases
         <EncabezadoSeccion
           id="titulo-mis-canjes"
           titulo="Mis canjes"
-          ayuda="Cada canje pasa por revisión del supervisor. Si se rechaza, los puntos vuelven a tu saldo."
+          ayuda="Tu canje queda confirmado al instante. El supervisor te avisará cuando lo entregue."
         />
         {d.canjes.length === 0 ? (
           <p className="text-texto-2">Aún no has canjeado premios.</p>

@@ -79,13 +79,11 @@ describe("estado de una tarjeta (nivel, límite, cupo, saldo)", () => {
 });
 
 describe("flujo del canje y permisos", () => {
-  it("en revisión → aprobado → entregado; rechazar desde revisión o aprobado", () => {
-    expect(siguienteEstado("en_revision", "aprobar")).toBe("aprobado");
+  it("canje directo (D-48): confirmado → entregado; un entregado o rechazado ya no cambia", () => {
     expect(siguienteEstado("aprobado", "entregar")).toBe("entregado");
-    expect(siguienteEstado("en_revision", "entregar")).toBeNull();
-    expect(siguienteEstado("aprobado", "rechazar")).toBe("rechazado");
-    expect(siguienteEstado("entregado", "rechazar")).toBeNull();
-    expect(siguienteEstado("rechazado", "aprobar")).toBeNull();
+    expect(siguienteEstado("en_revision", "entregar")).toBe("entregado"); // canjes antiguos
+    expect(siguienteEstado("entregado", "entregar")).toBeNull();
+    expect(siguienteEstado("rechazado", "entregar")).toBeNull();
   });
   it("solo el admin gestiona", () => {
     expect(errorPermisoAdmin("admin")).toBeNull();

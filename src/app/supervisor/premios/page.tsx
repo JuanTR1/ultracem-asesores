@@ -31,7 +31,7 @@ export default async function Premios({ searchParams }: PageProps<"/supervisor/p
           </Link>
         )}
       </div>
-      <PestanasPremios activa="catalogo" enRevision={carga.estado === "ok" ? carga.datos.canjes.filter((c) => c.estado === "en_revision").length : 0} />
+      <PestanasPremios activa="catalogo" enRevision={carga.estado === "ok" ? carga.datos.canjes.filter((c) => c.estado === "aprobado" || c.estado === "en_revision").length : 0} />
       {typeof guardado === "string" && (
         <p role="status" className="rounded-control bg-ok-fondo px-3 py-2 font-semibold text-ok-texto">
           Premio «{guardado.slice(0, 120)}» guardado.

@@ -331,3 +331,39 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
   - **Reloj:** `pg_cron` + `pg_net` en Supabase llaman a `/api/cron/notificaciones` con `Authorization: Bearer CRON_SECRET`. La URL y el secreto se leen de Vault (`app_url`, `cron_secret`), no van en la migración. Los trabajos van en UTC: 12:30, 17:00 y 21:00 de lunes a sábado, y 13:00 los lunes.
   - **Base de datos:** migración 0005, idempotente. RLS: cada usuario lee lo suyo y solo el servidor escribe. Probada en PGlite sin pg_cron ni pg_net, que la migración omite donde no existen.
 - **Fecha:** 2026-10-22
+
+## D-46 · Logo vectorial que se adapta al tema
+- **Contexto:** el PNG del logo quedaba como placa blanca en modo oscuro.
+- **Elección y porqué:** los encabezados (asesor, supervisor y login) usan `LogoUltracem`. Es un SVG con los mismos trazos vectorizados que ya usa Cemi (`LOGO_ISOTIPO` + `LOGO_PALABRA`, exportados de `Cemi.tsx`, sin redibujar), con `fill="currentColor"` y el color del token `--tinta`: oscuro en modo claro y casi blanco en modo oscuro (también en «Automático»). Accesible como `role="img"` con el nombre «Ultracem». El PNG queda en `public/` solo como referencia del vectorizado.
+- **Fecha:** 2026-10-23
+
+## D-47 · Filtros compactos sin barra de desplazamiento
+- **Contexto:** los filtros de Clientes y del catálogo mostraban una barra de desplazamiento horizontal.
+- **Elección y porqué:**
+  - **Clientes:** cada filtro inactivo muestra solo su ícono (✕ ⚠ ✓ −, y tres líneas para «Todos») y, desde 400 px, su número en pequeño. El filtro elegido se despliega con ícono, nombre y número; el texto aparece con una transición de ancho (300 ms).
+  - **Indicador deslizante (#9):** sigue al filtro activo mientras crece (ResizeObserver).
+  - **Ancho:** la fila cabe en 375 px sin desplazamiento.
+  - **Accesibilidad:** cada filtro tiene `aria-label` y `title` completos, por ejemplo «Riesgo crítico: 7 clientes». Al ser enlaces de navegación marcan el activo con `aria-current`, no con `aria-pressed`, que no es válido en un enlace.
+  - **Catálogo y bandeja de canjes:** los filtros pasan a varias filas (`flex-wrap`) en lugar de desplazarse.
+  - **Utilidad global:** `.sin-scrollbar` oculta la barra donde haga falta.
+- **Fecha:** 2026-10-23
+
+## D-48 · Canje directo, sin aprobación del supervisor
+- **Contexto:** el usuario pidió que el canje quede confirmado al instante, sin que el supervisor lo apruebe. Reemplaza el flujo de revisión de D-35.
+- **Elección y porqué:**
+  - **Migración `0006_canje_directo.sql`** (idempotente; la corre el usuario): `canjear_premio()` inserta el canje ya confirmado (`estado = 'aprobado'`, `revisado_en` = ahora), con las mismas reglas, el mismo orden y los mismos bloqueos de D-35, y descuenta el saldo. Los canjes que quedaron «en revisión» pasan a confirmados. Los estados `en_revision` y `rechazado` siguen permitidos para no perder historial.
+  - **Asesor:** ve «¡Canje confirmado! El supervisor te avisará cuando lo entregue.» y el estado «Confirmado» en «Mis canjes».
+  - **Supervisor:** ya no aprueba ni rechaza. La bandeja filtra por «Por entregar» (confirmados y antiguos en revisión), «Entregados», «Rechazados» (solo si hay) y «Todos», y tiene «Marcar entregado», que guarda la fecha.
+  - **Avisos:** se quita el 11 («canjes por aprobar»). El 6 avisa «canje confirmado» al canjear y «premio entregado» al marcarlo.
+  - **Sin 0006:** la app funciona igual con la función anterior; el texto de confirmación lo pone el servidor y el supervisor puede entregar canjes «en revisión».
+- **Fecha:** 2026-10-23
+
+## D-49 · Muro de racha de la semana (lunes a viernes) con bonus de sábado
+- **Contexto:** el muro de 7 ladrillos (D-39 #12) no encajaba: la gente no trabaja 7 días.
+- **Elección y porqué:** `muroSemana()` (`src/lib/animaciones.ts`, con pruebas) dibuja el muro de la SEMANA ACTUAL en hora de Bogotá.
+  - **Casillas:** 5, de lunes a viernes, rotuladas L M X J V. Cada día con al menos una misión pone su ladrillo; el de hoy cae animado. Los días que vienen quedan punteados.
+  - **Sábado:** si trabajó, aparece encima un ladrillo dorado de bonus. No es obligatorio y no rompe nada.
+  - **Semanas completas:** las semanas 5 de 5 seguidas de la racha actual se muestran arriba en miniatura (máx. 3) dentro de la píldora «×N». La miniatura entra el lunes. Solo cuentan si la racha sigue viva: ningún día hábil ya pasado de esta semana sin actividad. El domingo pertenece a la semana que terminó.
+  - **Número de la racha:** sigue D-09, sin cambios.
+  - **Textos:** «Semana: k de 5», «¡Semana completa!» y «+ bonus de sábado». Si la racha se corta no se derrumba nada.
+- **Fecha:** 2026-10-23

@@ -15,7 +15,7 @@ export const ESTADOS_CANJE = ["en_revision", "aprobado", "entregado", "rechazado
 export type EstadoCanje = (typeof ESTADOS_CANJE)[number];
 
 export const NOMBRE_TIPO: Record<TipoPremio, string> = { merch: "Artículo", experiencia: "Experiencia", descuento: "Bono de descuento", donacion: "Donación" };
-export const NOMBRE_ESTADO_CANJE: Record<EstadoCanje, string> = { en_revision: "En revisión", aprobado: "Aprobado", entregado: "Entregado", rechazado: "Rechazado" };
+export const NOMBRE_ESTADO_CANJE: Record<EstadoCanje, string> = { en_revision: "En revisión", aprobado: "Confirmado", entregado: "Entregado", rechazado: "Rechazado" };
 
 /** «1 al mes», «2 al mes», «1 por trimestre», «1 en total». */
 export function textoLimite(cantidad: number, periodo: Periodo): string {
@@ -99,11 +99,13 @@ export function evaluarCanje(p: {
 }
 
 // ---------- Flujo de un canje ----------
-export type AccionCanje = "aprobar" | "rechazar" | "entregar";
+/**
+ * Canje directo (D-48): el canje queda confirmado al instante; el supervisor solo marca la entrega.
+ * «en revisión» queda para canjes antiguos (antes de la migración 0006) y también se puede entregar.
+ */
+export type AccionCanje = "entregar";
 const TRANSICIONES: Record<AccionCanje, { desde: EstadoCanje[]; hacia: EstadoCanje }> = {
-  aprobar: { desde: ["en_revision"], hacia: "aprobado" },
-  rechazar: { desde: ["en_revision", "aprobado"], hacia: "rechazado" },
-  entregar: { desde: ["aprobado"], hacia: "entregado" },
+  entregar: { desde: ["aprobado", "en_revision"], hacia: "entregado" },
 };
 /** Estado siguiente o null si la acción no aplica (un entregado o rechazado ya no cambia). */
 export function siguienteEstado(actual: EstadoCanje, accion: AccionCanje): EstadoCanje | null {
