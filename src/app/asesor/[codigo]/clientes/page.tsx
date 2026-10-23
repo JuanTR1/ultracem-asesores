@@ -63,7 +63,6 @@ const EXPLICA: Record<"verde" | "amarillo" | "rojo", string> = {
   rojo: "compró menos del 80 % de su promedio o no compró este mes",
 };
 const RANGO = { rojo: 0, amarillo: 1, verde: 2 } as const;
-const BORDE_ESTADO = { rojo: "var(--critico-relleno)", amarillo: "var(--riesgo-relleno)", verde: "var(--ok-relleno)", potencial: "var(--azul)" } as const;
 const coincide = (c: ClienteCalculado, f: Filtro) => f === "todos" || (f === "potencial" ? c.color === null : c.color === f);
 
 /** RF-V2: mis clientes por color, con filtro y detalle (datos básicos + historial ene–jul). */
@@ -158,11 +157,8 @@ export default async function ClientesAsesor({ params, searchParams }: PageProps
             {lista.map((c, i) => (
               // Entran escalonados al cambiar de filtro (#9, D-39).
               <li key={`${filtro}-${c.id}`} className="an-entra" style={{ animationDelay: `${Math.min(i, 10) * 40}ms` }}>
-                <details
-                  className="group rounded-control border border-l-4 border-borde bg-superficie open:border-azul"
-                  // Borde izquierdo del color del estado (D-44): rojo, ámbar, verde o azul para potenciales.
-                  style={{ borderLeftColor: BORDE_ESTADO[c.color ?? "potencial"] }}
-                >
+                {/* Sin borde de color a la izquierda (D-57): el estado ya lo dice la insignia. */}
+                <details className="group rounded-control border border-borde bg-superficie open:border-azul">
                   <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-3 py-2.5 [&::-webkit-details-marker]:hidden">
                     <span className="min-w-0 flex-1">
                       <span className="block font-bold">{c.nombre}</span>

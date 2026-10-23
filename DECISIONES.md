@@ -437,3 +437,8 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
   - **Dónde se ve:** botón «Visita extra · +5 pts» en el detalle del cliente; si no aplica, dice por qué (al día, ya en la tarea, ya visitado hoy / esta semana, tope). Al registrarla: confeti, «+5 pts», «Llevas 2 de 3 hoy» y, si sube de nivel, la celebración de nivel. En Logros aparece como «Visita extra a un cliente». El supervisor ve la lista pero no el botón.
   - **Migración `0008_visitas_extra.sql`** (idempotente, probada en PGlite): tabla `visitas_extra` con RLS (el asesor lee las suyas, el supervisor todas, solo el servidor escribe), nueva acción `visita_extra` en `puntos_eventos`, columna `visita_extra_id` y la función. Sin la migración, «Mis clientes» funciona como antes (sin el botón) y la acción avisa que aún no está habilitada.
 - **Fecha:** 2026-10-23
+
+## D-57 · Tarjetas de clientes sin borde de color
+- **Contexto:** el usuario pidió quitar los bordes de las tarjetas de «Mis clientes»: ni amarillo, ni verde, ni rojo ni azul.
+- **Elección y porqué:** se retira el borde izquierdo de 4 px del color del estado (D-44). La tarjeta queda con el borde gris fino de siempre (azul al abrirla). El estado del cliente sigue visible en la insignia del semáforo y en el filtro; nada de información se pierde.
+- **Fecha:** 2026-10-23
