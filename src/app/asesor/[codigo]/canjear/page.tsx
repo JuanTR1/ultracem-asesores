@@ -132,7 +132,7 @@ export default async function Canjear({ params, searchParams }: PageProps<"/ases
           <h2 id="titulo-catalogo" className="font-texto text-xl font-bold">
             Catálogo
           </h2>
-          <nav aria-label="Filtrar por nivel" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+          <nav aria-label="Filtrar por nivel" className="flex flex-wrap gap-2">
             <Link href={url(null, tipoSel)} className={chip(!nivelSel)} aria-current={!nivelSel ? "page" : undefined} scroll={false}>
               Todos los niveles
             </Link>
@@ -148,7 +148,7 @@ export default async function Canjear({ params, searchParams }: PageProps<"/ases
               </Link>
             ))}
           </nav>
-          <nav aria-label="Filtrar por tipo" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+          <nav aria-label="Filtrar por tipo" className="flex flex-wrap gap-2">
             <Link href={url(nivelSel, null)} className={chip(!tipoSel)} aria-current={!tipoSel ? "page" : undefined} scroll={false}>
               Todos
             </Link>

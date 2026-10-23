@@ -42,7 +42,7 @@ export default async function Canjes({ searchParams }: PageProps<"/supervisor/pr
         <TarjetaError titulo="No pudimos cargar los canjes" mensaje="Revisa tu conexión e intenta de nuevo." reintentarHref="/supervisor/premios/canjes" />
       ) : (
         <>
-          <nav aria-label="Filtrar por estado" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0">
+          <nav aria-label="Filtrar por estado" className="flex flex-wrap gap-2">
             {ESTADOS_CANJE.map((e) => (
               <Link key={e} href={`/supervisor/premios/canjes?estado=${e}`} className={chip(filtro === e)} aria-current={filtro === e ? "page" : undefined}>
                 {NOMBRE_ESTADO_CANJE[e]} <span className="tabular-nums">({cuenta(e)})</span>
