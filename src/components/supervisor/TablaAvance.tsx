@@ -3,25 +3,39 @@
 import Link from "next/link";
 import { SemaforoAsesor } from "@/components/Semaforo";
 import { BarraProgreso } from "@/components/ui";
-import type { AsesorCalculado } from "@/lib/calculos/agregados";
+import { ordenarPorAvance, ordenarPorBrecha, type AsesorCalculado } from "@/lib/calculos/agregados";
 import { filtrarAsesores, type FiltrosAsesores } from "@/lib/calculos/filtros-asesores";
 import { formatoNumero, formatoPorcentaje, formatoToneladas } from "@/lib/formato";
-import { FiltroAsesores, useFiltrosAsesores } from "./FiltroAsesores";
+import { FiltroAsesores, useParamsEnUrl } from "./FiltroAsesores";
 
 /**
- * Tabla (escritorio) y tarjetas (móvil) de «Avance por asesor» con el filtro por nombre y estado
- * (D-54) aplicado en el navegador. `ordenada` llega ya en el orden elegido; la numeración conserva
- * la posición de ese orden aunque se filtre.
+ * Tabla (escritorio) y tarjetas (móvil) de «Avance por asesor». El orden («más atrás primero» o
+ * «ranking por brecha») y el filtro por nombre y estado (D-54) se aplican en el navegador al
+ * instante; solo se reflejan en la URL (?orden=&q=&estado=). La numeración conserva la posición
+ * del orden completo aunque se filtre.
  */
-export function TablaAvance({ ordenada, filtrosIniciales }: { ordenada: AsesorCalculado[]; filtrosIniciales: FiltrosAsesores }) {
-  const [filtros, setFiltros] = useFiltrosAsesores(filtrosIniciales);
+export function TablaAvance({ asesores, ordenInicial, filtrosIniciales }: { asesores: AsesorCalculado[]; ordenInicial: "avance" | "brecha"; filtrosIniciales: FiltrosAsesores }) {
+  const [p, setP] = useParamsEnUrl({ orden: ordenInicial === "brecha" ? "brecha" : null, q: filtrosIniciales.q, estado: filtrosIniciales.estado });
+  const porBrecha = p.orden === "brecha";
+  const ordenada = porBrecha ? ordenarPorBrecha(asesores) : ordenarPorAvance(asesores);
   const posicion = new Map(ordenada.map((a, i) => [a.id, i + 1]));
+  const filtros: FiltrosAsesores = { q: p.q ?? "", estado: p.estado };
   const lista = filtrarAsesores(ordenada, filtros);
+  const botonOrden = (activo: boolean) =>
+    `inline-flex min-h-11 items-center rounded-[11px] px-3.5 text-[15px] ${activo ? "bg-superficie font-bold text-azul shadow-sm" : "font-semibold text-texto-2 hover:text-tinta"}`;
   return (
     <>
-      <div className="mb-3 px-4 lg:px-5">
-        <FiltroAsesores filtros={filtros} onChange={setFiltros} total={ordenada.length} visibles={lista.length} />
-        {lista.length === 0 && <p className="mt-3 text-texto-2">Ningún asesor coincide con la búsqueda.</p>}
+      <div className="mb-3 flex flex-col gap-3 px-4 lg:px-5">
+        <div className="flex self-start rounded-[14px] bg-pista p-1" role="group" aria-label="Orden de la lista">
+          <button type="button" onClick={() => setP({ ...p, orden: null })} className={botonOrden(!porBrecha)} aria-pressed={!porBrecha}>
+            Más atrás primero
+          </button>
+          <button type="button" onClick={() => setP({ ...p, orden: "brecha" })} className={botonOrden(porBrecha)} aria-pressed={porBrecha}>
+            Ranking por brecha
+          </button>
+        </div>
+        <FiltroAsesores filtros={filtros} onChange={(f) => setP({ ...p, q: f.q, estado: f.estado })} total={ordenada.length} visibles={lista.length} />
+        {lista.length === 0 && <p className="text-texto-2">Ningún asesor coincide con la búsqueda.</p>}
       </div>
 
       {/* Escritorio: tabla */}
