@@ -104,3 +104,10 @@ Campanita en el encabezado y, si el navegador lo permite, avisos push (Chrome, E
 3. **Llaves VAPID:** `npm run vapid` imprime el par en pantalla; cópialo a `.env.local` y a Vercel (no lo guardes en archivos del repositorio).
 4. **Vercel → Settings → Environment Variables:** `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (pública), `VAPID_PRIVATE_KEY` (secreta, marcada como «Sensitive»), `VAPID_SUBJECT` (`mailto:…`). Luego **Redeploy**.
 5. **Probar:** menú de perfil → «Avisos de Cemi» → «Activar avisos en este dispositivo» → «Enviarme un aviso de prueba». Para probar el reloj a mano: `curl -X POST -H "Authorization: Bearer <CRON_SECRET>" "https://TU-APP.vercel.app/api/cron/notificaciones?tipo=mediodia"`, o en Supabase `select public.llamar_cron_notificaciones('mediodia');` y luego `select * from net._http_response order by created desc limit 5;`.
+
+## Chat con Cemi
+Botón con Cemi abajo a la derecha en las vistas del asesor y del supervisor. Responde con datos de la base usando Gemini (la misma `GEMINI_API_KEY` de la tarea del día) y prepara acciones que se confirman en una tarjeta. Detalle en DECISIONES D-50.
+
+1. **Migración (opcional):** en Supabase → SQL Editor corre `supabase/migrations/0007_chat.sql`. Activa el límite de 50 mensajes por usuario al día; sin ella el chat funciona sin límite y el servidor lo avisa en los logs (`[chat]`).
+2. **Sin `GEMINI_API_KEY`**, con error de Gemini o al llegar al límite, Cemi lo avisa y muestra atajos que responden sin IA.
+3. Las conversaciones no se guardan: viven en el navegador hasta recargar la página.
