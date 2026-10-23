@@ -39,8 +39,13 @@ export function TarjetaAccion({ p, alTerminar }: { p: Propuesta; alTerminar?: (m
 
   const hecha = Boolean(res.ok);
   return (
-    <div className={`mt-2 rounded-control border-[1.5px] p-3 ${hecha ? "border-ok-texto/40 bg-ok-fondo" : cancelada ? "border-borde bg-fondo opacity-70" : "border-amarillo-borde bg-amarillo-100"}`}>
-      <p className="text-[15px] font-bold leading-snug">{p.titulo}</p>
+    <div className={`relative mt-2 rounded-control border-[1.5px] p-3 ${hecha ? "border-ok-texto/40 bg-ok-fondo" : cancelada ? "border-borde bg-fondo opacity-70" : "border-amarillo-borde bg-amarillo-100"}`}>
+      {hecha && (
+        <span className="chat-sello" aria-hidden="true">
+          HECHO
+        </span>
+      )}
+      <p className="pr-14 text-[15px] font-bold leading-snug">{p.titulo}</p>
       <p className="mt-0.5 text-[13px] text-texto-2">{p.detalle}</p>
       {hecha ? (
         <p role="status" className="mt-2 text-[13px] font-semibold text-ok-texto">
@@ -53,12 +58,13 @@ export function TarjetaAccion({ p, alTerminar }: { p: Propuesta; alTerminar?: (m
           {Object.entries(p.campos).map(([k, v]) => (
             <input key={k} type="hidden" name={k} value={v} />
           ))}
+          {/* Mientras guarda, el botón «se llena de concreto» (D-51). */}
           <button
             type="submit"
             disabled={pendiente}
-            className="min-h-10 rounded-control bg-azul px-4 text-[14px] font-bold text-white hover:bg-azul-hover disabled:opacity-60"
+            className={`min-h-10 rounded-control bg-azul px-4 text-[14px] font-bold text-white hover:bg-azul-hover disabled:opacity-90 ${pendiente ? "chat-llena" : ""}`}
           >
-            {pendiente ? "Guardando…" : "Confirmar"}
+            <span className="relative z-[1]">{pendiente ? "Guardando…" : "Confirmar"}</span>
           </button>
           <button
             type="button"
