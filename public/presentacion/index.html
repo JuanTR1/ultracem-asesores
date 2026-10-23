@@ -96,7 +96,7 @@ section{position:relative}
 
 /* Hero con video de fondo (Cemi en la obra) */
 .hero{position:relative;background:#0B1F3A;color:#fff}
-.hero-bg{position:absolute;inset:0;z-index:0;background:#0B1F3A url(media/cemi-hero-poster.webp) 68% center/cover no-repeat}
+.hero-bg{position:absolute;inset:0;z-index:0;background:#0B1F3A url(/presentacion/media/cemi-hero-poster.webp) 68% center/cover no-repeat}
 .hero-bg video{width:100%;height:100%;object-fit:cover;object-position:68% center;display:block;transition:opacity .5s ease}
 .hero-veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,20,45,.92) 0%,rgba(4,20,45,.78) 36%,rgba(4,20,45,.3) 68%,rgba(4,20,45,.12) 100%),linear-gradient(0deg,rgba(4,20,45,.55),transparent 32%)}
 /* Celular: texto arriba sobre azul sólido; el video ocupa la mitad inferior, encuadrado en Cemi */
@@ -319,13 +319,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
 <header class="nav" id="nav"><div class="wrap">
   <a class="logo" href="#inicio" aria-label="Ultracem Asesores, inicio"><span id="logo" style="border:0;padding:0;display:block"></span><span>Asesores</span></a>
   <nav aria-label="Secciones"><ul><li><a href="#como">Cómo funciona</a></li><li><a href="#asesor">Para el asesor</a></li><li><a href="#supervisor">Para el supervisor</a></li></ul></nav>
-  <a class="btn btn-p" href="https://ultracem-asesores.vercel.app/login">Iniciar sesión</a>
+  <a class="btn btn-p" href="/login">Iniciar sesión</a>
 </div></header>
 
 <main>
 <section class="hero" id="inicio" data-cemi="atento" data-dice="">
   <div class="hero-bg" aria-hidden="true">
-    <video id="heroVid" src="media/cemi-hero-1.mp4" poster="media/cemi-hero-poster.webp" muted playsinline loop autoplay preload="auto"></video>
+    <video id="heroVid" src="/presentacion/media/cemi-hero-1.mp4" poster="/presentacion/media/cemi-hero-poster.webp" muted playsinline loop autoplay preload="auto"></video>
     <div class="hero-veil"></div>
   </div>
   <div class="wrap">
@@ -336,7 +336,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
         <span class="caja" aria-hidden="true"><span id="rota">más clientes</span></span>
       </h1>
       <p class="hero-sub">Tu tarea del día, a qué clientes ir y por qué. Cemi te acompaña y cada visita suma a tu meta.</p>
-      <div class="hero-ctas"><a class="btn btn-p" href="https://ultracem-asesores.vercel.app/login">Iniciar sesión <span class="arr" aria-hidden="true">→</span></a><a class="btn btn-s" href="#como">Ver cómo funciona</a></div>
+      <div class="hero-ctas"><a class="btn btn-p" href="/login">Iniciar sesión <span class="arr" aria-hidden="true">→</span></a><a class="btn btn-s" href="#como">Ver cómo funciona</a></div>
       <p class="scroll-hint" aria-hidden="true"><i></i>Desliza para recorrer la obra</p>
     </div>
     <div class="hero-art" id="heroArt"></div>
@@ -453,7 +453,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
     <div id="gruaBox"></div>
     <h2 class="h2 rv"><span class="mask"><span>Construyamos</span></span><br><span class="mask"><span><em>el mes juntos.</em></span></span></h2>
     <p class="lead up">Entra con tu usuario de Ultracem y encuentra tu tarea del día.</p>
-    <div class="cta-ctas up"><a class="btn btn-y" href="https://ultracem-asesores.vercel.app/login">Iniciar sesión <span class="arr" aria-hidden="true">→</span></a><a class="btn btn-s" href="#como">Ver cómo funciona</a></div>
+    <div class="cta-ctas up"><a class="btn btn-y" href="/login">Iniciar sesión <span class="arr" aria-hidden="true">→</span></a><a class="btn btn-s" href="#como">Ver cómo funciona</a></div>
   </div>
 </section>
 </main>

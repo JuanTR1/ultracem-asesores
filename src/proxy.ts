@@ -8,6 +8,7 @@ const PROTEGIDAS = ["/supervisor", "/asesor"];
  * Proxy (antes «middleware» en Next.js ≤ 15):
  * 1. Refresca la sesión de Supabase en cada petición para que las cookies no caduquen.
  * 2. Comprobación optimista: sin sesión, las rutas protegidas van a /login; con sesión, /login va al inicio.
+ * 3. Sin sesión, «/» muestra la página de presentación (public/presentacion/index.html) sin cambiar la URL.
  * La autorización real (rol, datos propios) está en el servidor (src/lib/supabase/sesion.ts) y en RLS.
  * Si Supabase no está configurado, no hace nada (la página muestra «Falta configurar Supabase»).
  */
@@ -49,9 +50,14 @@ export async function proxy(request: NextRequest) {
   };
   if (protegida && !conSesion) return redirigir("/login");
   if (ruta === "/login" && conSesion) return redirigir("/");
+  if (ruta === "/" && !conSesion) {
+    const r = NextResponse.rewrite(new URL("/presentacion/index.html", request.url));
+    response.cookies.getAll().forEach((c) => r.cookies.set(c));
+    return r;
+  }
   return response;
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|api/health|api/cron|sw\\.js|manifest\\.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|api/health|api/cron|sw\\.js|manifest\\.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp4)$).*)"],
 };
