@@ -437,3 +437,11 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
   - **Dónde se ve:** botón «Visita extra · +5 pts» en el detalle del cliente; si no aplica, dice por qué (al día, ya en la tarea, ya visitado hoy / esta semana, tope). Al registrarla: confeti, «+5 pts», «Llevas 2 de 3 hoy» y, si sube de nivel, la celebración de nivel. En Logros aparece como «Visita extra a un cliente». El supervisor ve la lista pero no el botón.
   - **Migración `0008_visitas_extra.sql`** (idempotente, probada en PGlite): tabla `visitas_extra` con RLS (el asesor lee las suyas, el supervisor todas, solo el servidor escribe), nueva acción `visita_extra` en `puntos_eventos`, columna `visita_extra_id` y la función. Sin la migración, «Mis clientes» funciona como antes (sin el botón) y la acción avisa que aún no está habilitada.
 - **Fecha:** 2026-10-23
+
+## D-56 · Chat con Cemi en el celular: sin zoom al escribir y el panel sigue al teclado
+- **Contexto:** al abrir el chat en el celular la pantalla «se deformaba»: al tocar el campo de texto el navegador hacía zoom y, con el teclado abierto, la página se desplazaba y el campo quedaba tapado.
+- **Elección y porqué:**
+  - **Campo de 16 px en móvil** (15 px en escritorio): iOS hace zoom automático en cualquier campo con letra menor de 16 px. Se mantiene la posibilidad de ampliar la página con los dedos (no se bloquea `maximum-scale`, por accesibilidad). `touch-action: manipulation` evita el zoom por doble toque.
+  - **El panel mide lo que se ve:** en móvil su altura y su posición se toman de `visualViewport` (alto y desplazamiento) y se actualizan con el teclado; `100dvh` como respaldo. La página de atrás queda con `overflow: hidden` mientras el chat está abierto y se fuerza `scrollTo(0, 0)`, así iOS no desplaza el fondo. La lista de mensajes usa `overscroll-behavior: contain` para que el rebote no mueva la página.
+  - **`interactive-widget=resizes-content`** en la etiqueta viewport: en Android (Chrome 108+) el área visible se encoge con el teclado en vez de taparlo.
+- **Fecha:** 2026-10-23

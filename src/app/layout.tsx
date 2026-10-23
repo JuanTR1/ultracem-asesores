@@ -39,6 +39,8 @@ export const viewport: Viewport = {
   ],
   width: "device-width",
   initialScale: 1,
+  // Con el teclado en pantalla el área visible se encoge en vez de taparse (chat con Cemi, D-56).
+  interactiveWidget: "resizes-content",
 };
 
 import { Nubes } from "@/components/Nubes";

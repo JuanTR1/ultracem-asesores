@@ -92,6 +92,7 @@ export function ChatCemi({ rol, conBarraInferior = false }: { rol: "asesor" | "a
   const lista = useRef<HTMLDivElement>(null);
   const entrada = useRef<HTMLTextAreaElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement>(null);
   const voz = useRef<Reconocimiento | null>(null);
   const devolverFoco = useRef(false);
 
@@ -116,7 +117,36 @@ export function ChatCemi({ rol, conBarraInferior = false }: { rol: "asesor" | "a
       if (e.key === "Escape") cerrar();
     };
     document.addEventListener("keydown", alTeclear);
-    return () => document.removeEventListener("keydown", alTeclear);
+
+    // Móvil (D-56): el panel mide exactamente lo que se ve. Con el teclado abierto, iOS no encoge
+    // la ventana sino que desplaza la página; aquí el panel sigue al área visible (visualViewport)
+    // y la página de atrás queda bloqueada, así no se «deforma» ni se pierde el campo de texto.
+    const html = document.documentElement;
+    const overflowAntes = html.style.overflow;
+    const vv = window.visualViewport;
+    const ajustar = () => {
+      const p = panel.current;
+      if (!p || !vv) return;
+      if (window.matchMedia("(min-width: 768px)").matches) {
+        p.style.height = "";
+        p.style.top = "";
+        return;
+      }
+      p.style.height = `${vv.height}px`;
+      p.style.top = `${vv.offsetTop}px`;
+      window.scrollTo(0, 0);
+      bajar();
+    };
+    html.style.overflow = "hidden";
+    ajustar();
+    vv?.addEventListener("resize", ajustar);
+    vv?.addEventListener("scroll", ajustar);
+    return () => {
+      document.removeEventListener("keydown", alTeclear);
+      vv?.removeEventListener("resize", ajustar);
+      vv?.removeEventListener("scroll", ajustar);
+      html.style.overflow = overflowAntes;
+    };
   }, [abierto]);
 
   function cerrar() {
@@ -213,7 +243,8 @@ export function ChatCemi({ rol, conBarraInferior = false }: { rol: "asesor" | "a
           role="dialog"
           aria-modal="true"
           aria-labelledby="chat-cemi-titulo"
-          className="fixed inset-0 z-[80] flex flex-col bg-superficie pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] md:inset-auto md:bottom-6 md:right-6 md:h-[min(640px,calc(100vh-3rem))] md:w-[400px] md:overflow-hidden md:rounded-tarjeta md:border md:border-borde md:pt-0 md:pb-0 md:shadow-2xl"
+          ref={panel}
+          className="fixed inset-0 z-[80] flex h-[100dvh] flex-col overflow-hidden bg-superficie pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] md:inset-auto md:bottom-6 md:right-6 md:h-[min(640px,calc(100vh-3rem))] md:w-[400px] md:overflow-hidden md:rounded-tarjeta md:border md:border-borde md:pt-0 md:pb-0 md:shadow-2xl"
         >
           <header className="flex items-center gap-2.5 border-b border-borde bg-azul px-3 py-2 text-white">
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15">
@@ -230,7 +261,7 @@ export function ChatCemi({ rol, conBarraInferior = false }: { rol: "asesor" | "a
             </button>
           </header>
 
-          <div ref={lista} aria-live="polite" className="flex flex-1 flex-col gap-2.5 overflow-y-auto bg-fondo px-3 py-3">
+          <div ref={lista} aria-live="polite" className="flex flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain bg-fondo px-3 py-3">
             {mensajes.map((m) =>
               m.rol === "usuario" ? (
                 <p key={m.id} className="chat-entra-u max-w-[85%] self-end whitespace-pre-line rounded-[16px_16px_4px_16px] bg-azul px-3 py-2 text-[15px] text-white">
@@ -292,7 +323,8 @@ export function ChatCemi({ rol, conBarraInferior = false }: { rol: "asesor" | "a
                 }
               }}
               placeholder={escuchando ? "Te escucho…" : "Escribe tu pregunta…"}
-              className="max-h-28 min-h-11 flex-1 resize-none rounded-control border border-borde-fuerte bg-superficie px-3 py-2.5 text-[15px] text-tinta"
+              // 16 px en móvil: con menos, iOS hace zoom al tocar el campo (D-56).
+              className="max-h-28 min-h-11 flex-1 resize-none rounded-control border border-borde-fuerte bg-superficie px-3 py-2.5 text-[16px] text-tinta [touch-action:manipulation] md:text-[15px]"
             />
             {vozDisponible && (
               <button
