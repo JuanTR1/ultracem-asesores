@@ -21,7 +21,14 @@ const barlowCondensed = Barlow_Condensed({
 export const metadata: Metadata = {
   title: { default: PRODUCTO.nombre, template: `%s · ${PRODUCTO.nombre}` },
   description: PRODUCTO.lema,
-  icons: { apple: "/iconos/apple-touch-icon.png" },
+  // Al declarar `icons` hay que listar también el favicon: si no, solo sale el de Apple y la pestaña queda sin ícono.
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "32x32" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/iconos/apple-touch-icon.png",
+  },
   appleWebApp: { capable: true, title: "Asesores", statusBarStyle: "default" },
 };
 
