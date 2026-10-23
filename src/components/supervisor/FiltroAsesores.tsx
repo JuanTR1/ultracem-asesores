@@ -1,22 +1,37 @@
-import Link from "next/link";
-import { ESTADOS_FILTRO, NOMBRE_ESTADO_FILTRO, urlConFiltros, type FiltrosAsesores } from "@/lib/calculos/filtros-asesores";
+"use client";
+
+import { useEffect, useState } from "react";
+import { ESTADOS_FILTRO, NOMBRE_ESTADO_FILTRO, type EstadoFiltro, type FiltrosAsesores } from "@/lib/calculos/filtros-asesores";
 
 /**
- * Filtro de una lista de asesores (D-54): búsqueda por nombre (formulario GET, funciona sin JS) y
- * chips por estado del semáforo. Todo queda en la URL (?q=&estado=) junto con los demás parámetros
- * de la página (`fijos`, p. ej. dep u orden), así se comparte y se mantiene al navegar.
+ * Filtro de una lista de asesores (D-54): búsqueda por nombre o código y chips por estado.
+ * Filtra en el navegador al instante (la lista ya está cargada) y solo refleja los filtros en la
+ * URL (?q=&estado=) con history.replaceState, sin volver a pedir la página al servidor. El
+ * servidor aplica los mismos filtros al pintar la primera vez, así un enlace compartido llega filtrado.
  */
-export function FiltroAsesores({ base, filtros, fijos = {}, total, visibles }: { base: string; filtros: FiltrosAsesores; fijos?: Record<string, string | null | undefined>; total: number; visibles: number }) {
+export function useFiltrosAsesores(iniciales: FiltrosAsesores) {
+  const [filtros, setFiltros] = useState(iniciales);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (filtros.q) url.searchParams.set("q", filtros.q);
+    else url.searchParams.delete("q");
+    if (filtros.estado) url.searchParams.set("estado", filtros.estado);
+    else url.searchParams.delete("estado");
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+  }, [filtros]);
+  return [filtros, setFiltros] as const;
+}
+
+export function FiltroAsesores({ filtros, onChange, total, visibles }: { filtros: FiltrosAsesores; onChange: (f: FiltrosAsesores) => void; total: number; visibles: number }) {
   const hayFiltro = Boolean(filtros.q) || Boolean(filtros.estado);
   const chip = (activo: boolean) =>
-    `inline-flex min-h-10 items-center rounded-full border px-3.5 text-[14px] font-semibold no-underline ${
-      activo ? "border-azul bg-azul text-white hover:text-white" : "border-borde-fuerte bg-superficie text-tinta hover:border-azul hover:text-tinta"
+    `inline-flex min-h-10 items-center rounded-full border px-3.5 text-[14px] font-semibold ${
+      activo ? "border-azul bg-azul text-white" : "border-borde-fuerte bg-superficie text-tinta hover:border-azul"
     }`;
+  const estado = (e: EstadoFiltro | null) => onChange({ ...filtros, estado: e });
   return (
     <div className="flex flex-col gap-2.5">
-      <form action={base} method="get" role="search" className="flex flex-wrap items-center gap-2">
-        {Object.entries(fijos).map(([k, v]) => v && <input key={k} type="hidden" name={k} value={v} />)}
-        {filtros.estado && <input type="hidden" name="estado" value={filtros.estado} />}
+      <form role="search" className="flex flex-wrap items-center gap-2" onSubmit={(e) => e.preventDefault()}>
         <label className="relative min-w-0 flex-1 basis-56">
           <span className="sr-only">Buscar asesor por nombre</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-texto-2" aria-hidden="true">
@@ -26,37 +41,36 @@ export function FiltroAsesores({ base, filtros, fijos = {}, total, visibles }: {
           <input
             type="search"
             name="q"
-            defaultValue={filtros.q}
+            value={filtros.q}
+            onChange={(e) => onChange({ ...filtros, q: e.target.value.slice(0, 60) })}
             placeholder="Buscar por nombre o código…"
             maxLength={60}
+            autoComplete="off"
             className="min-h-11 w-full rounded-control border border-borde-fuerte bg-superficie pl-10 pr-3 text-[15px] text-tinta placeholder:text-texto-2 focus:border-azul"
           />
         </label>
-        <button type="submit" className="min-h-11 rounded-control bg-azul px-4 text-[15px] font-bold text-white hover:bg-azul-hover">
-          Buscar
-        </button>
       </form>
-      <nav aria-label="Filtrar por estado" className="flex flex-wrap items-center gap-2">
-        <Link href={urlConFiltros(base, { ...fijos, q: filtros.q })} className={chip(!filtros.estado)} aria-current={!filtros.estado ? "page" : undefined} scroll={false}>
+      <div role="group" aria-label="Filtrar por estado" className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={() => estado(null)} className={chip(!filtros.estado)} aria-pressed={!filtros.estado}>
           Todos
-        </Link>
+        </button>
         {ESTADOS_FILTRO.map((e) => (
-          <Link key={e} href={urlConFiltros(base, { ...fijos, q: filtros.q, estado: e })} className={chip(filtros.estado === e)} aria-current={filtros.estado === e ? "page" : undefined} scroll={false}>
+          <button key={e} type="button" onClick={() => estado(e)} className={chip(filtros.estado === e)} aria-pressed={filtros.estado === e}>
             {NOMBRE_ESTADO_FILTRO[e]}
-          </Link>
+          </button>
         ))}
-        <span className="ml-auto text-sm text-texto-2 tabular-nums" role="status">
+        <span className="ml-auto text-sm text-texto-2 tabular-nums" role="status" aria-live="polite">
           {hayFiltro ? `${visibles} de ${total}` : `${total} asesores`}
           {hayFiltro && (
             <>
               {" · "}
-              <Link href={urlConFiltros(base, fijos)} scroll={false} className="font-semibold">
+              <button type="button" onClick={() => onChange({ q: "", estado: null })} className="font-semibold text-azul">
                 Quitar filtros
-              </Link>
+              </button>
             </>
           )}
         </span>
-      </nav>
+      </div>
     </div>
   );
 }
