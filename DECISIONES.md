@@ -397,3 +397,12 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
   - **Movimiento reducido:** `prefers-reduced-motion` muestra todo de una vez, sin cursor ni trazos. El mensaje de bienvenida y los errores no se vierten.
   - A y C quedan como propuesta en `docs/diseno/propuesta-chat/PROPUESTAS.md`. `npx create-video@latest` (Remotion) no se instaló: es para renderizar videos, no para animar la interfaz; sirve para un video demo si se aprueba.
 - **Fecha:** 2026-10-23
+
+## D-52 · Iconos generados para los premios del catálogo
+- **Contexto:** el usuario pidió mejores iconos para los premios de «Canjear». Las ilustraciones SVG de D-34 eran correctas pero planas y poco atractivas.
+- **Elección y porqué:**
+  - **26 iconos generados con Google Flow (Nano Banana 2.1)** con un mismo estilo: ícono vectorial plano, paleta azul `#0B4A94` y amarillo `#FFC20E` con grises, fondo blanco, sin texto ni logos ni personas. Dos variantes por premio y se eligió una a ojo (hoja de contactos).
+  - Guardados en **`public/premios/<clave>.webp`** (512 × 512, ≈ 300 KB en total) y versionados en el repositorio: no dependen de Supabase Storage ni de la base.
+  - **Prioridad:** foto subida por el supervisor → icono generado (`iconoLocalPremio`) → ilustración SVG de D-34. Un premio nuevo sin foto sigue con la ilustración. `imagenPremio()` en `src/lib/datos/catalogo.ts` resuelve el orden; la página de edición del premio sigue mostrando solo la foto subida.
+  - La ilustración SVG se mantiene como respaldo y para premios sin clave.
+- **Fecha:** 2026-10-23

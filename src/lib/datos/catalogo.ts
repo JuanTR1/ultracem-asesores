@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { EstadoCanje, PremioCatalogo } from "@/lib/calculos/catalogo";
+import { iconoLocalPremio, type EstadoCanje, type PremioCatalogo } from "@/lib/calculos/catalogo";
 import { supabasePublicEnv } from "@/lib/supabase/env";
 import { crearClienteServidor } from "@/lib/supabase/server";
 
@@ -34,6 +34,9 @@ export function urlImagenPremio(path: string | null): string | null {
   if (!path || !env) return null;
   return `${env.url}/storage/v1/object/public/premios/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
+
+/** Imagen que se muestra en la tarjeta: la foto subida por el supervisor y, si no hay, el icono generado (D-52). */
+export const imagenPremio = (p: Pick<PremioCatalogo, "clave" | "imagen_path">) => urlImagenPremio(p.imagen_path) ?? iconoLocalPremio(p.clave);
 
 const aPremio = (p: Record<string, unknown>) => ({ ...(p as PremioCatalogo), puntos: Number(p.puntos), cupo_equipo_mes: p.cupo_equipo_mes === null ? null : Number(p.cupo_equipo_mes) });
 const aCanje = (c: Record<string, unknown>) => ({ ...(c as Canje), puntos: Number(c.puntos) });

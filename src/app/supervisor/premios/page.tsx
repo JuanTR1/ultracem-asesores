@@ -6,7 +6,7 @@ import { ImagenPremio } from "@/components/premios/TarjetaPremio";
 import { Insignia } from "@/components/Semaforo";
 import { Tarjeta } from "@/components/ui";
 import { NOMBRE_TIPO, textoLimite } from "@/lib/calculos/catalogo";
-import { AVISO_MIGRACION, cargarCatalogoSupervisor, leerNiveles, urlImagenPremio } from "@/lib/datos/catalogo";
+import { AVISO_MIGRACION, cargarCatalogoSupervisor, imagenPremio, leerNiveles } from "@/lib/datos/catalogo";
 import { formatoNumero } from "@/lib/formato";
 import { PestanasPremios } from "./Pestanas";
 
@@ -54,7 +54,7 @@ export default async function Premios({ searchParams }: PageProps<"/supervisor/p
             return (
               <li key={p.id} className="flex gap-3 rounded-tarjeta border border-borde bg-superficie p-3">
                 <div className="group h-[72px] w-24 shrink-0 overflow-hidden rounded-control border border-borde">
-                  <ImagenPremio p={{ nombre: p.nombre, ilustracion: p.ilustracion, imagenUrl: urlImagenPremio(p.imagen_path) }} apagada={p.estado === "pausado"} />
+                  <ImagenPremio p={{ nombre: p.nombre, ilustracion: p.ilustracion, imagenUrl: imagenPremio(p) }} apagada={p.estado === "pausado"} />
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <div className="flex flex-wrap items-center gap-2">
