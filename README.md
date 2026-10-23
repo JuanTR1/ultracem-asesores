@@ -111,3 +111,8 @@ Botón con Cemi abajo a la derecha en las vistas del asesor y del supervisor. Re
 1. **Migración (opcional):** en Supabase → SQL Editor corre `supabase/migrations/0007_chat.sql`. Activa el límite de 50 mensajes por usuario al día; sin ella el chat funciona sin límite y el servidor lo avisa en los logs (`[chat]`).
 2. **Sin `GEMINI_API_KEY`**, con error de Gemini o al llegar al límite, Cemi lo avisa y muestra atajos que responden sin IA.
 3. Las conversaciones no se guardan: viven en el navegador hasta recargar la página.
+
+## Visitas extra desde «Mis clientes»
+El asesor puede registrar hasta 3 visitas extra al día (5 pts cada una) a clientes en riesgo, en seguimiento o potenciales que no estén en su tarea de hoy; un mismo cliente, una vez cada 7 días. Detalle en DECISIONES D-55.
+
+1. **Migración:** en Supabase → SQL Editor corre `supabase/migrations/0008_visitas_extra.sql`. Sin ella «Mis clientes» funciona como antes, sin el botón.

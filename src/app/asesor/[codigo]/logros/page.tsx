@@ -10,6 +10,7 @@ import { RankingCargando, RankingTarjetaAsync } from "@/components/asesor/Rankin
 import { Cemi } from "@/components/Cemi";
 import { EncabezadoSeccion, Tarjeta } from "@/components/ui";
 import { ETIQUETA_RESULTADO } from "@/lib/calculos/gamificacion";
+import { MAX_VISITAS_EXTRA_DIA, PUNTOS_VISITA_EXTRA } from "@/lib/calculos/visitas-extra";
 import { cargarDatosAsesor } from "@/lib/datos/cargar";
 import { gamificacion } from "@/lib/datos/vista-asesor";
 import { formatoNumero } from "@/lib/formato";
@@ -20,6 +21,7 @@ const ACCION: Record<string, string> = {
   sugerencia_hecha: "Misión completada",
   ...Object.fromEntries(Object.entries(ETIQUETA_RESULTADO).map(([k, v]) => [k, `Bono · ${v}`])),
   ajuste_muestra: "Puntos de muestra (demo)",
+  visita_extra: "Visita extra a un cliente",
 };
 
 /** RF-V4: puntos, racha y camino de niveles. Sin rankings ni comparaciones (RNF-5). */
@@ -63,7 +65,7 @@ export default async function LogrosAsesor({ params }: PageProps<"/asesor/[codig
         <EncabezadoSeccion
           id="titulo-puntos"
           titulo="Tus puntos recientes"
-          ayuda="Misión completada 10 + bono según el tipo de misión: cliente recuperado 50 · cliente nuevo 50 · municipio sin compra 40 · subir el pedido 20. Los puntos no se convierten en dinero."
+          ayuda={`Misión completada 10 + bono según el tipo de misión: cliente recuperado 50 · cliente nuevo 50 · municipio sin compra 40 · subir el pedido 20. Visita extra desde Mis clientes ${PUNTOS_VISITA_EXTRA} (hasta ${MAX_VISITAS_EXTRA_DIA} al día). Los puntos no se convierten en dinero.`}
         />
         {recientes.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-3 text-center">
