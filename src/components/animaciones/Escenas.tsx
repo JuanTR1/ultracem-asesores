@@ -420,55 +420,58 @@ function MuroMini({ guardando }: { guardando: boolean }) {
   );
 }
 
-const HUECOS: [number, number][] = [
-  [30, 100],
-  [72, 100],
-  [114, 100],
-  [156, 100],
-  [51, 80],
-  [93, 80],
-  [135, 80],
-];
-
 /**
- * #12 Racha como muro (D-39): un ladrillo por día con actividad, 7 por muro; la llama sobre el
- * último ladrillo; los muros terminados van arriba en miniatura (máx. 3) con «×N». El número de
- * la racha no se reinicia. `estado` viene de estadoRacha() (src/lib/animaciones.ts).
+ * #12 Racha como el muro de la semana (D-49): 5 casillas de lunes a viernes; cada día con actividad
+ * pone su ladrillo y el de hoy cae. El sábado con actividad suma un ladrillo dorado de bonus encima.
+ * Las semanas completas seguidas van arriba en miniatura (máx. 3) con «×N». `muro` viene de
+ * muroSemana() y `dias` es el número de la racha (D-09).
  */
-export function MuroRacha({ estado }: { estado: { dias: number; enMuro: number; muros: number; nuevo: boolean; texto: string } }) {
-  const { dias, enMuro, muros, nuevo, texto } = estado;
-  const llama = enMuro > 0 ? HUECOS[enMuro - 1] : null;
+export function MuroRacha({ muro, dias, hoy }: { muro: { dias: { letra: string; fecha: string; ladrillo: boolean; futuro: boolean }[]; bonus: boolean; muros: number; nuevo: boolean; texto: string }; dias: number; hoy: string }) {
+  const ultimo = [...muro.dias].reverse().find((d) => d.ladrillo);
+  const x = (i: number) => 18 + i * 42;
   return (
     <div className="flex flex-col items-center gap-1.5 text-center">
-      {muros > 0 && (
-        <div className="flex items-center gap-1 rounded-full bg-amarillo-100 px-2.5 py-1 font-titulo text-[17px] font-bold text-azul" aria-label={`${muros} ${muros === 1 ? "muro terminado" : "muros terminados"}`}>
-          {Array.from({ length: Math.min(muros, 3) }, (_, k) => (
-            <MuroMini key={k} guardando={nuevo && k === Math.min(muros, 3) - 1} />
+      {muro.muros > 0 && (
+        <div className="flex items-center gap-1 rounded-full bg-amarillo-100 px-2.5 py-1 font-titulo text-[17px] font-bold text-azul" aria-label={`${muro.muros} ${muro.muros === 1 ? "semana completa" : "semanas completas"} seguidas`}>
+          {Array.from({ length: Math.min(muro.muros, 3) }, (_, k) => (
+            <MuroMini key={k} guardando={muro.nuevo && k === Math.min(muro.muros, 3) - 1} />
           ))}
-          <b aria-hidden="true">×{muros}</b>
+          <b aria-hidden="true">×{muro.muros}</b>
         </div>
       )}
-      <svg viewBox="0 0 226 126" width="226" height="126" className="h-auto max-w-full" aria-hidden="true">
-        <rect x="22" y="118" width="182" height="6" rx="3" fill="var(--concreto-claro)" />
-        {HUECOS.map(([x, y], i) =>
-          i < enMuro ? (
-            <g key={i} className={i === enMuro - 1 ? "an-ladrillo-nuevo" : undefined}>
-              <rect x={x} y={y} width="40" height="18" rx="2" fill="#C2603A" stroke="#9E4A2B" strokeWidth="1.5" />
+      <svg viewBox="0 0 240 122" width="240" height="122" className="h-auto max-w-full" role="img" aria-label={`Esta semana: ${muro.dias.map((d) => `${d.letra} ${d.ladrillo ? "con ladrillo" : "sin ladrillo"}`).join(", ")}${muro.bonus ? ", y bonus de sábado" : ""}`}>
+        <rect x="12" y="94" width="216" height="6" rx="3" fill="var(--concreto-claro)" />
+        {muro.dias.map((d, i) =>
+          d.ladrillo ? (
+            <g key={d.fecha} className={d.fecha === hoy ? "an-ladrillo-nuevo" : undefined}>
+              <rect x={x(i)} y="68" width="38" height="24" rx="2" fill="#C2603A" stroke="#9E4A2B" strokeWidth="1.5" />
             </g>
           ) : (
-            <rect key={i} x={x + 1} y={y + 1} width="38" height="16" rx="2" fill="none" stroke="#9AA1A9" strokeWidth="1.5" strokeDasharray="4 3" />
+            <rect key={d.fecha} x={x(i) + 1} y="69" width="36" height="22" rx="2" fill="none" stroke="#9AA1A9" strokeWidth="1.5" strokeDasharray="4 3" opacity={d.futuro ? 0.6 : 1} />
           ),
         )}
-        {llama && (
-          <g transform={`translate(${llama[0] + 20} ${llama[1] - 2})`}>
-            <path className="an-llama" d="M0,0 C-16,-4 -16,-22 -6,-34 C-6,-24 0,-22 2,-28 C4,-36 0,-42 4,-50 C14,-38 18,-20 14,-8 C12,-2 6,0 0,0Z" fill="#F29D0B" stroke="#FFC20E" strokeWidth="2" />
+        {muro.bonus && (
+          <g className="an-ladrillo-nuevo">
+            <rect x="99" y="42" width="42" height="24" rx="2" fill="#FFC20E" stroke="#B8860B" strokeWidth="1.5" />
+            <path d="M120,48 l2.2,4.6 5,0.6 -3.7,3.4 1,5 -4.5,-2.5 -4.5,2.5 1,-5 -3.7,-3.4 5,-0.6z" fill="#FFF6D6" />
           </g>
         )}
+        {/* La llama va sobre el último ladrillo (el dorado si hay bonus de sábado). */}
+        {(ultimo || muro.bonus) && (
+          <g transform={muro.bonus ? "translate(120 40)" : `translate(${x(muro.dias.indexOf(ultimo!)) + 19} 66)`}>
+            <path className="an-llama" d="M0,0 C-11,-3 -11,-15 -4,-23 C-4,-16 0,-15 1.5,-19 C3,-24 0,-28 3,-34 C10,-26 12,-14 10,-6 C8,-1 4,0 0,0Z" fill="#F29D0B" stroke="#FFC20E" strokeWidth="1.5" />
+          </g>
+        )}
+        {muro.dias.map((d, i) => (
+          <text key={`l-${d.fecha}`} x={x(i) + 19} y="116" textAnchor="middle" fontSize="12" fontWeight={d.fecha === hoy ? 800 : 600} fill={d.fecha === hoy ? "var(--tinta)" : "var(--texto-2)"}>
+            {d.letra}
+          </text>
+        ))}
       </svg>
       <p className="font-titulo text-[24px] font-bold text-azul">
         Racha: {dias} {dias === 1 ? "día" : "días"}
       </p>
-      <p className="font-semibold text-texto-2">{texto}</p>
+      <p className="font-semibold text-texto-2">{muro.texto}</p>
     </div>
   );
 }

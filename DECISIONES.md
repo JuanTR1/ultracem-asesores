@@ -357,3 +357,13 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
   - **Avisos:** se quita el 11 («canjes por aprobar»). El 6 avisa «canje confirmado» al canjear y «premio entregado» al marcarlo.
   - **Sin 0006:** la app funciona igual con la función anterior; el texto de confirmación lo pone el servidor y el supervisor puede entregar canjes «en revisión».
 - **Fecha:** 2026-10-23
+
+## D-49 · Muro de racha de la semana (lunes a viernes) con bonus de sábado
+- **Contexto:** el muro de 7 ladrillos (D-39 #12) no encajaba: la gente no trabaja 7 días.
+- **Elección y porqué:** `muroSemana()` (`src/lib/animaciones.ts`, con pruebas) dibuja el muro de la SEMANA ACTUAL en hora de Bogotá.
+  - **Casillas:** 5, de lunes a viernes, rotuladas L M X J V. Cada día con al menos una misión pone su ladrillo; el de hoy cae animado. Los días que vienen quedan punteados.
+  - **Sábado:** si trabajó, aparece encima un ladrillo dorado de bonus. No es obligatorio y no rompe nada.
+  - **Semanas completas:** las semanas 5 de 5 seguidas de la racha actual se muestran arriba en miniatura (máx. 3) dentro de la píldora «×N». La miniatura entra el lunes. Solo cuentan si la racha sigue viva: ningún día hábil ya pasado de esta semana sin actividad. El domingo pertenece a la semana que terminó.
+  - **Número de la racha:** sigue D-09, sin cambios.
+  - **Textos:** «Semana: k de 5», «¡Semana completa!» y «+ bonus de sábado». Si la racha se corta no se derrumba nada.
+- **Fecha:** 2026-10-23
