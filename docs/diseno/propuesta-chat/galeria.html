@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta · Chat con Cemi</title>
+<style>
+  :root{
+    --azul:#0B4A94;--azul-h:#083a75;--azul-100:#E6EEF8;--amarillo:#FFC20E;--amarillo-b:#E5A800;--amarillo-100:#FFF6D6;
+    --tinta:#17202B;--texto2:#5B6672;--fondo:#F4F6F9;--sup:#fff;--borde:#DCE2EA;--ok:#1E7A3C;--ok-f:#E7F5EC;--concreto:#C9CFD8;
+    --radio:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Barlow,system-ui,sans-serif;color:var(--tinta);background:#e9edf2;padding:20px}
+  h1{font-family:"Barlow Condensed",Barlow,system-ui;font-size:32px;margin:0 0 4px}
+  p.intro{color:var(--texto2);margin:0 0 18px;max-width:900px}
+  .barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+  .barra label{font-size:14px;display:flex;gap:6px;align-items:center}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+  .tarjeta{background:var(--sup);border:1px solid var(--borde);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+  .cab{padding:12px 14px;border-bottom:1px solid var(--borde);display:flex;gap:10px;align-items:center}
+  .cab h2{font-family:"Barlow Condensed",Barlow;font-size:22px;margin:0;flex:1}
+  .cab .n{width:30px;height:30px;border-radius:50%;background:var(--amarillo);display:grid;place-items:center;font-weight:800}
+  .cab button{min-height:34px;padding:0 12px;border-radius:9px;border:0;font-weight:700;cursor:pointer}
+  .play{background:var(--azul);color:#fff}
+  .quiero{background:var(--sup);border:1.5px solid var(--borde)!important}
+  .quiero.on{background:var(--amarillo);border-color:var(--amarillo-b)!important}
+  .desc{padding:10px 14px;font-size:14px;color:var(--texto2);border-bottom:1px solid var(--borde)}
+  .desc b{color:var(--tinta)}
+  /* ---- marco del teléfono ---- */
+  .fono{margin:14px auto;width:320px;height:560px;border-radius:26px;border:6px solid #1c2430;background:var(--fondo);overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .fono .top{background:var(--azul);color:#fff;padding:9px 12px;display:flex;gap:9px;align-items:center}
+  .fono .top .cemi{width:30px;height:30px}
+  .fono .top b{display:block;font-size:15px}.fono .top small{font-size:11px;color:#cfe0f7}
+  .msgs{flex:1;overflow:hidden;padding:10px;display:flex;flex-direction:column;gap:8px;position:relative}
+  .msgs:after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,var(--fondo));pointer-events:none}
+  .u{align-self:flex-end;max-width:84%;background:var(--azul);color:#fff;padding:7px 11px;border-radius:14px 14px 4px 14px;font-size:14px}
+  .c{align-self:flex-start;max-width:92%;background:var(--sup);border:1px solid var(--borde);padding:8px 11px;border-radius:14px 14px 14px 4px;font-size:14px;line-height:1.35}
+  .entrada{border-top:1px solid var(--borde);background:var(--sup);padding:8px;display:flex;gap:6px;align-items:center}
+  .entrada span{flex:1;border:1px solid var(--borde);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--texto2)}
+  .entrada i{width:34px;height:34px;border-radius:50%;background:var(--azul);display:grid;place-items:center}
+  .entrada i:before{content:"➤";color:#fff;font-size:13px;font-style:normal}
+  .oculto{visibility:hidden}
+  /* animaciones comunes */
+  .an-u,.an-c{animation:entra .42s cubic-bezier(.3,1.35,.5,1) both}
+  .an-u{--dx:22px}.an-c{--dx:-22px}
+  @keyframes entra{from{opacity:0;transform:translate(var(--dx),8px) scale(.96)}}
+  .puntos{display:inline-flex;gap:4px;padding:4px 2px}
+  .puntos i{width:7px;height:7px;border-radius:50%;background:var(--azul);animation:pt 1s infinite ease-in-out}
+  .puntos i:nth-child(2){animation-delay:.15s}.puntos i:nth-child(3){animation-delay:.3s}
+  @keyframes pt{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+  /* ---- A: obra ordenada ---- */
+  .sec{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--texto2);text-align:center;margin:2px 0}
+  .ladrillos{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 4px}
+  .lad{background:var(--azul-100);border-radius:8px;padding:6px 8px;animation:lad .5s cubic-bezier(.3,1.4,.6,1) both}
+  .lad small{display:block;font-size:10px;color:var(--texto2);letter-spacing:.08em}
+  .lad b{font-family:"Barlow Condensed",Barlow;font-size:20px}
+  .lad:nth-child(2){animation-delay:.1s}.lad:nth-child(3){animation-delay:.2s}.lad:nth-child(4){animation-delay:.3s}
+  @keyframes lad{from{opacity:0;transform:translateY(-12px)}}
+  .semaf{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:12px;padding:2px 8px;border-radius:999px;background:#FBE9E7;color:#B3261E}
+  .semaf:before{content:"";width:8px;height:8px;border-radius:50%;background:#B3261E;animation:lamp .6s .5s both}
+  @keyframes lamp{0%{opacity:0;box-shadow:0 0 0 0 rgba(179,38,30,.6)}100%{opacity:1;box-shadow:0 0 0 6px rgba(179,38,30,0)}}
+  .mixer{display:inline-flex;align-items:center;gap:6px;color:var(--texto2);font-size:12px}
+  .mixer svg{width:34px;height:22px}
+  .mixer .tambor{transform-origin:17px 11px;animation:gira 1.2s linear infinite}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  /* ---- B: texto que se vierte ---- */
+  .stream .w{opacity:0;animation:w .18s both}
+  @keyframes w{to{opacity:1}}
+  .cursor{display:inline-block;width:2px;height:14px;background:var(--azul);vertical-align:-2px;margin-left:2px;animation:blink .8s steps(2) infinite}
+  @keyframes blink{to{opacity:0}}
+  .chip{display:inline-block;background:var(--amarillo);color:var(--tinta);font-weight:800;padding:0 6px;border-radius:6px;animation:pop .4s cubic-bezier(.3,1.6,.6,1) both}
+  @keyframes pop{from{transform:scale(.6);opacity:0}}
+  .graf{margin-top:8px;background:var(--fondo);border:1px solid var(--borde);border-radius:10px;padding:8px}
+  .graf path{stroke:var(--azul);stroke-width:2.5;fill:none;stroke-dasharray:400;stroke-dashoffset:400;animation:dibuja 1.3s .2s ease-out both}
+  @keyframes dibuja{to{stroke-dashoffset:0}}
+  .graf circle{fill:var(--amarillo);stroke:var(--azul);stroke-width:1.5;animation:pop .3s both}
+  .accion{margin-top:8px;border:1.5px solid var(--amarillo-b);background:var(--amarillo-100);border-radius:10px;padding:9px 10px;animation:lad .5s .3s both}
+  .accion b{display:block;font-size:14px}.accion small{color:var(--texto2)}
+  .btn{display:inline-block;margin-top:7px;position:relative;overflow:hidden;background:var(--azul);color:#fff;font-weight:800;font-size:13px;padding:7px 14px;border-radius:8px;border:0}
+  .btn.llena:after{content:"";position:absolute;inset:0;background:var(--amarillo);transform:translateX(-100%);animation:llena 1s .9s cubic-bezier(.2,.8,.3,1) both;mix-blend-mode:multiply;opacity:.9}
+  @keyframes llena{to{transform:translateX(0)}}
+  .btn.sec2{background:var(--sup);color:var(--tinta);border:1px solid var(--borde);margin-left:6px}
+  /* ---- C: sugerencias en cascada ---- */
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 8px;background:var(--fondo)}
+  .chips span{border:1px solid rgba(11,74,148,.4);background:var(--azul-100);color:var(--azul);font-weight:700;font-size:12px;padding:6px 10px;border-radius:999px;animation:chip .4s cubic-bezier(.3,1.4,.6,1) both}
+  .chips span:nth-child(2){animation-delay:.08s}.chips span:nth-child(3){animation-delay:.16s}.chips span:nth-child(4){animation-delay:.24s}
+  @keyframes chip{from{opacity:0;transform:translateY(10px) scale(.9)}}
+  .ver{color:var(--azul);font-weight:700;font-size:12px;cursor:pointer}
+  .plegado{max-height:38px;overflow:hidden;position:relative;transition:max-height .45s ease}
+  .plegado.abierto{max-height:300px}
+  .estado{font-size:11px;color:#cfe0f7;display:flex;align-items:center;gap:4px}
+  .estado:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--amarillo);animation:resp 1.4s infinite}
+  @keyframes resp{50%{opacity:.3}}
+  .ok{color:var(--ok);font-weight:700;font-size:13px;margin-top:6px;animation:w .3s both}
+  .confirmada{background:var(--ok-f)!important;border-color:rgba(30,122,60,.4)!important}
+  .sello{position:absolute;right:10px;top:8px;border:2px solid var(--ok);color:var(--ok);font-weight:900;font-size:10px;letter-spacing:.1em;padding:2px 5px;border-radius:4px;transform:rotate(-12deg) scale(0);animation:sello .35s 1.3s cubic-bezier(.3,1.6,.6,1) both}
+  @keyframes sello{to{transform:rotate(-12deg) scale(1)}}
+  /* reduced motion */
+  .sin-mov *{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}}
+  .pie{margin-top:18px;font-size:13px;color:var(--texto2)}
+  textarea{width:100%;min-height:60px;font:13px/1.4 monospace;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>Propuesta · Chat con Cemi, más dinámico y ordenado</h1>
+<p class="intro">Tres variantes para el mismo chat (B21). Pulsa <b>Reproducir</b> en cada teléfono para ver la secuencia completa; marca <b>La quiero</b> en las que apruebes y copia la selección al final. Todas respetan <i>prefers-reduced-motion</i> (prueba «Ver sin movimiento»).</p>
+<div class="barra">
+  <label><input type="checkbox" id="sinmov"> Ver versión sin movimiento</label>
+  <button class="play" id="todos">Reproducir las tres</button>
+</div>
+
+<div class="grid">
+
+<!-- ===================== A ===================== -->
+<section class="tarjeta" data-v="A">
+  <div class="cab"><span class="n">A</span><h2>Obra ordenada</h2><button class="play">Reproducir</button><button class="quiero">La quiero</button></div>
+  <div class="desc"><b>Qué cambia:</b> la respuesta de Cemi llega como <b>tarjeta estructurada</b> (cifras en «ladrillos» que caen, semáforo que se enciende como lámpara) en vez de lista de viñetas; separadores de contexto («HOY»); el indicador de «pensando» es un <b>mixer girando</b>. Las burbujas entran con resorte desde su lado.</div>
+  <div class="fono">
+    <div class="top"><svg class="cemi" viewBox="0 0 30 30"><circle cx="15" cy="16" r="11" fill="#fff"/><path d="M5 14a10 10 0 0 1 20 0z" fill="#FFC20E"/><circle cx="11" cy="17" r="1.6" fill="#17202B"/><circle cx="19" cy="17" r="1.6" fill="#17202B"/><path d="M11 21q4 3 8 0" stroke="#17202B" stroke-width="1.5" fill="none"/></svg><div><b>Cemi</b><small>Tu copiloto comercial</small></div></div>
+    <div class="msgs">
+      <div class="sec">HOY</div>
+      <div class="u oculto" data-t="0">¿Cómo voy en mi meta?</div>
+      <div class="c oculto" data-t="500" data-pensando><span class="mixer"><svg viewBox="0 0 34 22"><rect x="2" y="12" width="12" height="7" rx="1.5" fill="#0B4A94"/><circle cx="7" cy="20" r="2" fill="#17202B"/><circle cx="26" cy="20" r="2" fill="#17202B"/><g class="tambor"><ellipse cx="17" cy="11" rx="9" ry="6" fill="#FFC20E"/><path d="M9 11h16M17 5v12" stroke="#E5A800" stroke-width="1.3"/></g></svg>Cemi revisa tus cifras…</span></div>
+      <div class="c oculto" data-t="2300" data-resp>
+        <b style="font-family:'Barlow Condensed';font-size:17px">Tu avance · ene–jul</b>
+        <div class="ladrillos">
+          <div class="lad"><small>VENTAS</small><b>14.544 t</b></div>
+          <div class="lad"><small>META</small><b>25.976 t</b></div>
+          <div class="lad"><small>AVANCE</small><b>56,0 %</b></div>
+          <div class="lad"><small>FALTAN</small><b>11.432 t</b></div>
+        </div>
+        <span class="semaf">✕ Crítico</span>
+        <div style="margin-top:6px">Tienes <b>38</b> clientes activos y <b>7</b> por recuperar. Vamos paso a paso 💪</div>
+      </div>
+      <div class="u oculto" data-t="3800">¿A quién visito primero?</div>
+      <div class="c oculto" data-t="4300" data-pensando><span class="mixer"><svg viewBox="0 0 34 22"><rect x="2" y="12" width="12" height="7" rx="1.5" fill="#0B4A94"/><circle cx="7" cy="20" r="2" fill="#17202B"/><circle cx="26" cy="20" r="2" fill="#17202B"/><g class="tambor"><ellipse cx="17" cy="11" rx="9" ry="6" fill="#FFC20E"/><path d="M9 11h16M17 5v12" stroke="#E5A800" stroke-width="1.3"/></g></svg>Cemi revisa tu tarea…</span></div>
+      <div class="c oculto" data-t="5600" data-resp>Arranca por <b>Almacén El Puerto</b>: compraba unas 54 t y lleva 3 meses sin pedir. Si lo recuperas hoy son <span class="chip">+60 pts</span>.</div>
+    </div>
+    <div class="entrada"><span>Escribe tu pregunta…</span><i></i></div>
+  </div>
+</section>
+
+<!-- ===================== B ===================== -->
+<section class="tarjeta" data-v="B">
+  <div class="cab"><span class="n">B</span><h2>Texto que se vierte</h2><button class="play">Reproducir</button><button class="quiero">La quiero</button></div>
+  <div class="desc"><b>Qué cambia:</b> la respuesta aparece <b>palabra por palabra</b> con cursor (sensación de «en vivo»); las cifras clave saltan como <b>chips amarillos</b>; el gráfico <b>se dibuja</b> solo; la tarjeta de acción tiene el botón que <b>se llena de concreto</b> al confirmar y un sello «HECHO».</div>
+  <div class="fono">
+    <div class="top"><svg class="cemi" viewBox="0 0 30 30"><circle cx="15" cy="16" r="11" fill="#fff"/><path d="M5 14a10 10 0 0 1 20 0z" fill="#FFC20E"/><circle cx="11" cy="17" r="1.6" fill="#17202B"/><circle cx="19" cy="17" r="1.6" fill="#17202B"/><path d="M11 21q4 3 8 0" stroke="#17202B" stroke-width="1.5" fill="none"/></svg><div><b>Cemi</b><small>Tu copiloto comercial</small></div></div>
+    <div class="msgs">
+      <div class="u oculto" data-t="0">Ventas por mes de Bolívar</div>
+      <div class="c oculto" data-t="500" data-pensando><span class="puntos"><i></i><i></i><i></i></span></div>
+      <div class="c oculto" data-t="1500" data-resp data-stream="Bolívar vendió |63.000 t| entre enero y julio. El mejor mes fue enero con |11.135 t| y el más bajo abril. En julio cerró con |8.356 t|.">
+        <div class="graf"><svg viewBox="0 0 260 90" width="100%"><path d="M12,18 L52,50 L92,56 L132,60 L172,38 L212,33 L250,52"/><circle cx="12" cy="18" r="3.5"/><circle cx="52" cy="50" r="3.5" style="animation-delay:.3s"/><circle cx="92" cy="56" r="3.5" style="animation-delay:.5s"/><circle cx="132" cy="60" r="3.5" style="animation-delay:.7s"/><circle cx="172" cy="38" r="3.5" style="animation-delay:.9s"/><circle cx="212" cy="33" r="3.5" style="animation-delay:1.1s"/><circle cx="250" cy="52" r="3.5" style="animation-delay:1.3s"/><g font-size="9" fill="#5B6672"><text x="8" y="84">ene</text><text x="48" y="84">feb</text><text x="88" y="84">mar</text><text x="128" y="84">abr</text><text x="168" y="84">may</text><text x="208" y="84">jun</text><text x="244" y="84">jul</text></g></svg></div>
+      </div>
+      <div class="u oculto" data-t="6200">Marca entregado el termo de Carlos</div>
+      <div class="c oculto" data-t="6700" data-resp>Listo para confirmar:
+        <div class="accion" style="position:relative"><b>Marcar entregado: Termo Ultracem</b><small>Carlos Pérez (A02) · 800 pts</small><br><button class="btn llena">Confirmar</button><button class="btn sec2">Cancelar</button><span class="sello">HECHO</span></div>
+      </div>
+    </div>
+    <div class="entrada"><span>Escribe tu pregunta…</span><i></i></div>
+  </div>
+</section>
+
+<!-- ===================== C ===================== -->
+<section class="tarjeta" data-v="C">
+  <div class="cab"><span class="n">C</span><h2>Sugerencias en cascada</h2><button class="play">Reproducir</button><button class="quiero">La quiero</button></div>
+  <div class="desc"><b>Qué cambia:</b> bajo cada respuesta aparecen <b>chips de siguiente paso</b> en cascada (ya no solo cuando falla la IA); las respuestas largas llegan <b>plegadas</b> con «ver más» que se despliega; la cabecera muestra el <b>estado de Cemi</b> («leyendo tus clientes», «listo»); al confirmar, la tarjeta se pinta en verde con ✓.</div>
+  <div class="fono">
+    <div class="top"><svg class="cemi" viewBox="0 0 30 30"><circle cx="15" cy="16" r="11" fill="#fff"/><path d="M5 14a10 10 0 0 1 20 0z" fill="#FFC20E"/><circle cx="11" cy="17" r="1.6" fill="#17202B"/><circle cx="19" cy="17" r="1.6" fill="#17202B"/><path d="M11 21q4 3 8 0" stroke="#17202B" stroke-width="1.5" fill="none"/></svg><div><b>Cemi</b><span class="estado" data-estado>Listo para ayudarte</span></div></div>
+    <div class="msgs">
+      <div class="u oculto" data-t="0">¿Qué puedo canjear?</div>
+      <div class="c oculto" data-t="500" data-pensando data-dice="Leyendo tu catálogo…"><span class="puntos"><i></i><i></i><i></i></span></div>
+      <div class="c oculto" data-t="1900" data-resp data-dice="Listo para ayudarte">Tienes <b>3.100 pts</b>. Hoy puedes canjear 17 premios; estos tres te quedan a la mano:
+        <div class="plegado" data-plegable>• Gorra Ultracem · 400 pts<br>• Termo Ultracem · 800 pts<br>• Accesorio de Cemi · 300 pts<br>• Bono de gasolina · 1.500 pts<br>• Kit de obra · 2.000 pts</div>
+        <span class="ver" data-ver>ver más ▾</span>
+      </div>
+      <div class="chips oculto" data-t="2600" data-chips><span>Canjear la gorra</span><span>Ver mis canjes</span><span>¿Cuánto me falta para el siguiente nivel?</span></div>
+      <div class="u oculto" data-t="3900">Canjear la gorra</div>
+      <div class="c oculto" data-t="4400" data-resp>
+        <div class="accion" data-confirmable><b>Canjear Gorra Ultracem</b><small>400 pts · te quedarían 2.700 pts</small><br><button class="btn" data-confirmar>Confirmar</button><button class="btn sec2">Cancelar</button><div class="ok oculto">✓ ¡Canje confirmado! El supervisor te avisará cuando lo entregue.</div></div>
+      </div>
+      <div class="chips oculto" data-t="5300" data-chips><span>Ver mis canjes</span><span>Mi tarea de hoy</span></div>
+    </div>
+    <div class="entrada"><span>Escribe tu pregunta…</span><i></i></div>
+  </div>
+</section>
+
+</div>
+
+<p class="pie"><b>Mi selección</b> <button id="copiar">Copiar mi selección</button></p>
+<textarea id="sel" readonly>Ninguna todavía.</textarea>
+
+<script>
+const q=(s,r=document)=>r.querySelector(s), qq=(s,r=document)=>[...r.querySelectorAll(s)];
+function reproducir(sec){
+  const msgs=q('.msgs',sec);
+  // La primera vez se guarda el HTML original; las siguientes se restaura (los «pensando» se borran al reproducir).
+  if(sec.__html) msgs.innerHTML=sec.__html; else sec.__html=msgs.innerHTML;
+  const items=qq('[data-t]',msgs);
+  items.forEach(el=>{el.classList.add('oculto');el.classList.remove('an-u','an-c');});
+  qq('.ok',sec).forEach(e=>e.classList.add('oculto')); qq('.confirmada',sec).forEach(e=>e.classList.remove('confirmada'));
+  const estado=q('[data-estado]',sec); if(estado) estado.textContent='Listo para ayudarte';
+  items.forEach(el=>{
+    const t=+el.dataset.t;
+    setTimeout(()=>{
+      el.classList.remove('oculto'); el.classList.add(el.classList.contains('u')?'an-u':'an-c');
+      if(el.dataset.dice&&estado) estado.textContent=el.dataset.dice;
+      if(el.hasAttribute('data-resp')){ const p=el.previousElementSibling; if(p&&p.hasAttribute('data-pensando')) p.remove(); }
+      if(el.dataset.stream) stream(el);
+      msgs.scrollTo({top:msgs.scrollHeight,behavior:'smooth'});
+    },t);
+  });
+}
+function stream(el){
+  const txt=el.dataset.stream; const g=q('.graf',el); const cont=document.createElement('div'); cont.className='stream';
+  el.insertBefore(cont, g);
+  const partes=txt.split('|'); let i=0, demora=0;
+  partes.forEach((p,idx)=>{
+    if(idx%2){ setTimeout(()=>{const s=document.createElement('span');s.className='chip';s.textContent=p;cont.appendChild(s);},demora); demora+=260; return; }
+    p.split(' ').filter(Boolean).forEach(w=>{ setTimeout(()=>{const s=document.createElement('span');s.className='w';s.textContent=w+' ';cont.appendChild(s);},demora); demora+=70; });
+  });
+  const cur=document.createElement('span');cur.className='cursor';cont.appendChild(cur);
+  setTimeout(()=>cur.remove(),demora+200);
+}
+qq('.tarjeta').forEach(sec=>{
+  q('.play',sec).onclick=()=>reproducir(sec);
+  q('.quiero',sec).onclick=e=>{e.target.classList.toggle('on');e.target.textContent=e.target.classList.contains('on')?'✓ La quiero':'La quiero';actualizar();};
+  sec.addEventListener('click',e=>{
+    if(e.target.matches('[data-ver]')){const p=q('[data-plegable]',sec);p.classList.toggle('abierto');e.target.textContent=p.classList.contains('abierto')?'ver menos ▴':'ver más ▾';}
+    if(e.target.matches('[data-confirmar]')){const a=e.target.closest('[data-confirmable]');a.classList.add('confirmada');qq('.btn',a).forEach(b=>b.remove());q('.ok',a).classList.remove('oculto');}
+  });
+});
+q('#todos').onclick=()=>qq('.tarjeta').forEach(reproducir);
+q('#sinmov').onchange=e=>document.body.classList.toggle('sin-mov',e.target.checked);
+function actualizar(){const s=qq('.tarjeta').filter(t=>q('.quiero.on',t)).map(t=>t.dataset.v+' · '+q('h2',t).textContent);q('#sel').value=s.length?s.join('\n'):'Ninguna todavía.';}
+q('#copiar').onclick=()=>navigator.clipboard?.writeText(q('#sel').value);
+</script>
+</body>
+</html>
