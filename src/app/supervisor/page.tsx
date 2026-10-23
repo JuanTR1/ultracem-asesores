@@ -152,7 +152,7 @@ function CumplimientoPorZona({ d }: { d: DatosSupervisor }) {
 
 function Pregunta({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-control border-l-4 border-amarillo bg-fondo px-3 py-2.5 text-[15px] leading-snug">
+    <div className="rounded-control bg-fondo px-3 py-2.5 text-[15px] leading-snug">
       <span className="mb-0.5 block text-xs font-bold tracking-[0.08em] text-texto-2 uppercase">{titulo}</span>
       {children}
     </div>
