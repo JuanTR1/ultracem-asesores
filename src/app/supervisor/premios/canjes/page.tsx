@@ -4,7 +4,7 @@ import { TarjetaError } from "@/components/Avisos";
 import { AccionesCanje } from "@/components/premios/AccionesAdmin";
 import { Insignia, type Tono } from "@/components/Semaforo";
 import { Tarjeta } from "@/components/ui";
-import { ESTADOS_CANJE, NOMBRE_ESTADO_CANJE, type EstadoCanje } from "@/lib/calculos/catalogo";
+import { NOMBRE_ESTADO_CANJE, type EstadoCanje } from "@/lib/calculos/catalogo";
 import { AVISO_MIGRACION, cargarCatalogoSupervisor } from "@/lib/datos/catalogo";
 import { formatoNumero } from "@/lib/formato";
 import { PestanasPremios } from "../Pestanas";
@@ -13,15 +13,26 @@ export const metadata: Metadata = { title: "Canjes" };
 
 const TONO: Record<EstadoCanje, Tono> = { en_revision: "neutro", aprobado: "potencial", entregado: "ok", rechazado: "critico" };
 
-/** Bandeja de canjes (D-35): filtrar por estado; aprobar, rechazar con motivo o marcar entregado. */
+/**
+ * Bandeja de canjes (D-48): los canjes quedan confirmados al instante; aquí se filtran por estado y
+ * se marcan como entregados (con fecha). «Por entregar» incluye los antiguos «en revisión».
+ */
+type Filtro = "por_entregar" | "entregado" | "rechazado" | "todos";
+const POR_ENTREGAR: EstadoCanje[] = ["aprobado", "en_revision"];
 export default async function Canjes({ searchParams }: PageProps<"/supervisor/premios/canjes">) {
   const sp = await searchParams;
-  const filtro: EstadoCanje | "todos" =
-    sp.estado === "todos" ? "todos" : typeof sp.estado === "string" && (ESTADOS_CANJE as readonly string[]).includes(sp.estado) ? (sp.estado as EstadoCanje) : "en_revision";
+  const filtro: Filtro = sp.estado === "todos" || sp.estado === "entregado" || sp.estado === "rechazado" ? sp.estado : "por_entregar";
   const carga = await cargarCatalogoSupervisor();
   const canjes = carga.estado === "ok" ? carga.datos.canjes : [];
-  const cuenta = (e: EstadoCanje) => canjes.filter((c) => c.estado === e).length;
-  const lista = filtro === "todos" ? canjes : canjes.filter((c) => c.estado === filtro);
+  const enFiltro = (e: EstadoCanje, f: Filtro) => f === "todos" || (f === "por_entregar" ? POR_ENTREGAR.includes(e) : e === f);
+  const cuenta = (f: Filtro) => canjes.filter((c) => enFiltro(c.estado, f)).length;
+  const lista = canjes.filter((c) => enFiltro(c.estado, filtro));
+  const FILTROS: [Filtro, string][] = [
+    ["por_entregar", "Por entregar"],
+    ["entregado", "Entregados"],
+    ...(cuenta("rechazado") > 0 ? ([["rechazado", "Rechazados"]] as [Filtro, string][]) : []),
+    ["todos", "Todos"],
+  ];
   const chip = (on: boolean) =>
     `inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[14px] font-semibold no-underline ${
       on ? "border-azul bg-azul text-white hover:text-white" : "border-borde-fuerte bg-superficie text-tinta hover:border-azul hover:text-tinta"
@@ -31,9 +42,9 @@ export default async function Canjes({ searchParams }: PageProps<"/supervisor/pr
     <>
       <div>
         <h1 className="text-[34px] font-bold leading-[1.05] lg:text-[44px]">Premios</h1>
-        <p className="mt-1 text-texto-2">Revisa los canjes de los asesores. Si rechazas uno, los puntos vuelven a su saldo.</p>
+        <p className="mt-1 text-texto-2">Los canjes quedan confirmados al instante. Márcalos como entregados cuando le des el premio al asesor; él recibe el aviso.</p>
       </div>
-      <PestanasPremios activa="canjes" enRevision={cuenta("en_revision")} />
+      <PestanasPremios activa="canjes" enRevision={cuenta("por_entregar")} />
       {carga.estado === "sin-migracion" ? (
         <Tarjeta>
           <p className="text-texto-2">{AVISO_MIGRACION}</p>
@@ -43,18 +54,15 @@ export default async function Canjes({ searchParams }: PageProps<"/supervisor/pr
       ) : (
         <>
           <nav aria-label="Filtrar por estado" className="flex flex-wrap gap-2">
-            {ESTADOS_CANJE.map((e) => (
-              <Link key={e} href={`/supervisor/premios/canjes?estado=${e}`} className={chip(filtro === e)} aria-current={filtro === e ? "page" : undefined}>
-                {NOMBRE_ESTADO_CANJE[e]} <span className="tabular-nums">({cuenta(e)})</span>
+            {FILTROS.map(([f, nombre]) => (
+              <Link key={f} href={f === "por_entregar" ? "/supervisor/premios/canjes" : `/supervisor/premios/canjes?estado=${f}`} className={chip(filtro === f)} aria-current={filtro === f ? "page" : undefined}>
+                {nombre} <span className="tabular-nums">({cuenta(f)})</span>
               </Link>
             ))}
-            <Link href="/supervisor/premios/canjes?estado=todos" className={chip(filtro === "todos")} aria-current={filtro === "todos" ? "page" : undefined}>
-              Todos <span className="tabular-nums">({canjes.length})</span>
-            </Link>
           </nav>
           {lista.length === 0 ? (
             <Tarjeta>
-              <p className="text-texto-2">{filtro === "en_revision" ? "No hay canjes por revisar. ¡Al día!" : "No hay canjes en este estado."}</p>
+              <p className="text-texto-2">{filtro === "por_entregar" ? "No hay premios por entregar. ¡Al día!" : "No hay canjes en este estado."}</p>
             </Tarjeta>
           ) : (
             <ul className="flex flex-col gap-2.5">

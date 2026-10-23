@@ -347,3 +347,13 @@ Detalle de cada pregunta en `docs/PREGUNTAS.md` y requisitos en `docs/REQUISITOS
   - **Catálogo y bandeja de canjes:** los filtros pasan a varias filas (`flex-wrap`) en lugar de desplazarse.
   - **Utilidad global:** `.sin-scrollbar` oculta la barra donde haga falta.
 - **Fecha:** 2026-10-23
+
+## D-48 · Canje directo, sin aprobación del supervisor
+- **Contexto:** el usuario pidió que el canje quede confirmado al instante, sin que el supervisor lo apruebe. Reemplaza el flujo de revisión de D-35.
+- **Elección y porqué:**
+  - **Migración `0006_canje_directo.sql`** (idempotente; la corre el usuario): `canjear_premio()` inserta el canje ya confirmado (`estado = 'aprobado'`, `revisado_en` = ahora), con las mismas reglas, el mismo orden y los mismos bloqueos de D-35, y descuenta el saldo. Los canjes que quedaron «en revisión» pasan a confirmados. Los estados `en_revision` y `rechazado` siguen permitidos para no perder historial.
+  - **Asesor:** ve «¡Canje confirmado! El supervisor te avisará cuando lo entregue.» y el estado «Confirmado» en «Mis canjes».
+  - **Supervisor:** ya no aprueba ni rechaza. La bandeja filtra por «Por entregar» (confirmados y antiguos en revisión), «Entregados», «Rechazados» (solo si hay) y «Todos», y tiene «Marcar entregado», que guarda la fecha.
+  - **Avisos:** se quita el 11 («canjes por aprobar»). El 6 avisa «canje confirmado» al canjear y «premio entregado» al marcarlo.
+  - **Sin 0006:** la app funciona igual con la función anterior; el texto de confirmación lo pone el servidor y el supervisor puede entregar canjes «en revisión».
+- **Fecha:** 2026-10-23

@@ -39,8 +39,9 @@ beforeAll(async () => {
     create schema storage;
     create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
   `);
-  for (const m of ["0001_esquema.sql", "0002_guardar_meta_atomica.sql", "0003_ranking.sql", "0004_catalogo.sql"]) await db.exec(MIG(m));
+  for (const m of ["0001_esquema.sql", "0002_guardar_meta_atomica.sql", "0003_ranking.sql", "0004_catalogo.sql", "0006_canje_directo.sql"]) await db.exec(MIG(m));
   await db.exec(MIG("0004_catalogo.sql")); // idempotente
+  await db.exec(MIG("0006_canje_directo.sql")); // idempotente (y vuelve a dejar el canje directo)
   const dep = "00000000-0000-4000-8000-0000000000d1";
   await db.query("insert into public.departamentos (id, codigo, nombre, capital, participacion_objetivo) values ($1, 'BOL', 'Bolívar', 'Cartagena', 0.25)", [dep]);
   for (const [id, cod] of [[ASESOR, "A01"], [OTRO, "A03"]])
@@ -65,6 +66,9 @@ describe("migración 0004: catálogo y canjes", () => {
     const r = await canjear(ASESOR, "gorra"); // nivel 2, 400
     expect(r.ok).toBe(true);
     expect(r.saldo).toBe(800);
+    // 0006: el canje queda confirmado al instante, sin aprobación del supervisor (D-48).
+    const est = await db.query<{ estado: string }>("select estado from public.canjes where id = $1", [r.canje_id]);
+    expect(est.rows[0].estado).toBe("aprobado");
     // El nivel se calcula con los acumulados (1.200): sigue en junior aunque el saldo sea 800.
     const lvl = await db.query<{ o: number }>(
       "select max(orden) as o from public.niveles where puntos_min <= (select sum(puntos) from public.puntos_eventos where asesor_id = $1)",

@@ -14,7 +14,7 @@ export function PestanasPremios({ activa, enRevision }: { activa: "catalogo" | "
         {enRevision > 0 && (
           <span className="rounded-full bg-amarillo px-2 text-[13px] font-bold text-tinta tabular-nums">
             {enRevision}
-            <span className="sr-only"> en revisión</span>
+            <span className="sr-only"> por entregar</span>
           </span>
         )}
       </Link>

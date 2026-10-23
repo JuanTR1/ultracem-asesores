@@ -196,7 +196,7 @@ export default async function Canjear({ params, searchParams }: PageProps<"/ases
         <EncabezadoSeccion
           id="titulo-mis-canjes"
           titulo="Mis canjes"
-          ayuda="Cada canje pasa por revisión del supervisor. Si se rechaza, los puntos vuelven a tu saldo."
+          ayuda="Tu canje queda confirmado al instante. El supervisor te avisará cuando lo entregue."
         />
         {d.canjes.length === 0 ? (
           <p className="text-texto-2">Aún no has canjeado premios.</p>
